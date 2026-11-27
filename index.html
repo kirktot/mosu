@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.7.3</title>
+<title>默書小幫手 v0.7.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,9 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
+.vrow{display:flex;gap:6px;align-items:center}.vrow select{flex:1;min-width:0}
+.try{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;flex:none}
+.vtip{background:light-dark(#fff4d6,#3d3317);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
 .setbox{border:1.5px solid var(--line);border-radius:12px;padding:6px 14px 12px}
 .setbox summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
 .setbox .opts{margin-top:6px}
@@ -123,7 +126,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.7.3 網頁原型</span></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.7.4 網頁原型</span></header>
 <ol class="steps" id="steps">
  <li><button data-go="1" aria-current="step">1 拍照</button></li>
  <li><button data-go="2">2 校對文字</button></li>
@@ -206,8 +209,8 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  <div id="dictation">
   <details class="setbox" id="setBox" open><summary>讀音及時間設定</summary>
   <div class="opts">
-   <label>中文讀音<select id="zhVoice"></select></label>
-   <label>English voice<select id="enVoice"></select></label>
+   <label>中文讀音<span class="vrow"><select id="zhVoice"></select><button class="sm try" id="tryZh" type="button">試聽</button></span></label>
+   <label>English voice<span class="vrow"><select id="enVoice"></select><button class="sm try" id="tryEn" type="button">試聽</button></span></label>
    <label>語速 <span id="rateV">0.8</span><input type="range" id="rate" min="0.5" max="1.2" step="0.1" value="0.8"></label>
    <label>每題讀出次數<select id="times"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select></label>
    <label>重複讀出之間相隔<select id="gapRep"><option value="1">1 秒</option><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option></select></label>
@@ -248,7 +251,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main" id="againBtn">再默一次</button><button class="btn" id="editBtn">返回修改內容</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.7.3：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.7.4：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -325,7 +328,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.7.3 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.7.4 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -644,22 +647,32 @@ $('#to4').onclick=()=>go(4);
 
 /* ---------- 4 默書 ---------- */
 const synth=window.speechSynthesis;
+const NATURAL=/natural|online|neural|enhanced|premium/i;
 function fillVoices(){
  if(!synth)return;
  const vs=synth.getVoices();
  const zh=vs.filter(v=>/^(zh|yue|cmn)/i.test(v.lang)), en=vs.filter(v=>/^en/i.test(v.lang));
- const rankZh=v=>/HK|yue/i.test(v.lang)?0:/TW/i.test(v.lang)?1:2;
- zh.sort((a,b)=>rankZh(a)-rankZh(b)); en.sort((a,b)=>(/GB/.test(a.lang)?0:1)-(/GB/.test(b.lang)?0:1));
- const opt=(arr,key)=>arr.map(v=>`<option value="${esc(v.name)}"${store.get(key)===v.name?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+ // 排序：自然語音優先，然後粵語（香港）→ 台灣 → 其他
+ const rankZh=v=>(NATURAL.test(v.name)?0:10)+(/HK|yue/i.test(v.lang)?0:/TW/i.test(v.lang)?1:2);
+ const rankEn=v=>(NATURAL.test(v.name)?0:10)+(/GB/i.test(v.lang)?0:/US/i.test(v.lang)?1:2);
+ zh.sort((a,b)=>rankZh(a)-rankZh(b)); en.sort((a,b)=>rankEn(a)-rankEn(b));
+ const opt=(arr,key)=>{const saved=store.get(key);const has=arr.some(v=>v.name===saved);
+  return arr.map((v,i)=>`<option value="${esc(v.name)}"${(has?saved===v.name:i===0)?' selected':''}>${NATURAL.test(v.name)?'★ 自然語音 · ':''}${esc(v.name)} (${esc(v.lang)})</option>`).join('')};
  $('#zhVoice').innerHTML=opt(zh,'zhV')||'<option value="">（預設：粵語）</option>';
  $('#enVoice').innerHTML=opt(en,'enV')||'<option value="">（預設）</option>';
- $('#voiceNote').textContent=zh.some(v=>/HK|yue/i.test(v.lang))?'':'此裝置沒有粵語語音，將使用預設中文語音。Android 用戶可在「文字轉語音」設定中加裝粵語。';
+ const tips=[];
+ if(!zh.some(v=>/HK|yue/i.test(v.lang))) tips.push('此裝置沒有粵語語音，將使用預設中文語音。Android 用戶可在「文字轉語音」設定中加裝粵語。');
+ if(!zh.some(v=>NATURAL.test(v.name)&&/HK|yue/i.test(v.lang))) tips.push('此瀏覽器沒有自然語音，聲音可能較生硬。建議改用 Microsoft Edge 開啟本網頁（可選用名稱帶「★ 自然語音」的粵語語音，需連接互聯網），或使用 Android 手機。');
+ $('#voiceNote').innerHTML=tips.map(t=>`<span class="vtip" style="display:block;margin-top:6px">${esc(t)}</span>`).join('');
 }
 if(synth){fillVoices();synth.onvoiceschanged=fillVoices}
 /* 設定：記住上次的選擇 */
 const SETS=[['times','2'],['gapRep','3'],['gapNext','10']];
 SETS.forEach(([id,d])=>{const el=$('#'+id);el.value=store.get(id,d);el.onchange=()=>store.set(id,el.value)});
 $('#zhVoice').onchange=e=>store.set('zhV',e.target.value);
+async function tryVoice(text){stopRun();keepAwake(true);const r={paused:false,cut:false};run=r;try{await speakOnce(text,r,true)}catch(e){}if(run===r)run=null}
+$('#tryZh').onclick=()=>tryVoice('第一題，護蔭。天黑黑的，然後雨點先聲奪人。');
+$('#tryEn').onclick=()=>tryVoice('Question one. beautiful. I like to read books.');
 $('#enVoice').onchange=e=>store.set('enV',e.target.value);
 $('#rate').oninput=e=>{$('#rateV').textContent=e.target.value;store.set('rate',e.target.value)};
 $('#rate').value=store.get('rate','0.8');$('#rateV').textContent=$('#rate').value;
@@ -681,11 +694,11 @@ function speechText(t){
 /* 朗讀：一次一遍，可被暫停打斷 */
 let run=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function speakOnce(text,r){
+function speakOnce(text,r,raw){
  return new Promise(res=>{
   if(!synth){res(true);return}
   const zh=CJK.test(text), vs=synth.getVoices(), name=zh?$('#zhVoice').value:$('#enVoice').value;
-  const u=new SpeechSynthesisUtterance(speechText(text));
+  const u=new SpeechSynthesisUtterance(raw?text:speechText(text));
   u.lang=zh?'zh-HK':'en-GB'; const v=vs.find(v=>v.name===name); if(v){u.voice=v;u.lang=v.lang}
   u.rate=+$('#rate').value;
   let doneFlag=false; const fin=()=>{if(doneFlag)return;doneFlag=true;$('#speakBtn').classList.remove('on');clearInterval(watch);const cut=r.cut;r.cut=false;res(!cut)};
