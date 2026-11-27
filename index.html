@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>默書小幫手 v0.7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫和、清楚、似老師陪住默書；字大、按鈕大，小學生自己都撳得到
+   IDEA: 默書簿——方格紙、藍色原子筆字、老師紅筆批改
+   PICTURE: 工具本身；默書畫面係一頁方格紙，答案用楷書寫上去
+   COLOUR and TYPE: 白紙底、深藍墨水主色、紅筆做強調；LXGW WenKai TC 楷書做答案，Nunito/系統字做介面
+   LAYOUT: 一欄四步：影相 → 校對 → 分詞句 → 默書；手機直向優先 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#12161f);--paper:light-dark(#ffffff,#1a2030);--ink:light-dark(#1d2a5c,#dfe6ff);
+--soft:light-dark(#5b6487,#9aa5c9);--line:light-dark(#d8dcec,#2c3550);--grid:light-dark(#e9ecf6,#232b40);
+--red:light-dark(#d23a2a,#ff7a66);--blue:light-dark(#2846c9,#8aa2ff);--blueSoft:light-dark(#e8edff,#232d55);--ok:light-dark(#1f8a4c,#5fd492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:700 clamp(30px,6vw,44px)/1.05 "LXGW WenKai TC",serif;margin:0;text-wrap:balance}
+.ver{font-size:13px;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:1px 7px;transform:rotate(-4deg)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none}
+.steps button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--soft);padding:8px 12px;border-radius:999px;min-height:44px;cursor:pointer}
+.steps button[aria-current=step]{background:var(--ink);color:var(--paper)}
+.steps button:disabled{opacity:.4;cursor:default}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);box-shadow:0 2px 0 var(--line)}
+h2{font:700 24px/1.2 "LXGW WenKai TC",serif;margin:0 0 6px}
+.hint{color:var(--soft);font-size:15px;margin:0 0 14px}
+.drop{display:grid;place-items:center;text-align:center;gap:8px;border:2px dashed var(--line);border-radius:12px;min-height:220px;padding:18px;cursor:pointer;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.drop.over{border-color:var(--blue)}
+#crop{display:block;margin:0 auto;max-width:100%;max-height:70vh;border-radius:8px;box-shadow:0 4px 14px #0003;touch-action:none;cursor:crosshair}
+.cut{grid-column:1/-1;background:var(--blueSoft);border-radius:12px;padding:10px 12px;margin:2px 0 6px}
+.toks{display:flex;flex-wrap:wrap;align-items:center;row-gap:6px;font:26px/1.3 "LXGW WenKai TC",serif}
+.tk{white-space:pre}
+.gap{width:26px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;color:var(--soft)}
+.gap::after{content:"";position:absolute;left:12px;top:6px;bottom:6px;border-left:2px dashed currentColor;opacity:.45}
+.gap:hover,.gap:focus-visible{color:var(--red)}.gap:hover::after,.gap:focus-visible::after{opacity:1;border-left-style:solid}
+.cut .row{margin-top:8px}.cut .btn{min-height:44px;font-size:15px;padding:6px 14px}
+.ic.on{background:var(--blueSoft);color:var(--blue)}
+.drop svg{width:56px;height:56px;color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:10px 14px;min-height:44px;cursor:pointer;font-size:16px}
+.seg input:checked+span{background:var(--blueSoft);color:var(--blue);font-weight:800}
+.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:-3px}
+button.btn{font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+button.btn.main{background:var(--ink);color:var(--paper)}
+button.btn.red{border-color:var(--red);color:var(--red)}
+button.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bar{height:10px;background:var(--grid);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.status{font-size:15px;color:var(--soft);margin-top:6px;min-height:1.5em}
+textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;counter-reset:n}
+.list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto auto;gap:6px;align-items:center;counter-increment:n}
+.list li::before{content:counter(n);color:var(--red);font-weight:800;text-align:right}
+.list input{font:20px/1.4 "LXGW WenKai TC",serif;width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.ic{width:44px;height:44px;border:0;background:transparent;color:var(--soft);border-radius:10px;cursor:pointer;font-size:20px}
+.ic:hover{background:var(--grid)}
+.ic svg{width:22px;height:22px}
+.tag{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.sheet{border-radius:12px;border:1px solid var(--line);padding:18px;min-height:230px;display:grid;place-items:center;text-align:center;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px}
+.count{font-size:15px;color:var(--soft)}
+.answer{font:700 clamp(30px,8vw,52px)/1.25 "LXGW WenKai TC",serif;color:var(--blue);min-height:1.3em;word-break:break-word}
+.answer.hide{color:transparent;text-shadow:0 0 18px var(--soft);user-select:none}
+.speak{width:96px;height:96px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);cursor:pointer;display:grid;place-items:center;margin:10px auto}
+.speak svg{width:46px;height:46px}
+.speak.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.speak.on{animation:none}}
+.type{width:100%;font:24px "LXGW WenKai TC",serif;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);text-align:center}
+.mark{font-weight:800;font-size:18px;min-height:1.6em}
+.mark.y{color:var(--ok)}.mark.n{color:var(--red)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;font-size:15px}
+.opts label{display:grid;gap:4px}
+.opts select,.opts input[type=range]{font:inherit;min-height:44px;width:100%}
+.opts select{padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
+.chk input{width:22px;height:22px}
+.result li{grid-template-columns:2.2em minmax(0,1fr) auto}
+.result .w{font:22px "LXGW WenKai TC",serif}
+.hidden{display:none!important}
+.setbox{border:1.5px solid var(--line);border-radius:12px;padding:6px 14px 12px}
+.setbox summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+.setbox .opts{margin-top:6px}
+.autorow{margin-top:14px}
+button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
+.cd{min-height:1.6em;font-size:16px;color:var(--soft);font-weight:700}
+.proof{font:22px/2 "LXGW WenKai TC",serif;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:160px;max-height:60vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.sus{font:inherit;color:inherit;background:light-dark(#fde7e3,#4a2622);border:0;border-bottom:2.5px solid var(--red);border-radius:4px;padding:0 3px;margin:0 1px;cursor:pointer;line-height:1.3}
+.sus.on{outline:3px solid var(--blue);outline-offset:1px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border-radius:12px;background:var(--blueSoft);font:16px/1.4 "Nunito",sans-serif;white-space:normal}
+.pick .alt{font:24px/1 "LXGW WenKai TC",serif;min-width:48px;min-height:48px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pick .alt:hover{border-color:var(--blue)}
+.pick .sm{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pick input{font:22px "LXGW WenKai TC",serif;width:3.2em;min-height:44px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+#susN{color:var(--red)}
+#diag{margin-top:12px}#diag summary{cursor:pointer;min-height:32px}
+#log{max-height:200px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--grid);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all}
+.small{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.list li{grid-template-columns:1.8em minmax(0,1fr) auto auto}.list li .up{display:none}button.btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>默書小幫手</h1><span class="ver">v0.7 網頁原型</span></header>
+<ol class="steps" id="steps">
+ <li><button data-go="1" aria-current="step">1 拍照</button></li>
+ <li><button data-go="2">2 校對文字</button></li>
+ <li><button data-go="3">3 分為詞語／句子</button></li>
+ <li><button data-go="4">4 開始默書</button></li>
+</ol>
+
+<section class="card" id="s1">
+ <h2>拍下默書範圍</h2>
+ <p class="hint">選擇一張相片（手機可直接拍照）。相片清晰、正面、光線充足，識別會較準確。</p>
+ <label class="drop" id="drop" for="file">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
+  <span>按此選擇相片或拍照<br><span class="small">亦可把相片拖放到這裏</span></span>
+ </label>
+ <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
+ <div id="cropBox" class="hidden">
+  <p class="hint" id="cropHint">在相片上拉出一個方框，選擇要默寫的範圍；不選擇則識別整張相片。</p>
+  <canvas id="crop" aria-label="相片，可拉出方框選擇範圍"></canvas>
+  <div class="row">
+   <button class="btn" id="fullBtn">使用整張相片</button>
+   <button class="btn" id="changeBtn">更換相片</button>
+   <label class="chk"><input type="checkbox" id="append">加到現有文字之後</label>
+  </div>
+ </div>
+ <div class="row">
+  <div class="seg" role="radiogroup" aria-label="文字語言">
+   <label><input type="radio" name="lang" value="chi" checked><span>中文／中英混合</span></label>
+   <label><input type="radio" name="lang" value="eng"><span>English</span></label>
+  </div>
+  <span class="small">純英文默書請選「English」，標點和空格會較準確</span>
+ </div>
+ <div class="row">
+  <button class="btn main" id="ocrBtn" disabled>識別文字</button>
+  <button class="btn" id="typeBtn">自行輸入</button>
+  <button class="btn" id="sampleBtn">以範例文字試用</button>
+ </div>
+ <div class="bar" id="bar"><i></i></div>
+ <div class="status" id="status">首次識別需下載約 33MB 的識字模型，之後會儲存在瀏覽器內，無須再次下載。</div>
+ <details id="diag"><summary class="small">詳細記錄（遇到問題時可複製給開發者）</summary>
+  <pre id="log"></pre>
+  <button class="btn" id="copyLog">複製記錄</button> <span class="small" id="copyMsg"></span>
+ </details>
+</section>
+
+<section class="card hidden" id="s2">
+ <h2>校對文字</h2>
+ <p class="hint">電腦識別未必完全準確，請家長檢查一遍。紅色標示的是電腦不確定的字，按一下即可選擇正確的字；如無錯誤，請按「正確」。</p>
+ <div class="seg" role="tablist" aria-label="校對方式" style="margin-bottom:12px">
+  <label><input type="radio" name="s2mode" value="proof" checked><span>逐字校對 <b id="susN"></b></span></label>
+  <label><input type="radio" name="s2mode" value="edit"><span>直接修改文字</span></label>
+ </div>
+ <div id="proof" class="proof"></div>
+ <textarea id="raw" spellcheck="false" class="hidden"></textarea>
+ <div class="row">
+  <button class="btn" id="cleanBtn">整理（刪除編號及多餘空格）</button>
+  <button class="btn main" id="to3">下一步</button>
+ </div>
+</section>
+
+<section class="card hidden" id="s3">
+ <h2>分為詞語或句子</h2>
+ <div class="row">
+  <div class="seg" role="radiogroup" aria-label="分法">
+   <label><input type="radio" name="split" value="line" checked><span>按行分</span></label>
+   <label><input type="radio" name="split" value="word"><span>按詞語分</span></label>
+   <label><input type="radio" name="split" value="sent"><span>按句子分</span></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="dedupe" checked>刪除重複項目</label>
+ </div>
+ <p class="hint" style="margin-top:10px">每一項都可以直接修改、刪除或新增；句子太長時，可按剪刀圖示把它分開。</p>
+ <ul class="list" id="items"></ul>
+ <div class="row">
+  <button class="btn" id="addBtn">＋ 新增一項</button>
+  <button class="btn" id="undoBtn" disabled>復原</button>
+  <button class="btn main" id="to4">開始默書</button>
+ </div>
+</section>
+
+<section class="card hidden" id="s4">
+ <div id="dictation">
+  <details class="setbox" id="setBox" open><summary>讀音及時間設定</summary>
+  <div class="opts">
+   <label>中文讀音<select id="zhVoice"></select></label>
+   <label>English voice<select id="enVoice"></select></label>
+   <label>語速 <span id="rateV">0.8</span><input type="range" id="rate" min="0.5" max="1.2" step="0.1" value="0.8"></label>
+   <label>每項讀出次數<select id="times"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select></label>
+   <label>重複讀出之間相隔<select id="gapRep"><option value="1">1 秒</option><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option></select></label>
+   <label>讀完一項後，相隔多久讀下一項<select id="gapNext"><option value="5">5 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option></select></label>
+   <label class="chk"><input type="checkbox" id="readPunct" checked>讀出標點符號</label>
+   <label class="chk"><input type="checkbox" id="shuffle">隨機排列次序</label>
+  </div>
+  </details>
+  <div class="row autorow">
+   <button class="btn main big" id="autoBtn">▶ 自動默書</button>
+   <button class="btn big hidden" id="pauseBtn">暫停</button>
+   <button class="btn red hidden" id="stopBtn">停止</button>
+  </div>
+  <div class="sheet" style="margin-top:12px">
+   <div style="width:100%">
+    <div class="count" id="count"></div>
+    <button class="speak" id="speakBtn" aria-label="讀出"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="cd" id="cd" aria-live="polite"></div>
+    <div class="answer hide" id="answer"></div>
+   </div>
+  </div>
+  <div class="row">
+   <button class="btn" id="prevBtn">上一項</button>
+   <button class="btn red" id="showBtn">顯示答案</button>
+   <button class="btn main" id="nextBtn">下一項</button>
+  </div>
+  <p class="small" id="voiceNote"></p>
+ </div>
+ <div id="done" class="hidden">
+  <h2>默書完成！</h2>
+  <p class="hint">請拿出默書簿，對照以下答案逐一批改。</p>
+  <ul class="list result" id="resultList"></ul>
+  <div class="row"><button class="btn main" id="againBtn">再默一次</button><button class="btn" id="editBtn">返回修改內容</button></div>
+ </div>
+</section>
+<p class="small" style="margin-top:18px">v0.7：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const CJK=/[㐀-鿿豈-﫿]/, JUNK=/^[\p{P}\p{S}\s\d]+$/u;
+const SAMPLE="1. 蘋果\n2. 圖書館\n3. 小朋友\n4. 我每天早上都會吃早餐。\n5. 媽媽帶我去公園玩。\n6. apple\n7. I like to read books.";
+const store={get(k,d){try{const v=localStorage.getItem('mosu.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mosu.'+k,JSON.stringify(v))}catch(e){}}};
+let image=null, worker=null, workerLangs='', items=store.get('items',[]), order=[], pos=0, answers=[];
+
+/* ---------- 步驟切換 ---------- */
+function go(n){
+ for(let i=1;i<=4;i++) $('#s'+i).classList.toggle('hidden',i!==n);
+ $$('#steps button').forEach(b=>{if(+b.dataset.go!==n)b.removeAttribute('aria-current');else b.setAttribute('aria-current','step')});
+ if(n===2&&!$('#proof').classList.contains('hidden')) renderProof();
+ if(n===3&&!items.length) doSplit();
+ if(n===3) renderItems();
+ if(n!==4&&typeof stopRun==='function') stopRun();
+ if(n===4) startDictation();
+ store.set('step',n); scrollTo({top:0,behavior:'smooth'});
+}
+$$('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+
+/* ---------- 1 揀相 ---------- */
+function loadFile(f){
+ if(!f||!f.type.startsWith('image/'))return;
+ const url=URL.createObjectURL(f), img=new Image();
+ img.onload=()=>{
+  const max=3000, k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height); image=c; URL.revokeObjectURL(url);
+  sel=null; const v=$('#crop'); v.width=c.width; v.height=c.height;
+  $('#drop').classList.add('hidden'); $('#cropBox').classList.remove('hidden'); drawCrop();
+  $('#ocrBtn').disabled=false; $('#status').textContent='相片已準備好。可拉出方框選擇範圍，然後按「識別文字」。';
+ };
+ img.src=url;
+}
+$('#file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+
+/* 拉框揀範圍 */
+let sel=null, dragFrom=null;
+function drawCrop(){
+ const c=$('#crop'), g=c.getContext('2d'); if(!image)return;
+ g.drawImage(image,0,0);
+ if(sel){
+  const k=c.width/(c.getBoundingClientRect().width||c.width);
+  g.fillStyle='rgba(10,15,40,.55)'; g.beginPath(); g.rect(0,0,c.width,c.height); g.rect(sel.x,sel.y,sel.w,sel.h); g.fill('evenodd');
+  g.setLineDash([12*k,7*k]); g.lineWidth=3*k; g.strokeStyle='#ffd23f'; g.strokeRect(sel.x,sel.y,sel.w,sel.h); g.setLineDash([]);
+ }
+ $('#cropHint').textContent=sel?'已選擇範圍：只會識別方框內的文字。如要重選，請再拉一次。':'在相片上拉出一個方框，選擇要默寫的範圍；不選擇則識別整張相片。';
+}
+function pt(e){const c=$('#crop'),r=c.getBoundingClientRect(),cl=(v,m)=>Math.max(0,Math.min(m,v));
+ return {x:cl((e.clientX-r.left)*c.width/r.width,c.width),y:cl((e.clientY-r.top)*c.height/r.height,c.height)}}
+const cropC=$('#crop');
+cropC.onpointerdown=e=>{e.preventDefault();cropC.setPointerCapture(e.pointerId);dragFrom=pt(e)};
+cropC.onpointermove=e=>{if(!dragFrom)return;const p=pt(e);
+ sel={x:Math.min(p.x,dragFrom.x),y:Math.min(p.y,dragFrom.y),w:Math.abs(p.x-dragFrom.x),h:Math.abs(p.y-dragFrom.y)};drawCrop()};
+cropC.onpointerup=cropC.onpointercancel=()=>{dragFrom=null;if(sel&&(sel.w<20||sel.h<12))sel=null;drawCrop()};
+$('#fullBtn').onclick=()=>{sel=null;drawCrop()};
+$('#changeBtn').onclick=()=>$('#file').click();
+function ocrSource(){
+ if(!sel) return image;
+ const c=document.createElement('canvas'); c.width=Math.round(sel.w); c.height=Math.round(sel.h);
+ const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+ g.drawImage(image,sel.x,sel.y,sel.w,sel.h,0,0,c.width,c.height); return c;
+}
+const drop=$('#drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');loadFile(e.dataTransfer.files[0])};
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])][0];if(f)loadFile(f)});
+
+function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#status').textContent=t}
+/* 記錄：出事時可以複製俾開發者睇 */
+const t0=Date.now();
+function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
+log(`版本 v0.7 · ${location.protocol} · ${navigator.userAgent}`);
+
+/* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
+   實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
+let lastTick=0;
+const FILES={ort:'ort.wasm.min.js',mjs:'ort-wasm-simd-threaded.mjs',wasm:'ort-wasm-simd-threaded.wasm',
+ det:'det_v3.onnx',cht:'rec_cht_v3.onnx',en:'rec_en_v3.onnx',dcht:'dict_cht.txt',den:'dict_en.txt'};
+const NAME={wasm:'執行引擎',det:'文字偵測模型',cht:'中文模型',en:'英文模型'}, VER='pp3-1', mem={};
+function idb(mode,fn){return new Promise((res,rej)=>{try{const o=indexedDB.open('mosu-ocr',1);
+ o.onupgradeneeded=()=>o.result.createObjectStore('f');
+ o.onsuccess=()=>{const tx=o.result.transaction('f',mode),r=fn(tx.objectStore('f'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)};
+ o.onerror=()=>rej(o.error)}catch(e){rej(e)}})}
+async function fetchBytes(url,onPct){
+ const r=await fetch(url,{cache:'no-store'});
+ if(!r.ok) throw Error('HTTP '+r.status);
+ const total=+r.headers.get('content-length')||0;
+ if(!r.body||!total) return new Uint8Array(await r.arrayBuffer());
+ const rd=r.body.getReader(), buf=new Uint8Array(total); let got=0;
+ for(;;){const {done,value}=await rd.read(); if(done)break; buf.set(value,got); got+=value.length; lastTick=Date.now(); onPct(got/total)}
+ if(got!==total) throw Error(`只收到 ${got}/${total} bytes`);
+ return buf;
+}
+async function getFile(key,cache){
+ if(mem[key]) return mem[key];
+ if(cache){try{const d=await idb('readonly',s=>s.get(key+VER)); if(d&&d.byteLength>1000){log(`${FILES[key]}: 使用瀏覽器已儲存的檔案`);return mem[key]=new Uint8Array(d)}}catch(e){log('讀取已儲存檔案失敗：'+e)}}
+ const url=new URL('ocr/'+FILES[key],location.href).href;
+ for(let n=1;n<=3;n++){
+  try{
+   const d=await fetchBytes(url,p=>setBar(p,`正在下載${NAME[key]||'檔案'}… ${Math.round(p*100)}%`));
+   log(`${FILES[key]}: 下載成功 ${d.length} bytes`);
+   if(cache){try{await idb('readwrite',s=>s.put(d.buffer.slice(0),key+VER))}catch(e){log('儲存檔案失敗（不影響使用）：'+e)}}
+   return mem[key]=d;
+  }catch(e){log(`${FILES[key]} 第${n}次失敗：${e.name}: ${e.message}`)}
+ }
+ throw Error(`無法下載 ${FILES[key]}（請嘗試在瀏覽器直接開啟 ${url}；如有安裝防毒軟件，可能是其網頁保護功能阻擋了下載）`);
+}
+const blobUrl=(u8,type)=>URL.createObjectURL(new Blob([u8],{type}));
+async function loadOrt(){
+ if(window.ort) return;
+ setBar(0.02,'正在載入識字引擎…');
+ await new Promise((res,rej)=>{const s=document.createElement('script');s.src='ocr/'+FILES.ort;s.onload=res;s.onerror=()=>rej(Error('載入 '+FILES.ort+' 失敗'));document.head.appendChild(s)});
+ log('ort.wasm.min.js 已載入');
+ const mjs=await getFile('mjs'), wasm=await getFile('wasm',true);
+ ort.env.wasm.numThreads=1; ort.env.wasm.proxy=false;
+ // 自己交檔，唔靠伺服器標檔案類型；檔入面用 import.meta.url 推算位置，換成真實網址
+ const real=JSON.stringify(new URL('ocr/'+FILES.mjs,location.href).href);
+ ort.env.wasm.wasmPaths={mjs:blobUrl(new TextDecoder().decode(mjs).split('import.meta.url').join(real),'text/javascript')};
+ ort.env.wasm.wasmBinary=wasm.slice().buffer;
+ log('執行引擎已準備好');
+}
+const sessions={};
+async function session(key){
+ if(sessions[key]) return sessions[key];
+ const d=await getFile(key,true); setBar(0.2,`正在準備${NAME[key]}…`);
+ sessions[key]=await ort.InferenceSession.create(d.slice(),{executionProviders:['wasm']});
+ log(`${NAME[key]}已準備好`); return sessions[key];
+}
+async function dict(key){
+ const k='dict_'+key; if(mem[k]) return mem[k];
+ const lines=new TextDecoder().decode(await getFile(key==='cht'?'dcht':'den')).split(/\r?\n/);
+ if(lines[lines.length-1]==='') lines.pop();
+ return mem[k]=['',...lines,' ']; // 0 = CTC blank；最尾加空格
+}
+/* 1. 搵字位置（DB 文字偵測） */
+async function detect(c){
+ const W0=c.width,H0=c.height,r=Math.min(1,1280/Math.max(W0,H0));
+ const W=Math.max(32,Math.round(W0*r/32)*32),H=Math.max(32,Math.round(H0*r/32)*32),n=W*H;
+ const t=document.createElement('canvas');t.width=W;t.height=H;const g=t.getContext('2d');g.drawImage(c,0,0,W,H);
+ const d=g.getImageData(0,0,W,H).data,x=new Float32Array(3*n),M=[0.485,0.456,0.406],S=[0.229,0.224,0.225];
+ for(let i=0;i<n;i++){x[i]=(d[i*4+2]/255-M[0])/S[0];x[n+i]=(d[i*4+1]/255-M[1])/S[1];x[2*n+i]=(d[i*4]/255-M[2])/S[2]} // BGR，同 PaddleOCR 一致
+ const s=await session('det');
+ const prob=(await s.run({[s.inputNames[0]]:new ort.Tensor('float32',x,[1,3,H,W])}))[s.outputNames[0]].data;
+ const m=new Uint8Array(n);
+ for(let y=0;y<H;y++)for(let q=0;q<W;q++){const i=y*W+q;if(prob[i]>0.3||(q>0&&prob[i-1]>0.3)||(y>0&&prob[i-W]>0.3)||(q>0&&y>0&&prob[i-W-1]>0.3))m[i]=1}
+ const lab=new Uint8Array(n),stack=new Int32Array(n),boxes=[],sx=W0/W,sy=H0/H;
+ for(let i0=0;i0<n;i0++){
+  if(!m[i0]||lab[i0])continue;
+  let sp=0;stack[sp++]=i0;lab[i0]=1;const pts=[];let ps=0,mx=0,my=0;
+  while(sp){const j=stack[--sp],y=(j/W)|0,q=j-y*W;pts.push(j);ps+=prob[j];mx+=q;my+=y;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=q+dx;if(yy<0||yy>=H||xx<0||xx>=W)continue;const k=yy*W+xx;if(m[k]&&!lab[k]){lab[k]=1;stack[sp++]=k}}}
+  const cnt=pts.length; if(cnt<12||ps/cnt<0.5)continue;
+  mx/=cnt;my/=cnt;let cxx=0,cyy=0,cxy=0;
+  for(const j of pts){const y=(j/W)|0,q=j-y*W;cxx+=(q-mx)**2;cyy+=(y-my)**2;cxy+=(q-mx)*(y-my)}
+  let th=0.5*Math.atan2(2*cxy,cxx-cyy); if(Math.abs(th)>0.26)th=0; // 斜過 15 度就當橫
+  const co=Math.cos(th),si=Math.sin(th);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+  for(const j of pts){const y=(j/W)|0,q=j-y*W,u=q*co+y*si,v=-q*si+y*co;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}
+  const w=u1-u0+1,h=v1-v0+1; if(Math.min(w,h)<3)continue;
+  const dist=w*h*1.6/(2*(w+h)); u0-=dist;u1+=dist+1;v0-=dist;v1+=dist+1; // 同 PaddleOCR 一樣向外擴（unclip 1.6）
+  const P=(u,v)=>({x:Math.max(0,Math.min(W0,(u*co-v*si)*sx)),y:Math.max(0,Math.min(H0,(u*si+v*co)*sy))});
+  const cs=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)];
+  boxes.push({cs,cx:(cs[0].x+cs[2].x)/2,cy:(cs[0].y+cs[2].y)/2,h:Math.hypot(cs[3].x-cs[0].x,cs[3].y-cs[0].y)});
+ }
+ // 排次序：由上至下，同一行由左至右
+ boxes.sort((a,b)=>a.cy-b.cy);const rows=[];
+ for(const b of boxes){const r=rows[rows.length-1];if(r&&Math.abs(b.cy-r.cy)<0.5*Math.min(b.h,r.h))r.list.push(b);else rows.push({cy:b.cy,h:b.h,list:[b]})}
+ return rows.flatMap(r=>r.list.sort((a,b)=>a.cx-b.cx));
+}
+/* 2. 將每段字拉直切出嚟（高 48px） */
+function cropLine(src,cs){
+ const [p0,p1,,p3]=cs,w=Math.hypot(p1.x-p0.x,p1.y-p0.y),h=Math.hypot(p3.x-p0.x,p3.y-p0.y),a=Math.atan2(p1.y-p0.y,p1.x-p0.x);
+ const H=48,W=Math.max(8,Math.round(w*H/h)),c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d');g.imageSmoothingQuality='high';g.scale(W/w,H/h);g.rotate(-a);g.translate(-p0.x,-p0.y);g.drawImage(src,0,0);
+ return c;
+}
+/* 3. 識字（CTC），每個字記低把握度同候選字 */
+async function recLine(c,key){
+ const H=48,w=c.width,Wp=Math.max(320,w),n=H*Wp,d=c.getContext('2d').getImageData(0,0,w,H).data,x=new Float32Array(3*n);
+ for(let y=0;y<H;y++)for(let q=0;q<w;q++){const i=(y*w+q)*4,j=y*Wp+q;x[j]=d[i+2]/127.5-1;x[n+j]=d[i+1]/127.5-1;x[2*n+j]=d[i]/127.5-1}
+ const s=await session(key),o=(await s.run({[s.inputNames[0]]:new ort.Tensor('float32',x,[1,3,H,Wp])}))[s.outputNames[0]];
+ const [,T,C]=o.dims,p=o.data,keys=await dict(key),chars=[];let prev=0;
+ for(let t=0;t<T;t++){const off=t*C;let best=0,bp=-1;for(let k=0;k<C;k++)if(p[off+k]>bp){bp=p[off+k];best=k}
+  if(best&&best!==prev){const alts=[];
+   if(bp<0.95){const idx=[];for(let k=1;k<C;k++)if(k!==best&&p[off+k]>0.001)idx.push(k);idx.sort((a,b)=>p[off+b]-p[off+a]);for(const k of idx.slice(0,8))alts.push(keys[k])}
+   chars.push({c:keys[best],p:bp,alts})}
+  prev=best}
+ return chars;
+}
+async function runOCR(src,lang){
+ await loadOrt();
+ const key=lang==='eng'?'en':'cht';
+ await session('det'); await session(key);
+ setBar(0.3,'正在偵測文字位置…'); let t=performance.now();
+ const boxes=await detect(src); log(`找到 ${boxes.length} 段文字（${Math.round(performance.now()-t)}ms）`);
+ const lines=[]; t=performance.now();
+ for(let i=0;i<boxes.length;i++){
+  setBar(0.3+0.7*(i/boxes.length),`正在識別文字… ${i+1}/${boxes.length}`); lastTick=Date.now();
+  const ch=await recLine(cropLine(src,boxes[i].cs),key);
+  const conf=ch.length?ch.reduce((s,x)=>s+x.p,0)/ch.length:0;
+  if(ch.length&&conf>=0.5) lines.push(ch);
+ }
+ log(`識別 ${lines.length} 行（${Math.round(performance.now()-t)}ms）`);
+ return lines;
+}
+/* 卡住偵測 */
+function watchdog(promise,secs){
+ let timer; lastTick=Date.now();
+ return Promise.race([promise,new Promise((_,rej)=>{timer=setInterval(()=>{if(Date.now()-lastTick>secs*1000)rej(Error(`超過 ${secs} 秒沒有進展，程式可能已停頓`))},1000)})]).finally(()=>clearInterval(timer));
+}
+/* 要檢查嘅字：把握度低過 95% 嘅中文字，連候選字 */
+const isCJK=ch=>/[\u3400-\u9fff\uf900-\ufaff]/.test(ch);
+let checks=[];
+function buildChecks(lines){
+ const out=[];
+ lines.forEach(l=>{const s=l.map(x=>x.c).join('');
+  l.forEach((x,i)=>{if(x.p<0.95&&isCJK(x.c)){const alts=x.alts.filter(isCJK).slice(0,5);
+   if(alts.length)out.push({l:s.slice(Math.max(0,i-2),i),c:x.c,r:s.slice(i+1,i+3),alts,p:x.p,done:''})}})});
+ return out;
+}
+/* 逐字校對：將 checks 對返去文字入面嘅位置，標紅；撳一下揀候選字 */
+let openAt=-1, lastFix=null;
+function locate(t){
+ const pos=new Map();let from=0;
+ checks.forEach((k,i)=>{if(k.done)return;
+  const tries=[];for(const a of [k.l,k.l.slice(-1),''])for(const b of [k.r,k.r.slice(0,1),''])if((a+k.c+b).length>=2)tries.push([a+k.c+b,a.length]);
+  tries.sort((x,y)=>y[0].length-x[0].length); // 前後文由長到短咁搵
+  for(const [s,off] of tries){
+   if(s.length<2)continue;let j=t.indexOf(s,from);if(j<0)j=t.indexOf(s);
+   if(j>=0&&!pos.has(j+off)&&t[j+off]===k.c){pos.set(j+off,i);from=j+off+1;break}}});
+ return pos;
+}
+function pickHtml(at,k,t){
+ const ls=t.lastIndexOf('\n',at-1)+1,le=(t.indexOf('\n',at)+1||t.length+1)-1;
+ return `<div class="pick" role="group" aria-label="選擇正確的字">「${esc(t.slice(Math.max(ls,at-3),at))}<b style="color:var(--red)">${esc(t[at])}</b>${esc(t.slice(at+1,Math.min(le,at+4)))}」可能是：`+
+  checks[k].alts.map(a=>`<button class="alt" data-fix="${esc(a)}">${esc(a)}</button>`).join('')+
+  `<button class="sm" data-keep>正確</button><input id="ownCh" maxlength="2" placeholder="自行輸入" aria-label="自行輸入正確的字"><button class="sm" data-own>修改</button></div>`;
+}
+function renderProof(){
+ const t=$('#raw').value,pos=locate(t);let html='',line='';
+ const left=pos.size; $('#susN').textContent=left?`（${left}）`:'';
+ if(!pos.has(openAt))openAt=-1;
+ const flush=end=>{html+=line;line='';if(openAt>=0&&openAt<end&&openAt>=lineStart){html+=pickHtml(openAt,pos.get(openAt),t);return true}return false};
+ let lineStart=0;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(ch==='\n'){if(!flush(i))html+='\n';lineStart=i+1;continue}
+  line+=pos.has(i)?`<button class="sus${i===openAt?' on':''}" data-at="${i}" aria-label="不確定的字：${esc(ch)}">${esc(ch)}</button>`:esc(ch);
+ }
+ flush(t.length+1);
+ $('#proof').innerHTML=html.trim()?html:'<span class="hint">（尚未有文字，可按「直接修改文字」自行輸入）</span>';
+ if(lastFix)$('#proof').insertAdjacentHTML('beforeend',`<div class="pick"><span>已修改：「${esc(lastFix.from)}」→「${esc(lastFix.to)}」</span><button class="sm" data-undo>復原</button></div>`);
+}
+function renderChecks(){renderProof()}
+function fixAt(at,to){const t=$('#raw').value,k=locate(t).get(at);if(k==null)return;
+ lastFix={at,from:t[at],to,k};setRaw(t.slice(0,at)+to+t.slice(at+1));items=[];checks[k].done='fixed';openAt=-1;renderProof()}
+$('#proof').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.at!=null){const a=+b.dataset.at;openAt=openAt===a?-1:a;renderProof();if(openAt>=0)setTimeout(()=>{const x=$('#proof .alt');x&&x.focus()},0);return}
+ if(b.dataset.undo!=null&&lastFix){const t=$('#raw').value,f=lastFix;setRaw(t.slice(0,f.at)+f.from+t.slice(f.at+f.to.length));checks[f.k].done='';lastFix=null;renderProof();return}
+ if(openAt<0)return;
+ if(b.dataset.fix!=null)fixAt(openAt,b.dataset.fix);
+ else if(b.dataset.own!=null){const v=($('#ownCh').value||'').trim();if(v)fixAt(openAt,v)}
+ else if(b.dataset.keep!=null){const k=locate($('#raw').value).get(openAt);if(k!=null)checks[k].done='keep';openAt=-1;lastFix=null;renderProof()}
+};
+$('#proof').onkeydown=e=>{if(e.target.id==='ownCh'&&e.key==='Enter'){const v=e.target.value.trim();if(v&&openAt>=0)fixAt(openAt,v)}};
+function setS2Mode(m){$$('input[name=s2mode]').forEach(r=>r.checked=r.value===m);$('#proof').classList.toggle('hidden',m!=='proof');$('#raw').classList.toggle('hidden',m!=='edit');if(m==='proof')renderProof()}
+$$('input[name=s2mode]').forEach(r=>r.onchange=()=>setS2Mode(r.value));
+$('#ocrBtn').onclick=async()=>{
+ if(!image)return;
+ if(window.NO_OCR){setBar(0,'此網上預覽版未附識字引擎（請使用 GitHub 版本或下載版）。可按「自行輸入」或「以範例文字試用」。');return}
+ if(location.protocol==='file:'){setBar(0,'不能直接雙擊 index.html 開啟，請使用資料夾內的 start 檔案開啟。');return}
+ const btn=$('#ocrBtn'); btn.disabled=true;
+ try{
+  const lang=$('input[name=lang]:checked').value;
+  const lines=await watchdog(runOCR(ocrSource(),lang),120);
+  setBar(1,'完成！');
+  const txt=cleanText(lines.map(l=>l.map(x=>x.c).join('')).join('\n')), old=$('#raw').value.trim(), add=$('#append').checked&&old;
+  setRaw(add?old+'\n'+txt:txt); items=[];
+  checks=(add?checks:[]).concat(buildChecks(lines)); lastFix=null; openAt=-1; go(2); setS2Mode('proof');
+ }catch(err){
+  console.error(err); log('失敗：'+(err&&err.message||err));
+  $('#diag').open=true;
+  setBar(0,'識別失敗：'+(err&&err.message||err)+'。可再按「識別文字」重試，或複製下方的記錄給開發者。');
+ }finally{btn.disabled=false}
+};
+$('#copyLog').onclick=async()=>{const t=$('#log').textContent;
+ try{await navigator.clipboard.writeText(t);$('#copyMsg').textContent='已複製'}
+ catch(e){const r=document.createRange();r.selectNodeContents($('#log'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#copyMsg').textContent='已選取，請按複製'}};
+addEventListener('error',e=>log('頁面錯誤：'+e.message));
+addEventListener('unhandledrejection',e=>log('未處理錯誤：'+(e.reason&&e.reason.message||e.reason)));
+$('#sampleBtn').onclick=()=>{setRaw(SAMPLE);items=[];checks=[];go(2);setS2Mode('proof')};
+$('#typeBtn').onclick=()=>{items=[];checks=[];go(2);setS2Mode('edit');$('#raw').focus()};
+fetch('ocr/dict_en.txt',{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{window.NO_OCR=1;$('#status').textContent='網上預覽版：識字功能須使用 GitHub 版本或下載版；此處可「自行輸入」或以範例試用。'});
+
+/* ---------- 2 校對 ---------- */
+function setRaw(t){$('#raw').value=t;store.set('raw',t)}
+$('#raw').oninput=()=>{store.set('raw',$('#raw').value);items=[]};
+function splitNumbered(l){ // 「3. 驚豔 4. 藤枝」→ 分開兩行
+ const re=/(?:^|[\s|\[\]「（(])\s*\d{1,2}\s*(?:[.,，．、](?!\d)|(?=\s+[㐀-鿿]))/g;
+ if((l.match(re)||[]).length<2) return [l];
+ return l.split(re).map(s=>s.trim()).filter(Boolean);
+}
+function cleanText(t){
+ return t.split('\n').flatMap(splitNumbered).map(l=>{
+  l=l.replace(/[|\[\]{}]+/g,' ').replace(/^[\s「」“”'"、，。,.:;]+(?=\S)/,m=>/[「“]/.test(m)?m.replace(/[^「“]/g,''):''); // 表格線殘餘
+  l=l.replace(/([㐀-鿿＀-￯　-〿])[ \t]+(?=[㐀-鿿＀-￯　-〿])/g,'$1'); // 中文字之間嘅空格
+  l=l.replace(/^\s*(?:\(?\d{1,3}\s*[\.\)、．:：，,]|[（(]\s*[一二三四五六七八九十\d]+\s*[）)]|[一二三四五六七八九十]+\s*[、．.])\s*/,''); // 編號
+  const m=l.match(/^\s*\d{1,2}\s*[.:：，,、。．]?\s*(?=[\u3400-\u9fff])/); // 「2觸感」「13蘊藏」
+  if(m&&l.length-m[0].length<=8) l=l.slice(m[0].length);
+  l=l.replace(/丶/g,'、').replace(/([\u3400-\u9fff])°/g,'$1。').replace(/([\u3400-\u9fff])[’”·;](?=[\u3400-\u9fff])/g,'$1，').replace(/([\u3400-\u9fff])[·.．°]$/,'$1。');
+  return l.replace(/[ \t]{2,}/g,' ').trim();
+ }).filter(l=>l&&!JUNK.test(l)).join('\n');
+}
+$('#cleanBtn').onclick=()=>{setRaw(cleanText($('#raw').value));items=[];if(!$('#proof').classList.contains('hidden'))renderProof()};
+$('#to3').onclick=()=>{items=[];go(3)};
+
+/* ---------- 3 分詞語／句子 ---------- */
+function splitText(t,mode){
+ const lines=t.split('\n').map(s=>s.trim().replace(/^(?:\(?\d{1,3}\s*[.)、．:：，,]|[（(]\s*[一二三四五六七八九十\d]+\s*[）)]|[一二三四五六七八九十]+\s*[、．.])\s*/,'').trim()).filter(Boolean); // 刪除行首編號
+ if(mode==='line') return lines;
+ if(mode==='sent'){
+  const out=[];
+  lines.forEach(l=>{(l.match(/[^。！？!?；;]+[。！？!?；;]*[」』"”']?|[^。！？!?；;]+/g)||[]).forEach(s=>{
+   if(CJK.test(s)) out.push(s.trim()); else s.split(/(?<=[.!?])\s+/).forEach(x=>out.push(x.trim()));
+  })});
+  return out.filter(s=>s&&!JUNK.test(s));
+ }
+ // 詞語
+ const out=[];
+ if(window.Intl&&Intl.Segmenter){
+  const seg=new Intl.Segmenter('zh-Hant',{granularity:'word'});
+  lines.forEach(l=>{for(const s of seg.segment(l)) if(s.isWordLike&&!/^\d+$/.test(s.segment)) out.push(s.segment)});
+ }else lines.forEach(l=>(l.match(/[㐀-鿿]+|[A-Za-z][A-Za-z'-]*/g)||[]).forEach(w=>out.push(w)));
+ return out;
+}
+function doSplit(){
+ let r=splitText($('#raw').value,$('input[name=split]:checked').value);
+ if($('#dedupe').checked){const seen=new Set();r=r.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
+ items=r; store.set('items',items);
+}
+$$('input[name=split]').forEach(r=>r.onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems()});
+$('#dedupe').onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 18M8.5 16.5L20 6"/></svg>';
+let openCut=-1, undo=[];
+function snap(){undo.push(items.slice());if(undo.length>30)undo.shift();$('#undoBtn').disabled=false}
+function cutPanel(i){
+ const t=items[i]||'', toks=t.match(/[A-Za-z0-9'’\-]+|\s+|./gu)||[];
+ let off=0, html='';
+ toks.forEach((tk,j)=>{
+  off+=tk.length; html+=`<span class="tk">${esc(tk)}</span>`;
+  const nx=toks[j+1];
+  if(nx&&!/^\s+$/.test(nx)&&t.slice(0,off).trim()&&t.slice(off).trim()) html+=`<button class="gap" data-at="${off}" aria-label="在第${off}個字之後分開"></button>`;
+ });
+ return `<p class="small" style="margin:0 0 4px">按兩個字之間的虛線，即可在該處分為兩項：</p><div class="toks">${html||'<span class="small">（空）</span>'}</div>
+ <div class="row">${i<items.length-1?'<button class="btn" data-merge="'+i+'">與下一項合併</button>':''}<button class="btn" data-close>完成</button></div>`;
+}
+function renderItems(){
+ if(openCut>=items.length)openCut=-1;
+ $('#items').innerHTML=items.length?items.map((t,i)=>`<li><input value="${esc(t)}" data-i="${i}" aria-label="第${i+1}項"><button class="ic up" data-up="${i}" aria-label="上移">${UP}</button><button class="ic${openCut===i?' on':''}" data-cutopen="${i}" aria-label="分開此項" aria-expanded="${openCut===i}">${CUT}</button><button class="ic" data-del="${i}" aria-label="刪除">${DEL}</button>${openCut===i?`<div class="cut" data-ci="${i}">${cutPanel(i)}</div>`:''}</li>`).join('')
+  :'<li style="display:block" class="hint">尚未有內容，請返回第 2 步輸入文字，或按「新增一項」。</li>';
+ $('#to4').disabled=!items.filter(s=>s.trim()).length;
+}
+$('#items').oninput=e=>{const i=e.target.dataset.i;if(i!=null){items[i]=e.target.value;store.set('items',items);$('#to4').disabled=!items.filter(s=>s.trim()).length;
+ const p=$(`.cut[data-ci="${i}"]`); if(p)p.innerHTML=cutPanel(+i)}};
+$('#items').onfocusin=e=>{if(e.target.dataset.i!=null&&e.target.dataset.snap!=='1'){snap();e.target.dataset.snap='1'}};
+$('#items').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.del!=null){snap();items.splice(+d.del,1);if(openCut===+d.del)openCut=-1;else if(openCut>+d.del)openCut--}
+ else if(d.up>0){snap();const i=+d.up;[items[i-1],items[i]]=[items[i],items[i-1]];if(openCut===i)openCut--;else if(openCut===i-1)openCut++}
+ else if(d.cutopen!=null){openCut=openCut===+d.cutopen?-1:+d.cutopen}
+ else if(d.close!=null){openCut=-1}
+ else if(d.at!=null){const i=+b.closest('.cut').dataset.ci,t=items[i],at=+d.at;snap();
+  items.splice(i,1,t.slice(0,at).trim(),t.slice(at).trim()); openCut=i+1;
+  setTimeout(()=>{const n=$(`.cut[data-ci="${i+1}"] .gap`)||$(`[data-cutopen="${i+1}"]`);n&&n.focus()},0)}
+ else if(d.merge!=null){const i=+d.merge,a=items[i].trim(),c=items[i+1].trim();snap();
+  const join=CJK.test(a.slice(-1))&&CJK.test(c[0]||'')?'':' ';items.splice(i,2,a+join+c)}
+ else return;
+ store.set('items',items);renderItems();
+};
+$('#undoBtn').onclick=()=>{if(!undo.length)return;items=undo.pop();openCut=-1;store.set('items',items);renderItems();$('#undoBtn').disabled=!undo.length};
+$('#addBtn').onclick=()=>{items.push('');renderItems();const ins=$$('#items input');ins[ins.length-1].focus()};
+$('#to4').onclick=()=>go(4);
+
+/* ---------- 4 默書 ---------- */
+const synth=window.speechSynthesis;
+function fillVoices(){
+ if(!synth)return;
+ const vs=synth.getVoices();
+ const zh=vs.filter(v=>/^(zh|yue|cmn)/i.test(v.lang)), en=vs.filter(v=>/^en/i.test(v.lang));
+ const rankZh=v=>/HK|yue/i.test(v.lang)?0:/TW/i.test(v.lang)?1:2;
+ zh.sort((a,b)=>rankZh(a)-rankZh(b)); en.sort((a,b)=>(/GB/.test(a.lang)?0:1)-(/GB/.test(b.lang)?0:1));
+ const opt=(arr,key)=>arr.map(v=>`<option value="${esc(v.name)}"${store.get(key)===v.name?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+ $('#zhVoice').innerHTML=opt(zh,'zhV')||'<option value="">（預設：粵語）</option>';
+ $('#enVoice').innerHTML=opt(en,'enV')||'<option value="">（預設）</option>';
+ $('#voiceNote').textContent=zh.some(v=>/HK|yue/i.test(v.lang))?'':'此裝置沒有粵語語音，將使用預設中文語音。Android 用戶可在「文字轉語音」設定中加裝粵語。';
+}
+if(synth){fillVoices();synth.onvoiceschanged=fillVoices}
+/* 設定：記住上次的選擇 */
+const SETS=[['times','2'],['gapRep','3'],['gapNext','10']];
+SETS.forEach(([id,d])=>{const el=$('#'+id);el.value=store.get(id,d);el.onchange=()=>store.set(id,el.value)});
+$('#zhVoice').onchange=e=>store.set('zhV',e.target.value);
+$('#enVoice').onchange=e=>store.set('enV',e.target.value);
+$('#rate').oninput=e=>{$('#rateV').textContent=e.target.value;store.set('rate',e.target.value)};
+$('#rate').value=store.get('rate','0.8');$('#rateV').textContent=$('#rate').value;
+$('#readPunct').checked=store.get('readPunct',true);$('#readPunct').onchange=e=>store.set('readPunct',e.target.checked);
+
+/* 標點讀法（香港讀默習慣） */
+const PUNCT_ZH={'，':'逗號','。':'句號','、':'頓號','？':'問號','！':'感嘆號','：':'冒號','；':'分號','「':'開引號','」':'閂引號','『':'開雙引號','』':'閂雙引號',
+ '（':'開括號','）':'閂括號','《':'開書名號','》':'閂書名號','〈':'開書名號','〉':'閂書名號','…':'省略號','—':'破折號','·':'間隔號',',':'逗號','.':'句號','?':'問號','!':'感嘆號',':':'冒號',';':'分號'};
+const PUNCT_EN={',':'comma','.':'full stop','?':'question mark','!':'exclamation mark',':':'colon',';':'semicolon','"':'quotation mark','“':'open quotation mark','”':'close quotation mark','(':'open bracket',')':'close bracket'};
+function speechText(t){
+ if(!$('#readPunct').checked) return t;
+ if(CJK.test(t)) return t.replace(/……|——|[，。、？！：；「」『』（）《》〈〉…—·,.?!:;]/g,m=>`，${PUNCT_ZH[m[0]]}，`)
+  .replace(/，(\s*，)+/g,'，').replace(/^，|，$/g,'');
+ return t.replace(/\b(Mr|Mrs|Ms|Dr|St)\./g,'$1') // 縮寫的點不讀
+  .replace(/[,.?!:;"“”()]/g,m=>`, ${PUNCT_EN[m]}, `).replace(/\s*,(\s*,)+/g,',').replace(/\s+,/g,',').replace(/\s{2,}/g,' ')
+  .replace(/^[\s,]+|[\s,]+$/g,'');
+}
+/* 朗讀：一次一遍，可被暫停打斷 */
+let run=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function speakOnce(text,r){
+ return new Promise(res=>{
+  if(!synth){res(true);return}
+  const zh=CJK.test(text), vs=synth.getVoices(), name=zh?$('#zhVoice').value:$('#enVoice').value;
+  const u=new SpeechSynthesisUtterance(speechText(text));
+  u.lang=zh?'zh-HK':'en-GB'; const v=vs.find(v=>v.name===name); if(v){u.voice=v;u.lang=v.lang}
+  u.rate=+$('#rate').value;
+  let doneFlag=false; const fin=()=>{if(doneFlag)return;doneFlag=true;$('#speakBtn').classList.remove('on');clearInterval(watch);const cut=r.cut;r.cut=false;res(!cut)};
+  u.onstart=()=>$('#speakBtn').classList.add('on');
+  u.onend=u.onerror=fin;
+  synth.cancel(); synth.speak(u);
+  const t0=Date.now(), est=1500+text.length*900/u.rate; // 部分瀏覽器不觸發 onend，以時間估算作後備
+  const watch=setInterval(()=>{if(r.cut||(!synth.speaking&&!synth.pending&&Date.now()-t0>1500)||Date.now()-t0>est*2)fin()},200);
+ });
+}
+async function waitPaused(r){while(r.paused){if(run!==r)throw 'stop';await sleep(120)} if(run!==r)throw 'stop'}
+async function speakR(r,text){for(;;){await waitPaused(r);const ok=await speakOnce(text,r);if(run!==r)throw 'stop';if(ok)return}}
+async function waitR(r,ms,label){
+ let left=ms;
+ while(left>0){await waitPaused(r);const step=Math.min(200,left);await sleep(step);if(run!==r)throw 'stop';if(!r.paused)left-=step;
+  $('#cd').textContent=r.paused?'已暫停':`${label}：${Math.ceil(left/1000)} 秒`}
+ $('#cd').textContent='';
+}
+async function readItem(r){
+ const t=window._list[order[pos]], n=+$('#times').value;
+ for(let k=0;k<n;k++){
+  $('#cd').textContent=n>1?`正在讀出（第 ${k+1} / ${n} 次）`:'正在讀出';
+  await speakR(r,t);
+  if(k<n-1) await waitR(r,+$('#gapRep').value*1000,'再讀一次');
+ }
+ $('#cd').textContent='';
+}
+function stopRun(){const r=run;run=null;if(r){r.cut=true}if(synth)synth.cancel();$('#speakBtn').classList.remove('on');$('#cd').textContent='';setAutoUI(false)}
+function setAutoUI(on,paused){
+ $('#autoBtn').classList.toggle('hidden',on);$('#pauseBtn').classList.toggle('hidden',!on);$('#stopBtn').classList.toggle('hidden',!on);
+ $('#pauseBtn').textContent=paused?'▶ 繼續':'❚❚ 暫停';$('#setBox').open=!on&&$('#setBox').open;
+}
+/* 自動默書：逐項讀出，讀完全部後顯示答案頁 */
+async function autoRun(startPaused){
+ stopRun(); const r={paused:!!startPaused,cut:false,auto:true}; run=r; setAutoUI(true,r.paused);
+ try{
+  for(;;){
+   show(); await readItem(r);
+   if(pos>=window._list.length-1) break;
+   await waitR(r,+$('#gapNext').value*1000,'下一項');
+   pos++;
+  }
+  run=null; setAutoUI(false); finish();
+ }catch(e){if(e!=='stop')log('自動默書錯誤：'+e)}
+}
+$('#autoBtn').onclick=()=>{if(window._list.length)autoRun(false)};
+$('#pauseBtn').onclick=()=>{
+ if(!run)return; run.paused=!run.paused;
+ if(run.paused){run.cut=true;if(synth)synth.cancel();$('#cd').textContent='已暫停'}
+ setAutoUI(true,run.paused);
+};
+$('#stopBtn').onclick=stopRun;
+/* 手動：按喇叭讀出目前一項 */
+async function manualRead(){stopRun();const r={paused:false,cut:false};run=r;try{await readItem(r);if(run===r)run=null}catch(e){}}
+$('#speakBtn').onclick=()=>{if(window._list.length)manualRead()};
+
+function startDictation(){
+ stopRun();
+ const list=items.map(s=>s.trim()).filter(Boolean);
+ order=list.map((_,i)=>i);
+ if($('#shuffle').checked) for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ window._list=list; pos=0;
+ $('#dictation').classList.remove('hidden');$('#done').classList.add('hidden');
+ show();
+}
+$('#shuffle').onchange=startDictation;
+function show(){
+ const list=window._list;
+ if(!list.length){$('#count').textContent='尚未有內容';return}
+ const t=list[order[pos]];
+ $('#count').textContent=`第 ${pos+1} / ${list.length} 項 · ${CJK.test(t)?'中文':'English'}`;
+ $('#answer').textContent=t; $('#answer').classList.add('hide');
+ $('#showBtn').textContent='顯示答案';
+ $('#prevBtn').disabled=pos===0;
+ $('#nextBtn').textContent=pos===list.length-1?'完成':'下一項';
+}
+$('#showBtn').onclick=()=>{const h=$('#answer').classList.toggle('hide');$('#showBtn').textContent=h?'顯示答案':'隱藏答案'};
+function jump(d){
+ const auto=run&&run.auto, paused=auto&&run.paused;
+ if(pos+d<0)return;
+ if(pos+d>=window._list.length){stopRun();finish();return}
+ pos+=d; show();
+ if(auto){autoRun(paused); if(paused)$('#cd').textContent='已暫停'} else manualRead();
+}
+$('#prevBtn').onclick=()=>jump(-1);
+$('#nextBtn').onclick=()=>jump(1);
+function finish(){
+ stopRun();
+ const list=window._list;
+ $('#resultList').innerHTML=order.map(idx=>`<li><span class="w">${esc(list[idx])}</span></li>`).join('');
+ $('#dictation').classList.add('hidden');$('#done').classList.remove('hidden');
+ scrollTo({top:0,behavior:'smooth'});
+}
+$('#againBtn').onclick=startDictation;
+$('#editBtn').onclick=()=>{stopRun();go(3)};
+
+/* ---------- 開頁還原 ---------- */
+$('#raw').value=store.get('raw','');
+const st=store.get('step',1);
+if(st>1&&$('#raw').value){go(Math.min(st,3))}
+}
+</script>
+</body>
+</html>
