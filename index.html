@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.7.1</title>
+<title>默書小幫手 v0.7.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -95,6 +95,17 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .autorow{margin-top:14px}
 button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 .cd{min-height:1.6em;font-size:16px;color:var(--soft);font-weight:700}
+.cdbox{position:relative;width:150px;height:150px;margin:4px auto 8px}
+.cdbox svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.cdbox circle{fill:none;stroke-width:9}
+.cdbox .trk{stroke:var(--grid)}
+.cdbox .arc{stroke:var(--blue);stroke-linecap:round;stroke-dasharray:326.73;transition:stroke-dashoffset .2s linear}
+.cdbox.paused .arc{stroke:var(--soft)}
+.cdin{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.cdlab{font-size:16px;font-weight:800;color:var(--soft);margin-bottom:4px}
+.cdnum{font:800 60px/1 "Nunito",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.cdunit{font-size:14px;color:var(--soft);margin-top:2px}
+@media(prefers-reduced-motion:reduce){.cdbox .arc{transition:none}}
 .proof{font:22px/2 "LXGW WenKai TC",serif;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:160px;max-height:60vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
 .sus{font:inherit;color:inherit;background:light-dark(#fde7e3,#4a2622);border:0;border-bottom:2.5px solid var(--red);border-radius:4px;padding:0 3px;margin:0 1px;cursor:pointer;line-height:1.3}
 .sus.on{outline:3px solid var(--blue);outline-offset:1px}
@@ -112,7 +123,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.7.1 網頁原型</span></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.7.2 網頁原型</span></header>
 <ol class="steps" id="steps">
  <li><button data-go="1" aria-current="step">1 拍照</button></li>
  <li><button data-go="2">2 校對文字</button></li>
@@ -215,6 +226,10 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
     <div class="count" id="count"></div>
     <button class="speak" id="speakBtn" aria-label="讀出"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="cd" id="cd" aria-live="polite"></div>
+    <div class="cdbox hidden" id="cdbox" role="timer" aria-live="off">
+     <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" id="cdArc" cx="60" cy="60" r="52"/></svg>
+     <div class="cdin"><div class="cdlab" id="cdLab">下一項</div><div class="cdnum" id="cdNum">10</div><div class="cdunit">秒</div></div>
+    </div>
     <div class="answer hide" id="answer"></div>
    </div>
   </div>
@@ -232,7 +247,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main" id="againBtn">再默一次</button><button class="btn" id="editBtn">返回修改內容</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.7.1：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.7.2：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -309,7 +324,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.7.1 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.7.2 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -681,11 +696,19 @@ function speakOnce(text,r){
 }
 async function waitPaused(r){while(r.paused){if(run!==r)throw 'stop';await sleep(120)} if(run!==r)throw 'stop'}
 async function speakR(r,text){for(;;){await waitPaused(r);const ok=await speakOnce(text,r);if(run!==r)throw 'stop';if(ok)return}}
+const CIRC=326.73;
+function showCd(label,left,ms,paused){
+ const b=$('#cdbox'); b.classList.remove('hidden'); b.classList.toggle('paused',!!paused);
+ $('#cdLab').textContent=paused?'已暫停':label; $('#cdNum').textContent=Math.ceil(left/1000);
+ $('#cdArc').style.strokeDashoffset=CIRC*(1-left/ms);
+}
+function hideCd(){$('#cdbox').classList.add('hidden')}
 async function waitR(r,ms,label){
- let left=ms;
- while(left>0){await waitPaused(r);const step=Math.min(200,left);await sleep(step);if(run!==r)throw 'stop';if(!r.paused)left-=step;
-  $('#cd').textContent=r.paused?'已暫停':`${label}：${Math.ceil(left/1000)} 秒`}
- $('#cd').textContent='';
+ let left=ms; $('#cd').textContent=''; showCd(label,left,ms,r.paused);
+ try{
+  while(left>0){await waitPaused(r);const step=Math.min(200,left);await sleep(step);if(run!==r)throw 'stop';if(!r.paused)left-=step;
+   showCd(label,left,ms,r.paused)}
+ }finally{hideCd()}
 }
 async function readItem(r){
  const t=window._list[order[pos]], n=+$('#times').value;
@@ -696,7 +719,7 @@ async function readItem(r){
  }
  $('#cd').textContent='';
 }
-function stopRun(){const r=run;run=null;if(r){r.cut=true}if(synth)synth.cancel();$('#speakBtn').classList.remove('on');$('#cd').textContent='';setAutoUI(false)}
+function stopRun(){const r=run;run=null;if(r){r.cut=true}if(synth)synth.cancel();$('#speakBtn').classList.remove('on');$('#cd').textContent='';hideCd();setAutoUI(false)}
 function setAutoUI(on,paused){
  $('#autoBtn').classList.toggle('hidden',on);$('#pauseBtn').classList.toggle('hidden',!on);$('#stopBtn').classList.toggle('hidden',!on);
  $('#pauseBtn').textContent=paused?'▶ 繼續':'❚❚ 暫停';$('#setBox').open=!on&&$('#setBox').open;
@@ -717,7 +740,8 @@ async function autoRun(startPaused){
 $('#autoBtn').onclick=()=>{if(window._list.length)autoRun(false)};
 $('#pauseBtn').onclick=()=>{
  if(!run)return; run.paused=!run.paused;
- if(run.paused){run.cut=true;if(synth)synth.cancel();$('#cd').textContent='已暫停'}
+ if(run.paused){run.cut=true;if(synth)synth.cancel();if($('#cdbox').classList.contains('hidden'))$('#cd').textContent='已暫停';else{$('#cdLab').textContent='已暫停';$('#cdbox').classList.add('paused')}}
+ else if($('#cd').textContent==='已暫停')$('#cd').textContent='';
  setAutoUI(true,run.paused);
 };
 $('#stopBtn').onclick=stopRun;
