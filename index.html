@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.7.4</title>
+<title>默書小幫手 v0.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,23 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lhead h2{margin:0}
+.dlist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.dcard{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper)}
+.dname{font:700 22px/1.3 "LXGW WenKai TC",serif;margin:0 0 2px;word-break:break-word}
+.dmeta{font-size:14px;color:var(--soft)}
+.dcard .row{margin-top:10px}
+.dcard .btn{font-size:15px;min-height:44px;padding:6px 14px}
+.dcard .btn.main{font-size:17px}
+.dren{display:flex;gap:6px;margin:0 0 4px}.dren input{flex:1;font:20px "LXGW WenKai TC",serif;min-height:44px;padding:4px 10px;border:1.5px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink)}
+.empty{text-align:center;padding:28px 10px;color:var(--soft);border:2px dashed var(--line);border-radius:14px}
+.pickrow{margin:4px 0 12px}
+label.btn.pick{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 160px;cursor:pointer}
+label.btn.pick svg{width:24px;height:24px}
+.drop{min-height:110px}
+label.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:800;border-radius:12px;border:1.5px solid var(--ink)}
+label.btn.main{background:var(--ink);color:var(--paper)}
 .vrow{display:flex;gap:6px;align-items:center}.vrow select{flex:1;min-width:0}
 .try{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;flex:none}
 .vtip{background:light-dark(#fff4d6,#3d3317);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
@@ -126,22 +143,34 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.7.4 網頁原型</span></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.8 網頁原型</span></header>
 <ol class="steps" id="steps">
- <li><button data-go="1" aria-current="step">1 拍照</button></li>
+ <li><button data-go="0" aria-current="step">我的默書</button></li>
+ <li><button data-go="1">1 拍照</button></li>
  <li><button data-go="2">2 校對文字</button></li>
  <li><button data-go="3">3 分為詞語／句子</button></li>
  <li><button data-go="4">4 開始默書</button></li>
 </ol>
 
-<section class="card" id="s1">
+<section class="card" id="s0">
+ <div class="lhead"><h2>我的默書</h2><button class="btn main" id="newBtn">＋ 新增默書</button></div>
+ <p class="small" style="margin:4px 0 12px">默書記錄只儲存在此裝置的瀏覽器內，不會上傳。</p>
+ <div id="installTip" class="vtip hidden"></div>
+ <ul class="dlist" id="dlist"></ul>
+</section>
+
+<section class="card hidden" id="s1">
  <h2>拍下默書範圍</h2>
- <p class="hint">選擇一張相片（手機可直接拍照）。相片清晰、正面、光線充足，識別會較準確。</p>
+ <p class="hint">拍照或從相簿選擇相片。相片清晰、正面、光線充足，識別會較準確。</p>
+ <div class="row pickrow" id="pickRow">
+  <label class="btn main big pick" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>拍照</label>
+  <label class="btn big pick" for="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></svg>從相簿選擇</label>
+ </div>
  <label class="drop" id="drop" for="file">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
-  <span>按此選擇相片或拍照<br><span class="small">亦可把相片拖放到這裏</span></span>
+  <span>或把相片拖放到這裏<br><span class="small">電腦亦可按此選擇檔案</span></span>
  </label>
- <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
+ <input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+ <input type="file" id="file" accept="image/*" class="hidden">
  <div id="cropBox" class="hidden">
   <p class="hint" id="cropHint">在相片上拉出一個方框，選擇要默寫的範圍；不選擇則識別整張相片。</p>
   <canvas id="crop" aria-label="相片，可拉出方框選擇範圍"></canvas>
@@ -215,6 +244,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <label>每題讀出次數<select id="times"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select></label>
    <label>重複讀出之間相隔<select id="gapRep"><option value="1">1 秒</option><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option></select></label>
    <label>讀完一題後，相隔多久讀下一題<select id="gapNext"><option value="5">5 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option></select></label>
+   <p class="small" style="grid-column:1/-1;margin:0">「★ 自然語音」需連接互聯網：朗讀時，要讀的文字會傳送至語音服務（例如 Microsoft）即時合成聲音；其他本機語音則完全在裝置上處理。</p>
    <label class="chk"><input type="checkbox" id="readNum" checked>讀出題號（例如「第一題」）</label>
    <label class="chk"><input type="checkbox" id="readPunct" checked>讀出標點符號</label>
    <label class="chk"><input type="checkbox" id="shuffle">隨機排列次序</label>
@@ -251,7 +281,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main" id="againBtn">再默一次</button><button class="btn" id="editBtn">返回修改內容</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.7.4：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.8：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -259,12 +289,15 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const CJK=/[㐀-鿿豈-﫿]/, JUNK=/^[\p{P}\p{S}\s\d]+$/u;
 const SAMPLE="1. 蘋果\n2. 圖書館\n3. 小朋友\n4. 我每天早上都會吃早餐。\n5. 媽媽帶我去公園玩。\n6. apple\n7. I like to read books.";
-const store={get(k,d){try{const v=localStorage.getItem('mosu.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mosu.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('mosu.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ _set(k,v){try{localStorage.setItem('mosu.'+k,JSON.stringify(v))}catch(e){}},
+ set(k,v){this._set(k,v);if(k==='items'&&typeof saveCurrent==='function')saveCurrent()}};
 let image=null, worker=null, workerLangs='', items=store.get('items',[]), order=[], pos=0, answers=[];
 
 /* ---------- 步驟切換 ---------- */
 function go(n){
- for(let i=1;i<=4;i++) $('#s'+i).classList.toggle('hidden',i!==n);
+ for(let i=0;i<=4;i++) $('#s'+i).classList.toggle('hidden',i!==n);
+ if(n===0) renderList();
  $$('#steps button').forEach(b=>{if(+b.dataset.go!==n)b.removeAttribute('aria-current');else b.setAttribute('aria-current','step')});
  if(n===2&&!$('#proof').classList.contains('hidden')) renderProof();
  if(n===3&&!items.length) doSplit();
@@ -289,7 +322,7 @@ function loadFile(f){
  };
  img.src=url;
 }
-$('#file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#file').onchange=$('#cam').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
 
 /* 拉框揀範圍 */
 let sel=null, dragFrom=null;
@@ -328,7 +361,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.7.4 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.8 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -824,10 +857,79 @@ function finish(){
 $('#againBtn').onclick=startDictation;
 $('#editBtn').onclick=()=>{stopRun();go(3)};
 
-/* ---------- 開頁還原 ---------- */
+/* ---------- 默書列表（只儲存在本機瀏覽器） ---------- */
+let curId=store.get('cur',null);
+const lists=()=>store.get('lists',[]);
+const saveLists=L=>store._set('lists',L);
+function autoName(rec){
+ const d=new Date(rec.created),its=rec.items,cut=s=>s.length>8?s.slice(0,8)+'…':s;
+ return `${d.getMonth()+1}月${d.getDate()}日 · ${its.slice(0,2).map(cut).join('、')}${its.length>2?'等':''} ${its.length} 題`;
+}
+let persistAsked=false;
+function requestPersist(){
+ if(persistAsked)return;persistAsked=true;
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>log('持久儲存：'+(ok?'已獲准':'未獲准（瀏覽器決定）')))}catch(e){}
+}
+function saveCurrent(){
+ const its=items.map(s=>s.trim()).filter(Boolean); if(!its.length) return;
+ const L=lists(), now=Date.now(); let rec=L.find(r=>r.id===curId);
+ if(!rec){rec={id:'d'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,nameAuto:true};L.unshift(rec);curId=rec.id;store._set('cur',curId);requestPersist();log('已建立新的默書記錄')}
+ rec.items=its; rec.raw=$('#raw').value; rec.updated=now; if(rec.nameAuto) rec.name=autoName(rec);
+ saveLists(L);
+}
+const fmtTime=t=>{const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+let renaming=null, delAsk=null;
+function renderList(){
+ const L=lists().sort((a,b)=>b.updated-a.updated);
+ $('#dlist').innerHTML=L.length?L.map(r=>`<li class="dcard" data-id="${esc(r.id)}">`+
+  (renaming===r.id?`<div class="dren"><input id="renIn" value="${esc(r.name)}" aria-label="默書名稱"><button class="btn main" data-act="renok">儲存</button></div>`:`<p class="dname">${esc(r.name)}</p>`)+
+  `<div class="dmeta">${r.items.length} 題 · 更新於 ${fmtTime(r.updated)}</div>`+
+  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button><button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="ren">重新命名</button>`+
+  (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div></li>`).join('')
+  :'<li class="empty">尚未有默書記錄。<br>按「＋ 新增默書」，拍下默書範圍便可開始。</li>';
+ if(renaming){const i=$('#renIn');if(i){i.focus();i.select()}}
+}
+function openRec(id,step){
+ const rec=lists().find(r=>r.id===id); if(!rec)return;
+ curId=id; store._set('cur',id);
+ items=rec.items.slice(); store._set('items',items);
+ $('#raw').value=rec.raw||rec.items.join('\n'); store._set('raw',$('#raw').value);
+ checks=[]; undo=[]; $('#undoBtn').disabled=true; openCut=-1;
+ go(step);
+}
+$('#dlist').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const id=b.closest('.dcard').dataset.id,a=b.dataset.act;
+ if(a==='start')openRec(id,4);
+ else if(a==='edit')openRec(id,3);
+ else if(a==='ren'){renaming=id;delAsk=null;renderList()}
+ else if(a==='renok'){const v=$('#renIn').value.trim(),L=lists(),r=L.find(x=>x.id===id);if(r&&v){r.name=v;r.nameAuto=false;saveLists(L)}renaming=null;renderList()}
+ else if(a==='del'){delAsk=id;renaming=null;renderList()}
+ else if(a==='delno'){delAsk=null;renderList()}
+ else if(a==='delok'){saveLists(lists().filter(x=>x.id!==id));if(curId===id){curId=null;store._set('cur',null)}delAsk=null;renderList()}
+};
+$('#dlist').onkeydown=e=>{if(e.target.id==='renIn'){if(e.key==='Enter')$('#dlist [data-act=renok]').click();if(e.key==='Escape'){renaming=null;renderList()}}};
+$('#newBtn').onclick=()=>{
+ curId=null;store._set('cur',null);items=[];store._set('items',[]);setRaw('');checks=[];undo=[];openCut=-1;$('#undoBtn').disabled=true;
+ image=null;sel=null;$('#cropBox').classList.add('hidden');$('#drop').classList.remove('hidden');$('#ocrBtn').disabled=true;setBar(0,'');
+ go(1);
+};
+/* 加到主畫面提示（iPhone／Android） */
+(function(){
+ const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+ if(standalone||store.get('tipOff',false))return;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+ if(!ios&&!android)return;
+ const how=ios?'在 Safari 按下方的「分享」按鈕，再選「加入主畫面」':'在 Chrome 按右上角「⋮」，再選「加到主畫面」或「安裝應用程式」';
+ $('#installTip').innerHTML=`建議把本網頁加到主畫面：${esc(how)}。這樣使用起來就像一個 App，默書記錄也較不容易被瀏覽器清除。 <button class="sm try" id="tipOff" style="margin-top:6px">知道了</button>`;
+ $('#installTip').classList.remove('hidden');
+ $('#tipOff').onclick=()=>{store._set('tipOff',true);$('#installTip').classList.add('hidden')};
+})();
+
+/* ---------- 開頁：顯示默書列表 ---------- */
 $('#raw').value=store.get('raw','');
-const st=store.get('step',1);
-if(st>1&&$('#raw').value){go(Math.min(st,3))}
+// 舊版本（v0.7 或之前）只有一份內容：轉入列表
+if(!lists().length&&items.filter(s=>s.trim()).length){curId=null;saveCurrent();log('已把舊版本的內容轉入默書列表')}
+go(0);
 }
 </script>
 </body>
