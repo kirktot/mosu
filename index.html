@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.7.2</title>
+<title>默書小幫手 v0.7.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -123,7 +123,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.7.2 網頁原型</span></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.7.3 網頁原型</span></header>
 <ol class="steps" id="steps">
  <li><button data-go="1" aria-current="step">1 拍照</button></li>
  <li><button data-go="2">2 校對文字</button></li>
@@ -209,9 +209,10 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <label>中文讀音<select id="zhVoice"></select></label>
    <label>English voice<select id="enVoice"></select></label>
    <label>語速 <span id="rateV">0.8</span><input type="range" id="rate" min="0.5" max="1.2" step="0.1" value="0.8"></label>
-   <label>每項讀出次數<select id="times"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select></label>
+   <label>每題讀出次數<select id="times"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select></label>
    <label>重複讀出之間相隔<select id="gapRep"><option value="1">1 秒</option><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option></select></label>
-   <label>讀完一項後，相隔多久讀下一項<select id="gapNext"><option value="5">5 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option></select></label>
+   <label>讀完一題後，相隔多久讀下一題<select id="gapNext"><option value="5">5 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option></select></label>
+   <label class="chk"><input type="checkbox" id="readNum" checked>讀出題號（例如「第一題」）</label>
    <label class="chk"><input type="checkbox" id="readPunct" checked>讀出標點符號</label>
    <label class="chk"><input type="checkbox" id="shuffle">隨機排列次序</label>
   </div>
@@ -228,15 +229,15 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
     <div class="cd" id="cd" aria-live="polite"></div>
     <div class="cdbox hidden" id="cdbox" role="timer" aria-live="off">
      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" id="cdArc" cx="60" cy="60" r="52"/></svg>
-     <div class="cdin"><div class="cdlab" id="cdLab">下一項</div><div class="cdnum" id="cdNum">10</div><div class="cdunit">秒</div></div>
+     <div class="cdin"><div class="cdlab" id="cdLab">下一題</div><div class="cdnum" id="cdNum">10</div><div class="cdunit">秒</div></div>
     </div>
     <div class="answer hide" id="answer"></div>
    </div>
   </div>
   <div class="row">
-   <button class="btn" id="prevBtn">上一項</button>
+   <button class="btn" id="prevBtn">上一題</button>
    <button class="btn red" id="showBtn">顯示答案</button>
-   <button class="btn main" id="nextBtn">下一項</button>
+   <button class="btn main" id="nextBtn">下一題</button>
   </div>
   <p class="small" id="voiceNote"></p>
  </div>
@@ -247,7 +248,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main" id="againBtn">再默一次</button><button class="btn" id="editBtn">返回修改內容</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.7.2：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.7.3：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -265,7 +266,7 @@ function go(n){
  if(n===2&&!$('#proof').classList.contains('hidden')) renderProof();
  if(n===3&&!items.length) doSplit();
  if(n===3) renderItems();
- if(n!==4&&typeof stopRun==='function') stopRun();
+ if(n!==4&&typeof stopRun==='function'){stopRun();keepAwake(false)}
  if(n===4) startDictation();
  store.set('step',n); scrollTo({top:0,behavior:'smooth'});
 }
@@ -324,7 +325,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.7.2 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.7.3 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -662,6 +663,7 @@ $('#zhVoice').onchange=e=>store.set('zhV',e.target.value);
 $('#enVoice').onchange=e=>store.set('enV',e.target.value);
 $('#rate').oninput=e=>{$('#rateV').textContent=e.target.value;store.set('rate',e.target.value)};
 $('#rate').value=store.get('rate','0.8');$('#rateV').textContent=$('#rate').value;
+$('#readNum').checked=store.get('readNum',true);$('#readNum').onchange=e=>store.set('readNum',e.target.checked);
 $('#readPunct').checked=store.get('readPunct',true);$('#readPunct').onchange=e=>store.set('readPunct',e.target.checked);
 
 /* 標點讀法（香港讀默習慣） */
@@ -710,8 +712,28 @@ async function waitR(r,ms,label){
    showCd(label,left,ms,r.paused)}
  }finally{hideCd()}
 }
+function zhNum(n){ // 1–99 轉中文數字
+ const d='零一二三四五六七八九';if(n<10)return d[n];if(n<20)return '十'+(n%10?d[n%10]:'');if(n<100)return d[(n/10)|0]+'十'+(n%10?d[n%10]:'');return String(n);
+}
+/* 保持音效裝置清醒：電腦喇叭／藍牙耳機靜音一段時間後會省電關閉，下一次發聲時開頭會被切去。
+   默書期間持續播放人耳聽不到的極低音量訊號（約 -70dB），令裝置保持開啟。 */
+let actx=null,keepOsc=null;
+function keepAwake(on){
+ try{
+  if(on){
+   if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+   if(actx.state==='suspended')actx.resume();
+   if(!keepOsc){const g=actx.createGain();g.gain.value=0.0003;keepOsc=actx.createOscillator();keepOsc.frequency.value=40;keepOsc.connect(g).connect(actx.destination);keepOsc.start();log('音效保持開啟：已啟動')}
+  }else if(keepOsc){keepOsc.stop();keepOsc.disconnect();keepOsc=null;log('音效保持開啟：已停止')}
+ }catch(e){log('音效保持開啟失敗：'+e)}
+}
 async function readItem(r){
  const t=window._list[order[pos]], n=+$('#times').value;
+ keepAwake(true);
+ if($('#readNum').checked){
+  $('#cd').textContent='正在讀出題號';
+  await speakR(r,`第${zhNum(pos+1)}題`); await sleep(400);
+ }
  for(let k=0;k<n;k++){
   $('#cd').textContent=n>1?`正在讀出（第 ${k+1} / ${n} 次）`:'正在讀出';
   await speakR(r,t);
@@ -731,7 +753,7 @@ async function autoRun(startPaused){
   for(;;){
    show(); await readItem(r);
    if(pos>=window._list.length-1) break;
-   await waitR(r,+$('#gapNext').value*1000,'下一項');
+   await waitR(r,+$('#gapNext').value*1000,'下一題');
    pos++;
   }
   run=null; setAutoUI(false); finish();
@@ -763,11 +785,11 @@ function show(){
  const list=window._list;
  if(!list.length){$('#count').textContent='尚未有內容';return}
  const t=list[order[pos]];
- $('#count').textContent=`第 ${pos+1} / ${list.length} 項 · ${CJK.test(t)?'中文':'English'}`;
+ $('#count').textContent=`第 ${pos+1} / ${list.length} 題 · ${CJK.test(t)?'中文':'English'}`;
  $('#answer').textContent=t; $('#answer').classList.add('hide');
  $('#showBtn').textContent='顯示答案';
  $('#prevBtn').disabled=pos===0;
- $('#nextBtn').textContent=pos===list.length-1?'完成':'下一項';
+ $('#nextBtn').textContent=pos===list.length-1?'完成':'下一題';
 }
 $('#showBtn').onclick=()=>{const h=$('#answer').classList.toggle('hide');$('#showBtn').textContent=h?'顯示答案':'隱藏答案'};
 function jump(d){
@@ -780,7 +802,7 @@ function jump(d){
 $('#prevBtn').onclick=()=>jump(-1);
 $('#nextBtn').onclick=()=>jump(1);
 function finish(){
- stopRun();
+ stopRun(); keepAwake(false);
  const list=window._list;
  $('#resultList').innerHTML=order.map(idx=>`<li><span class="w">${esc(list[idx])}</span></li>`).join('');
  $('#dictation').classList.add('hidden');$('#done').classList.remove('hidden');
