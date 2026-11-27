@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.7</title>
+<title>默書小幫手 v0.7.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.7 網頁原型</span></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.7.1 網頁原型</span></header>
 <ol class="steps" id="steps">
  <li><button data-go="1" aria-current="step">1 拍照</button></li>
  <li><button data-go="2">2 校對文字</button></li>
@@ -232,7 +232,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main" id="againBtn">再默一次</button><button class="btn" id="editBtn">返回修改內容</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.7：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.7.1：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -309,7 +309,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.7 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.7.1 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -324,11 +324,13 @@ function idb(mode,fn){return new Promise((res,rej)=>{try{const o=indexedDB.open(
 async function fetchBytes(url,onPct){
  const r=await fetch(url,{cache:'no-store'});
  if(!r.ok) throw Error('HTTP '+r.status);
- const total=+r.headers.get('content-length')||0;
- if(!r.body||!total) return new Uint8Array(await r.arrayBuffer());
- const rd=r.body.getReader(), buf=new Uint8Array(total); let got=0;
- for(;;){const {done,value}=await rd.read(); if(done)break; buf.set(value,got); got+=value.length; lastTick=Date.now(); onPct(got/total)}
- if(got!==total) throw Error(`只收到 ${got}/${total} bytes`);
+ // 伺服器（例如 GitHub Pages）可能壓縮傳送：content-length 是壓縮後大小，解壓後的資料會較大，所以不能預先固定大小
+ const enc=(r.headers.get('content-encoding')||'').toLowerCase(), total=+r.headers.get('content-length')||0;
+ if(!r.body) return new Uint8Array(await r.arrayBuffer());
+ const rd=r.body.getReader(), parts=[]; let got=0;
+ for(;;){const {done,value}=await rd.read(); if(done)break; parts.push(value); got+=value.length; lastTick=Date.now(); if(total)onPct(Math.min(0.99,got/total))}
+ if(total&&(!enc||enc==='identity')&&got!==total) throw Error(`只收到 ${got}/${total} bytes`);
+ const buf=new Uint8Array(got); let o=0; for(const p of parts){buf.set(p,o);o+=p.length}
  return buf;
 }
 async function getFile(key,cache){
