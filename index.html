@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.9</title>
+<title>默書小幫手 v0.10</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,28 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
+.helpbtn{margin-left:auto;font:800 15px "Nunito",sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.guide{position:fixed;inset:0;z-index:50;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.gbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
+.ghead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+.ghead b{font:700 20px "LXGW WenKai TC",serif}
+.gskip{font:700 15px "Nunito",sans-serif;border:0;background:none;color:var(--soft);min-height:44px;padding:0 6px;cursor:pointer}
+.gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:0}
+.gtrack::-webkit-scrollbar{display:none}
+.gslide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;min-width:0;padding:0 16px}
+.gimg{flex:1;min-height:0;display:grid;place-items:center;background:var(--grid);border-radius:12px;overflow:hidden}
+.gimg img{max-width:100%;max-height:min(48vh,440px);display:block;object-fit:contain}
+.gtxt{padding:10px 2px 0}
+.gstep{font-weight:800;font-size:13px;color:var(--red)}
+.gtxt h3{font:700 22px/1.25 "LXGW WenKai TC",serif;margin:2px 0 4px}
+.gtxt p{margin:0;font-size:16px;line-height:1.55}
+.gdots{display:flex;justify-content:center;gap:4px;padding:8px 0 0}
+.gdots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.gdots button::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--line)}
+.gdots button[aria-current=true]::after{background:var(--red);width:22px;border-radius:5px}
+.gfoot{display:flex;gap:10px;padding:6px 16px 4px}.gfoot .btn{flex:1}
+.gnever{padding:0 16px 12px;font-size:15px}
+@media(max-height:640px){.gimg img{max-height:38vh}.gtxt p{font-size:15px}}
 .result2{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .result2 label{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--paper)}
 .result2 input{width:26px;height:26px;flex:none;accent-color:var(--red)}
@@ -142,7 +164,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 .pick .alt{font:24px/1 "LXGW WenKai TC",serif;min-width:48px;min-height:48px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
 .pick .alt:hover{border-color:var(--blue)}
 .pick .sm{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
-.pick input{font:22px "LXGW WenKai TC",serif;width:3.2em;min-height:44px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.pick input{font:20px "LXGW WenKai TC",serif;width:5em;min-height:44px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
 #susN{color:var(--red)}
 #diag{margin-top:12px}#diag summary{cursor:pointer;min-height:32px}
 #log{max-height:200px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--grid);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all}
@@ -151,8 +173,20 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </style>
 </head>
 <body>
+<div class="guide hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+ <div class="gbox">
+  <div class="ghead"><b id="gTitle">使用說明</b><button class="gskip" id="gSkip" type="button">略過</button></div>
+  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.10.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.10.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片出現後，用手指在相片上拉一個方框框住要默的部分，再按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.10.jpg" alt="校對紅色的字的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對紅色的字</h3><p>紅色標示的是電腦不肯定的字。按一下，再按正確的字；如果沒有錯，按「正確」。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.10.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。句子太長，按剪刀再按兩個字之間的虛線，就可以分開。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.10.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.10.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
+  <div class="gdots" id="gDots"><button type="button" aria-label="第 1 頁" data-g="0"></button><button type="button" aria-label="第 2 頁" data-g="1"></button><button type="button" aria-label="第 3 頁" data-g="2"></button><button type="button" aria-label="第 4 頁" data-g="3"></button><button type="button" aria-label="第 5 頁" data-g="4"></button><button type="button" aria-label="第 6 頁" data-g="5"></button></div>
+  <div class="gfoot">
+   <button class="btn" id="gPrev" type="button">上一頁</button>
+   <button class="btn main" id="gNext" type="button">下一頁</button>
+  </div>
+  <label class="chk gnever"><input type="checkbox" id="gNever">以後不再顯示說明</label>
+ </div>
+</div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.9 網頁原型</span></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.10 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -295,7 +329,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.9：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.10：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -375,7 +409,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.9 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.10 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -958,11 +992,29 @@ $('#newBtn').onclick=()=>{
  $('#tipOff').onclick=()=>{store._set('tipOff',true);$('#installTip').classList.add('hidden')};
 })();
 
+/* ---------- 使用說明（首次及每次開啟顯示，直至剔選「以後不再顯示說明」） ---------- */
+let gi=0;
+const gTrack=$('#gTrack'), gN=6;
+function gSet(i,smooth){gi=Math.max(0,Math.min(gN-1,i));gTrack.scrollTo({left:gi*gTrack.clientWidth,behavior:smooth?'smooth':'auto'});gUI()}
+function gUI(){$$('#gDots button').forEach((b,k)=>b.setAttribute('aria-current',k===gi));$('#gPrev').disabled=gi===0;$('#gNext').textContent=gi===gN-1?'完成':'下一頁'}
+gTrack.addEventListener('scroll',()=>{const i=Math.round(gTrack.scrollLeft/(gTrack.clientWidth||1));if(i!==gi){gi=i;gUI()}},{passive:true});
+function openGuide(){$('#gNever').checked=store.get('guideOff',false);$('#guide').classList.remove('hidden');document.body.style.overflow='hidden';gSet(0,false);setTimeout(()=>$('#gNext').focus(),0)}
+function closeGuide(){store._set('guideOff',$('#gNever').checked);$('#guide').classList.add('hidden');document.body.style.overflow='';$('#helpBtn').focus()}
+$('#gNext').onclick=()=>{if(gi===gN-1)closeGuide();else gSet(gi+1,true)};
+$('#gPrev').onclick=()=>gSet(gi-1,true);
+$('#gSkip').onclick=closeGuide;
+$('#gDots').onclick=e=>{const b=e.target.closest('button');if(b)gSet(+b.dataset.g,true)};
+$('#gNever').onchange=e=>store._set('guideOff',e.target.checked);
+$('#guide').onkeydown=e=>{if(e.key==='ArrowRight')gSet(gi+1,true);else if(e.key==='ArrowLeft')gSet(gi-1,true);else if(e.key==='Escape')closeGuide()};
+$('#helpBtn').onclick=openGuide;
+addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet(gi,false)});
+
 /* ---------- 開頁：顯示默書列表 ---------- */
 $('#raw').value=store.get('raw','');
 // 舊版本（v0.7 或之前）只有一份內容：轉入列表
 if(!lists().length&&items.filter(s=>s.trim()).length){curId=null;saveCurrent();log('已把舊版本的內容轉入默書列表')}
 go(0);
+if(!store.get('guideOff',false)) openGuide();
 }
 </script>
 </body>
