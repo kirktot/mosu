@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.8</title>
+<title>默書小幫手 v0.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +89,15 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
+.result2{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.result2 label{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--paper)}
+.result2 input{width:26px;height:26px;flex:none;accent-color:var(--red)}
+.result2 .n{color:var(--red);font-weight:800;min-width:1.6em;text-align:right}
+.result2 .w{font:22px/1.3 "LXGW WenKai TC",serif;flex:1;word-break:break-word}
+.result2 .tag{font-weight:800;font-size:14px;color:var(--red);visibility:hidden}
+.result2 label:has(input:checked){border-color:var(--red);background:light-dark(#fdecea,#3a2020)}
+.result2 label:has(input:checked) .tag{visibility:visible}
+.dcard .btn.retry{border-color:var(--red);color:var(--red)}
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .lhead h2{margin:0}
 .dlist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
@@ -143,7 +152,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.8 網頁原型</span></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.9 網頁原型</span></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -275,13 +284,18 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="voiceNote"></p>
  </div>
  <div id="done" class="hidden">
-  <h2>默書完成！</h2>
-  <p class="hint">請拿出默書簿，對照以下答案逐一批改。</p>
-  <ul class="list result" id="resultList"></ul>
-  <div class="row"><button class="btn main" id="againBtn">再默一次</button><button class="btn" id="editBtn">返回修改內容</button></div>
+  <h2 id="doneTitle">默書完成！</h2>
+  <p class="hint">請拿出默書簿，對照以下答案逐一批改，並剔選默錯的題目，然後可以只重默這些題目。</p>
+  <ul class="result2" id="resultList"></ul>
+  <div class="row">
+   <button class="btn main" id="retryBtn" disabled>重默已選的 0 題</button>
+   <button class="btn" id="againBtn">全部重默</button>
+   <button class="btn" id="editBtn">返回修改內容</button>
+  </div>
+  <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.8：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.9：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -361,7 +375,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.8 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.9 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -817,21 +831,23 @@ $('#stopBtn').onclick=stopRun;
 async function manualRead(){stopRun();const r={paused:false,cut:false};run=r;try{await readItem(r);if(run===r)run=null}catch(e){}}
 $('#speakBtn').onclick=()=>{if(window._list.length)manualRead()};
 
-function startDictation(){
+let retryMode=false;
+function startDictation(subset){
  stopRun();
- const list=items.map(s=>s.trim()).filter(Boolean);
+ retryMode=Array.isArray(subset)&&subset.length>0;
+ const list=retryMode?subset.slice():items.map(s=>s.trim()).filter(Boolean);
  order=list.map((_,i)=>i);
  if($('#shuffle').checked) for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
  window._list=list; pos=0;
  $('#dictation').classList.remove('hidden');$('#done').classList.add('hidden');
  show();
 }
-$('#shuffle').onchange=startDictation;
+$('#shuffle').onchange=()=>startDictation(retryMode?window._list:undefined);
 function show(){
  const list=window._list;
  if(!list.length){$('#count').textContent='尚未有內容';return}
  const t=list[order[pos]];
- $('#count').textContent=`第 ${pos+1} / ${list.length} 題 · ${CJK.test(t)?'中文':'English'}`;
+ $('#count').textContent=`${retryMode?'重默：':''}第 ${pos+1} / ${list.length} 題 · ${CJK.test(t)?'中文':'English'}`;
  $('#answer').textContent=t; $('#answer').classList.add('hide');
  $('#showBtn').textContent='顯示答案';
  $('#prevBtn').disabled=pos===0;
@@ -850,11 +866,26 @@ $('#nextBtn').onclick=()=>jump(1);
 function finish(){
  stopRun(); keepAwake(false);
  const list=window._list;
- $('#resultList').innerHTML=order.map(idx=>`<li><span class="w">${esc(list[idx])}</span></li>`).join('');
+ $('#doneTitle').textContent=retryMode?'重默完成！':'默書完成！';
+ $('#resultList').innerHTML=order.map((idx,i)=>`<li><label><input type="checkbox" data-t="${esc(list[idx])}" aria-label="第 ${i+1} 題默錯"><span class="n">${i+1}</span><span class="w">${esc(list[idx])}</span><span class="tag">默錯</span></label></li>`).join('');
+ updateRetry();
  $('#dictation').classList.add('hidden');$('#done').classList.remove('hidden');
  scrollTo({top:0,behavior:'smooth'});
 }
-$('#againBtn').onclick=startDictation;
+/* 錯題：剔選後只重默這些題目；同時儲存到本機的默書記錄，下次可在列表直接重默 */
+function checkedWrong(){return $$('#resultList input:checked').map(c=>c.dataset.t)}
+function saveWrong(texts){
+ const L=lists(),r=L.find(x=>x.id===curId); if(!r)return;
+ r.wrong=texts; saveLists(L);
+}
+function updateRetry(){
+ const n=checkedWrong().length;
+ $('#retryBtn').textContent=`重默已選的 ${n} 題`; $('#retryBtn').disabled=!n;
+ $('#wrongNote').textContent=n?'已剔選的錯題會儲存在此裝置，下次可在「我的默書」直接重默。':'';
+}
+$('#resultList').onchange=()=>{saveWrong(checkedWrong());updateRetry()};
+$('#retryBtn').onclick=()=>{const w=checkedWrong();if(w.length)startDictation(w)};
+$('#againBtn').onclick=()=>startDictation();
 $('#editBtn').onclick=()=>{stopRun();go(3)};
 
 /* ---------- 默書列表（只儲存在本機瀏覽器） ---------- */
@@ -879,12 +910,13 @@ function saveCurrent(){
 }
 const fmtTime=t=>{const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 let renaming=null, delAsk=null;
+const wrongOf=r=>(r.wrong||[]).filter(t=>r.items.includes(t));
 function renderList(){
  const L=lists().sort((a,b)=>b.updated-a.updated);
  $('#dlist').innerHTML=L.length?L.map(r=>`<li class="dcard" data-id="${esc(r.id)}">`+
   (renaming===r.id?`<div class="dren"><input id="renIn" value="${esc(r.name)}" aria-label="默書名稱"><button class="btn main" data-act="renok">儲存</button></div>`:`<p class="dname">${esc(r.name)}</p>`)+
   `<div class="dmeta">${r.items.length} 題 · 更新於 ${fmtTime(r.updated)}</div>`+
-  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button><button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="ren">重新命名</button>`+
+  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button>`+(wrongOf(r).length?`<button class="btn retry" data-act="retry">重默上次錯的 ${wrongOf(r).length} 題</button>`:'')+`<button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="ren">重新命名</button>`+
   (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div></li>`).join('')
   :'<li class="empty">尚未有默書記錄。<br>按「＋ 新增默書」，拍下默書範圍便可開始。</li>';
  if(renaming){const i=$('#renIn');if(i){i.focus();i.select()}}
@@ -900,6 +932,7 @@ function openRec(id,step){
 $('#dlist').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;const id=b.closest('.dcard').dataset.id,a=b.dataset.act;
  if(a==='start')openRec(id,4);
+ else if(a==='retry'){const r=lists().find(x=>x.id===id);openRec(id,4);if(r)startDictation(wrongOf(r))}
  else if(a==='edit')openRec(id,3);
  else if(a==='ren'){renaming=id;delAsk=null;renderList()}
  else if(a==='renok'){const v=$('#renIn').value.trim(),L=lists(),r=L.find(x=>x.id===id);if(r&&v){r.name=v;r.nameAuto=false;saveLists(L)}renaming=null;renderList()}
