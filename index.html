@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.11</title>
+<title>默書小幫手 v0.12</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -195,7 +195,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.11 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.12 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -279,6 +279,15 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   </div>
   <label class="chk"><input type="checkbox" id="dedupe" checked>刪除重複項目</label>
  </div>
+ <div class="row hidden" id="commaRow">
+  <span class="small" style="font-weight:700;flex-basis:100%">句子超過多少字，就在逗號處再分：</span>
+  <div class="seg" role="radiogroup" aria-label="長句在逗號處再分">
+   <label><input type="radio" name="comma" value="0"><span>不分</span></label>
+   <label><input type="radio" name="comma" value="10"><span>10 字</span></label>
+   <label><input type="radio" name="comma" value="15" checked><span>15 字</span></label>
+   <label><input type="radio" name="comma" value="20"><span>20 字</span></label>
+  </div>
+ </div>
  <p class="hint" style="margin-top:10px">每一項都可以直接修改、刪除或新增；句子太長時，可按剪刀圖示把它分開。</p>
  <ul class="list" id="items"></ul>
  <div class="row">
@@ -340,7 +349,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.11：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.12：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -451,7 +460,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.11 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.12 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -719,16 +728,62 @@ $('#cleanBtn').onclick=()=>{setRaw(cleanText($('#raw').value));items=[];if(!$('#
 $('#to3').onclick=()=>{items=[];go(3)};
 
 /* ---------- 3 分詞語／句子 ---------- */
+/* 按句子分：
+   1. 跨行接回：行尾不是句末標點（。！？；）而是逗號等，或者是一整行長句，就同下一行接起來；
+      短而無標點的行（例如詞語表）保持獨立。
+   2. 按句末標點切開；引號「」『』“”（）內的標點不切；句末標點後緊接的下引號跟前一句。
+   3. 長句（超過設定字數）在逗號處再分，盡量把短分句合併，每段不超過設定字數。 */
+const TERM=/[。！？；!?;]/, OPEN='「『“（(《', CLOSE='」』”）)》';
+const visLen=s=>s.replace(/[\s，。、？！：；「」『』（）《》“”,.?!:;()]/g,'').length;
+function joinLines(lines){
+ const out=[];let buf='';
+ const endsOpen=l=>{const t=l.replace(/[」』”）)》]+$/,'');return !TERM.test(t.slice(-1))};
+ // 英文：行尾沒有句末標點、下一行以小寫字母開頭，亦當作同一句
+ // 冒號結尾（多數是標題，例如「乙、課文段落（佔 40 分）：」）只在下一行以引號開始時才相接
+ const looksWrapped=(l,nx)=>/[，、,「『“（—…]$/.test(l)||(/[：:]$/.test(l)&&/^[「『“"]/.test(nx||''))||(CJK.test(l)&&visLen(l)>=12&&endsOpen(l))||(!CJK.test(l)&&endsOpen(l)&&/^[a-z]/.test(nx||''));
+ lines.forEach((l,i)=>{
+  if(buf){const glue=CJK.test(buf.slice(-1))||CJK.test(l[0])||/[，、：「『“（]$/.test(buf)?'':' ';buf+=glue+l}else buf=l;
+  if(!looksWrapped(l,lines[i+1])){out.push(buf);buf=''}
+ });
+ if(buf)out.push(buf);
+ return out;
+}
+function splitOne(chunk){
+ const out=[];let cur='',depth=0,dq=false;
+ const cs=[...chunk];
+ for(let i=0;i<cs.length;i++){
+  const c=cs[i];cur+=c;
+  if(c==='"'){ // 英文直引號：前後是同一個符號，輪流當作開／關
+   dq=!dq; if(dq)depth++; else {depth=Math.max(0,depth-1); if(depth===0&&TERM.test(cs[i-1]||'')){out.push(cur);cur=''}}
+   continue}
+  if(OPEN.includes(c))depth++;
+  else if(CLOSE.includes(c)){depth=Math.max(0,depth-1);
+   if(depth===0&&TERM.test(cs[i-1]||'')&&!CLOSE.includes(cs[i+1]||'')){out.push(cur);cur=''}}
+  else if(depth===0&&TERM.test(c)&&!TERM.test(cs[i+1]||'')&&!CLOSE.includes(cs[i+1]||'')){out.push(cur);cur=''}
+  else if(depth===0&&c==='.'&&/\s/.test(cs[i+1]||'')&&!/\b(Mr|Mrs|Ms|Dr|St)$/.test(cur.slice(0,-1))){out.push(cur);cur=''}
+ }
+ if(cur.trim())out.push(cur);
+ return out.map(s=>s.trim()).filter(Boolean);
+}
+function commaSplit(s,max){
+ if(!max||!CJK.test(s)||visLen(s)<=max) return [s];
+ const parts=[];let cur='',depth=0;
+ for(const c of s){cur+=c;if(OPEN.includes(c))depth++;else if(CLOSE.includes(c))depth=Math.max(0,depth-1);
+  else if(depth===0&&(c==='，'||c===',')){parts.push(cur);cur=''}}
+ if(cur)parts.push(cur);
+ const out=[];let acc='';
+ for(const p of parts){if(acc&&visLen(acc+p)>max){out.push(acc);acc=p}else acc+=p}
+ if(acc)out.push(acc);
+ return out.map(x=>x.trim()).filter(Boolean);
+}
+function splitSentences(lines){
+ const max=+(($('input[name=comma]:checked')||{}).value||0);
+ return joinLines(lines).flatMap(splitOne).flatMap(s=>commaSplit(s,max)).filter(s=>s&&!JUNK.test(s));
+}
 function splitText(t,mode){
  const lines=t.split('\n').map(s=>s.trim().replace(/^(?:\(?\d{1,3}\s*[.)、．:：，,]|[（(]\s*[一二三四五六七八九十\d]+\s*[）)]|[一二三四五六七八九十]+\s*[、．.])\s*/,'').trim()).filter(Boolean); // 刪除行首編號
  if(mode==='line') return lines;
- if(mode==='sent'){
-  const out=[];
-  lines.forEach(l=>{(l.match(/[^。！？!?；;]+[。！？!?；;]*[」』"”']?|[^。！？!?；;]+/g)||[]).forEach(s=>{
-   if(CJK.test(s)) out.push(s.trim()); else s.split(/(?<=[.!?])\s+/).forEach(x=>out.push(x.trim()));
-  })});
-  return out.filter(s=>s&&!JUNK.test(s));
- }
+ if(mode==='sent') return splitSentences(lines);
  // 詞語
  const out=[];
  if(window.Intl&&Intl.Segmenter){
@@ -742,7 +797,8 @@ function doSplit(){
  if($('#dedupe').checked){const seen=new Set();r=r.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
  items=r; store.set('items',items);
 }
-$$('input[name=split]').forEach(r=>r.onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems()});
+$$('input[name=split]').forEach(r=>r.onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems();$('#commaRow').classList.toggle('hidden',r.value!=='sent'||!r.checked)});
+$$('input[name=comma]').forEach(r=>{if(r.value===String(store.get('comma','15')))r.checked=true;r.onchange=()=>{store._set('comma',r.value);if($('input[name=split]:checked').value!=='sent')return;if(items.length)snap();openCut=-1;doSplit();renderItems()}});
 $('#dedupe').onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
