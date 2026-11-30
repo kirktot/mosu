@@ -1,6 +1,6 @@
 {
-  "name": "默書小幫手",
-  "short_name": "默書小幫手",
+  "name": "默書星伴 DictaStar",
+  "short_name": "默書星伴",
   "description": "拍下默書範圍，識別中英文字，自動讀出詞語及句子，協助小學生溫習默書。",
   "lang": "zh-Hant-HK",
   "start_url": "./",
@@ -11,8 +11,23 @@
   "background_color": "#fbfaf6",
   "theme_color": "#1d2a5c",
   "icons": [
-    { "src": "icons/icon-192_v0.15.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512_v0.15.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512_v0.15.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192_v0.26.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512_v0.26.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512_v0.26.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.25</title>
+<title>默書星伴 DictaStar v0.26</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
-<link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon_v0.15.png">
+<link rel="icon" type="image/png" href="icons/favicon-48_v0.26.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon_v0.26.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="默書小幫手">
+<meta name="apple-mobile-web-app-title" content="默書星伴">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -292,7 +292,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.25</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書星伴</h1><span class="ver">v0.26</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -434,7 +434,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.25：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.26：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -545,7 +545,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.25 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.26 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1301,22 +1301,22 @@ const HL=(x,y,w,ht)=>`<rect class="pulse" x="${x}" y="${y}" width="${w}" height=
 const ARR=(x,y,a,lx,ly,lab='按這裏',anc='middle')=>`<g transform="translate(${x} ${y}) rotate(${a})"><g class="bob"><polygon points="0,0 -24,-17 -24,-7 -56,-7 -56,7 -24,7 -24,17" fill="#e8321f" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></g></g>`+
  `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="17" font-weight="800" fill="#e8321f" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${lab}</text>`;
 const STATUS=(dark)=>T(48,30,'9:41',`font-size="11" font-weight="700" fill="${dark?'#fff':'#111'}"`);
-const PAGE=(y0)=>`<rect x="40" y="${y0}" width="160" height="40" rx="8" fill="#fff"/>${T(120,y0+26,'默書小幫手','text-anchor="middle" font-size="15" font-weight="700" fill="#1d2a5c"')}<rect x="40" y="${y0+55}" width="160" height="9" rx="4" fill="#dde3ef"/><rect x="40" y="${y0+72}" width="128" height="9" rx="4" fill="#dde3ef"/><rect x="40" y="${y0+100}" width="160" height="70" rx="10" fill="#fff"/><rect x="60" y="${y0+185}" width="120" height="28" rx="14" fill="#2846c9"/>`;
-const ICON=(x,y,s)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.23}" fill="#d23a2a"/>${T(x+s/2,y+s*.72,'默',`text-anchor="middle" font-size="${s*.55}" font-weight="800" fill="#fff"`)}`;
+const PAGE=(y0)=>`<rect x="40" y="${y0}" width="160" height="40" rx="8" fill="#fff"/>${T(120,y0+26,'默書星伴','text-anchor="middle" font-size="15" font-weight="700" fill="#1d2a5c"')}<rect x="40" y="${y0+55}" width="160" height="9" rx="4" fill="#dde3ef"/><rect x="40" y="${y0+72}" width="128" height="9" rx="4" fill="#dde3ef"/><rect x="40" y="${y0+100}" width="160" height="70" rx="10" fill="#fff"/><rect x="60" y="${y0+185}" width="120" height="28" rx="14" fill="#2846c9"/>`;
+const ICON=(x,y,s)=>`<image href="icons/icon-192_v0.26.png" x="${x}" y="${y}" width="${s}" height="${s}"/>`;
 function PH(inner,over,bg='#f4f6fb'){return `<svg class="mock" viewBox="-40 0 320 400" font-family="system-ui,-apple-system,'PingFang TC','Noto Sans TC',sans-serif" aria-hidden="true"><path d="${rr(28,14,184,372,21)}" fill="${bg}"/>${inner}<path d="${rr(20,6,200,388,28)} ${rr(28,14,184,372,21)}" fill="#1d2433" fill-rule="evenodd"/>${over||''}</svg>`}
 const HOME=()=>{let g='';const cols=['#7a8fd6','#e0a43c','#4fb27a','#9b6fd0','#e07a5f','#3aa6c9','#c9c45a','#8c8c9e','#d4709a','#5a9e8f','#b38a5a','#6d7fb0'];let k=0;
- for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=44+c*42,y=50+r*56;if(r===2&&c===1){g+=ICON(x,y,30)+T(x+15,y+42,'默書小幫手','text-anchor="middle" font-size="8" font-weight="700" fill="#fff"')}else{g+=`<rect x="${x}" y="${y}" width="30" height="30" rx="7" fill="${cols[k++%cols.length]}"/><rect x="${x+5}" y="${y+36}" width="20" height="4" rx="2" fill="#ffffff88"/>`}}
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=44+c*42,y=50+r*56;if(r===2&&c===1){g+=ICON(x,y,30)+T(x+15,y+42,'默書星伴','text-anchor="middle" font-size="8" font-weight="700" fill="#fff"')}else{g+=`<rect x="${x}" y="${y}" width="30" height="30" rx="7" fill="${cols[k++%cols.length]}"/><rect x="${x+5}" y="${y+36}" width="20" height="4" rx="2" fill="#ffffff88"/>`}}
  g+=`<rect x="36" y="330" width="168" height="46" rx="16" fill="#ffffff44"/>`;for(let c=0;c<4;c++)g+=`<rect x="${49+c*38}" y="338" width="30" height="30" rx="7" fill="${cols[(c+5)%cols.length]}"/>`;
  return PH(STATUS(1)+g,HL(80,156,42,54)+ARR(101,214,-90,101,292),'#5b7bd5')};
 const MOCK={
  ios1:()=>PH(STATUS()+PAGE(46)+`<rect x="40" y="306" width="160" height="28" rx="14" fill="#e3e7f0"/>${T(120,324,'kirktot.github.io','text-anchor="middle" font-size="11" fill="#333"')}<rect x="28" y="340" width="184" height="46" fill="#f9f9fb"/>${T(48,370,'‹','font-size="26" fill="#2a6bf2"')}${T(80,370,'›','font-size="26" fill="#b8c4dd"')}<path d="M113 358v13h14v-13M120 351v13M115 355l5-5 5 5" fill="none" stroke="#2a6bf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M151 352h14v18h-14z M158 352v18" fill="none" stroke="#2a6bf2" stroke-width="2"/><rect x="185" y="353" width="12" height="12" rx="2" fill="none" stroke="#2a6bf2" stroke-width="2"/><rect x="189" y="357" width="12" height="12" rx="2" fill="#f9f9fb" stroke="#2a6bf2" stroke-width="2"/>`,
    HL(105,344,30,34)+ARR(120,342,90,134,298,'按這裏','start')),
- ios2:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#9aa1b1"/><rect x="28" y="120" width="184" height="280" rx="16" fill="#f2f2f7"/><rect x="106" y="128" width="28" height="4" rx="2" fill="#c7c7cc"/>${ICON(40,140,26)}${T(74,151,'默書小幫手','font-size="11" font-weight="700" fill="#111"')}${T(74,164,'kirktot.github.io','font-size="9" fill="#888"')}`+
+ ios2:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#9aa1b1"/><rect x="28" y="120" width="184" height="280" rx="16" fill="#f2f2f7"/><rect x="106" y="128" width="28" height="4" rx="2" fill="#c7c7cc"/>${ICON(40,140,26)}${T(74,151,'默書星伴','font-size="11" font-weight="700" fill="#111"')}${T(74,164,'kirktot.github.io','font-size="9" fill="#888"')}`+
    [52,92,132,172].map((x,i)=>`<circle cx="${x}" cy="198" r="14" fill="${['#34c759','#5ac8fa','#ffcc00','#c7c7cc'][i]}"/>`).join('')+
    `<rect x="38" y="226" width="164" height="152" rx="10" fill="#fff"/>`+['複製','加入閱讀列表','加入書籤','加入主畫面','標示'].map((s,i)=>T(50,246+i*30,s,`font-size="12" fill="#111"${i===3?' font-weight="700"':''}`)+(i?`<line x1="50" x2="202" y1="${226+i*30}" y2="${226+i*30}" stroke="#e5e5ea"/>`:'')).join('')+
    `<rect x="178" y="318" width="14" height="14" rx="3" fill="none" stroke="#111" stroke-width="1.6"/><path d="M185 321v8M181 325h8" stroke="#111" stroke-width="1.6"/>`,
    HL(41,317,158,28)+ARR(203,331,180,246,306)),
- ios3:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#f2f2f7"/>${STATUS()}${T(42,52,'取消','font-size="13" fill="#2a6bf2"')}${T(120,52,'加入主畫面','text-anchor="middle" font-size="13" font-weight="700" fill="#111"')}${T(198,52,'新增','text-anchor="end" font-size="13" font-weight="800" fill="#2a6bf2"')}<rect x="38" y="78" width="164" height="70" rx="10" fill="#fff"/>${ICON(48,89,48)}${T(106,108,'默書小幫手','font-size="13" fill="#111"')}<line x1="106" x2="194" y1="115" y2="115" stroke="#e5e5ea"/>${T(106,132,'kirktot.github.io','font-size="9" fill="#888"')}`,
+ ios3:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#f2f2f7"/>${STATUS()}${T(42,52,'取消','font-size="13" fill="#2a6bf2"')}${T(120,52,'加入主畫面','text-anchor="middle" font-size="13" font-weight="700" fill="#111"')}${T(198,52,'新增','text-anchor="end" font-size="13" font-weight="800" fill="#2a6bf2"')}<rect x="38" y="78" width="164" height="70" rx="10" fill="#fff"/>${ICON(48,89,48)}${T(106,108,'默書星伴','font-size="13" fill="#111"')}<line x1="106" x2="194" y1="115" y2="115" stroke="#e5e5ea"/>${T(106,132,'kirktot.github.io','font-size="9" fill="#888"')}`,
    HL(167,34,38,26)+ARR(186,62,-90,186,140)),
  ios4:HOME, and4:HOME,
  and1:()=>PH(STATUS()+`<rect x="28" y="38" width="184" height="36" fill="#fff"/><rect x="36" y="44" width="132" height="24" rx="12" fill="#eef0f4"/>${T(46,60,'kirktot.github.io/mosu','font-size="9.5" fill="#333"')}<rect x="174" y="49" width="14" height="14" rx="3" fill="none" stroke="#444" stroke-width="1.6"/>${T(181,60,'1','text-anchor="middle" font-size="8" font-weight="700" fill="#444"')}<circle cx="202" cy="50" r="2.2" fill="#444"/><circle cx="202" cy="56" r="2.2" fill="#444"/><circle cx="202" cy="62" r="2.2" fill="#444"/>`+PAGE(90),
@@ -1324,19 +1324,19 @@ const MOCK={
  and2:()=>PH(STATUS()+`<rect x="28" y="38" width="184" height="36" fill="#fff"/>`+PAGE(90)+`<rect x="98" y="43" width="112" height="250" rx="8" fill="#0002"/><rect x="96" y="40" width="112" height="250" rx="8" fill="#fff"/>`+
    ['新增分頁','新增無痕分頁','記錄','下載','書籤','加入主畫面','設定','說明'].map((s,i)=>T(106,64+i*28,s,`font-size="11" fill="#222"${i===5?' font-weight="800"':''}`)).join(''),
    HL(99,186,106,28)+ARR(211,200,180,250,176)),
- and3:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#8a90a0"/>${STATUS(1)}<rect x="44" y="130" width="152" height="130" rx="14" fill="#fff"/>${T(120,156,'安裝應用程式','text-anchor="middle" font-size="13" font-weight="700" fill="#111"')}${ICON(58,172,30)}${T(96,186,'默書小幫手','font-size="11" fill="#111"')}${T(96,199,'kirktot.github.io','font-size="8" fill="#888"')}${T(136,244,'取消','text-anchor="middle" font-size="12" fill="#2a6bf2"')}${T(179,244,'安裝','text-anchor="middle" font-size="12" font-weight="800" fill="#2a6bf2"')}`,
+ and3:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#8a90a0"/>${STATUS(1)}<rect x="44" y="130" width="152" height="130" rx="14" fill="#fff"/>${T(120,156,'安裝應用程式','text-anchor="middle" font-size="13" font-weight="700" fill="#111"')}${ICON(58,172,30)}${T(96,186,'默書星伴','font-size="11" fill="#111"')}${T(96,199,'kirktot.github.io','font-size="8" fill="#888"')}${T(136,244,'取消','text-anchor="middle" font-size="12" fill="#2a6bf2"')}${T(179,244,'安裝','text-anchor="middle" font-size="12" font-weight="800" fill="#2a6bf2"')}`,
    HL(160,226,38,26)+ARR(179,254,-90,179,330))
 };
 const DOWNARR='<svg class="harrow" viewBox="0 0 54 64" aria-hidden="true"><polygon points="27,62 2,34 16,34 16,2 38,2 38,34 52,34" fill="currentColor" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></svg>';
 const SLIDE={
  ios1:['按底部的「分享」按鈕','在 Safari 開啟本網頁後，按畫面<b>底部中間</b>的「分享」按鈕（方框加向上箭嘴）。如底部只見到「⋯」，請先按「⋯」，再按「分享」。'],
  ios2:['按「加入主畫面」','在彈出的選單中找出「加入主畫面」。如看不到，請把選單<b>向上推</b>，或按「更多」。'],
- ios3:['按右上角「新增」','名稱已預設為「默書小幫手」，直接按<b>右上角</b>的「新增」即可。'],
- ios4:['在主畫面開啟','回到主畫面，按「默書小幫手」圖示開啟。第一次使用「辨識文字」時會下載辨識模型，之後即可離線使用。'],
+ ios3:['按右上角「新增」','名稱已預設為「默書星伴」，直接按<b>右上角</b>的「新增」即可。'],
+ ios4:['在主畫面開啟','回到主畫面，按「默書星伴」圖示開啟。第一次使用「辨識文字」時會下載辨識模型，之後即可離線使用。'],
  and1:['按右上角「⋮」','在 Chrome 開啟本網頁後，按畫面<b>右上角</b>的三點按鈕「⋮」。'],
  and2:['按「加入主畫面」或「安裝應用程式」','不同手機顯示的字眼略有不同，按其中一個即可。'],
  and3:['按「安裝」','在彈出的視窗按「安裝」。部分手機會再問一次，請選「加入」或「自動加入」。'],
- and4:['在主畫面開啟','回到主畫面或應用程式清單，按「默書小幫手」圖示開啟。第一次使用「辨識文字」時會下載辨識模型，之後即可離線使用。']
+ and4:['在主畫面開啟','回到主畫面或應用程式清單，按「默書星伴」圖示開啟。第一次使用「辨識文字」時會下載辨識模型，之後即可離線使用。']
 };
 let iPlat='ios',iIdx=0,iN=0;
 const iTrack=$('#iTrack');
@@ -1379,7 +1379,7 @@ let installEvt=null;
 function renderInstallTip(){
  const tip=$('#installTip');
  if(isStandalone()||store.get('tipOff',false)||!(IS_IOS||IS_AND)){tip.classList.add('hidden');return}
- tip.innerHTML=`可以把「默書小幫手」安裝到主畫面，用起來就像一個 App，亦可離線使用。<div class="row" style="margin-top:8px"><button class="btn main" id="tipOpen" type="button">查看安裝教學</button><button class="sm try" id="tipOff" type="button">暫不安裝</button></div>`;
+ tip.innerHTML=`可以把「默書星伴」安裝到主畫面，用起來就像一個 App，亦可離線使用。<div class="row" style="margin-top:8px"><button class="btn main" id="tipOpen" type="button">查看安裝教學</button><button class="sm try" id="tipOff" type="button">暫不安裝</button></div>`;
  tip.classList.remove('hidden');
  $('#tipOpen').onclick=()=>openInst();
  $('#tipOff').onclick=()=>{store._set('tipOff',true);tip.classList.add('hidden')};
@@ -1388,7 +1388,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.25';
+const APP_VER='v0.26';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1429,6 +1429,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.26',items:['改名為「默書星伴 — DictaStar」，並換上新圖示','網址及所有默書記錄維持不變','已加到主畫面的用家：如圖示或名稱沒有更新，可把舊圖示刪除，再按「安裝教學」重新加入']},
  {v:'v0.25',items:['整理聲音清單：只顯示廣東話、普通話及英文，名稱更易明','預設揀選廣東話聲音，其他聲音收在「更多聲音」','加入「聲音太機械？」說明，教 Android／iPhone 下載較自然的聲音']},
  {v:'v0.24',items:['使用說明及安裝教學只在第一次開啟時自動顯示','移除「以後不再顯示」剔選格；如需重看，可按「使用說明」或「安裝教學」']},
  {v:'v0.23',items:['新增安裝教學：自動判斷 iPhone 或 Android，顯示對應步驟','示意圖加入跳動箭嘴，指出要按的位置','用其他瀏覽器開啟時，提示改用 Safari／Chrome，並可一按複製網址','主頁底部加入「安裝教學」，可隨時重看']},
