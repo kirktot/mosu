@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.16</title>
+<title>默書小幫手 v0.17</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -50,6 +50,7 @@ h2{font:700 24px/1.2 "LXGW WenKai TC",serif;margin:0 0 6px}
 .gap:hover,.gap:focus-visible{color:var(--red)}.gap:hover::after,.gap:focus-visible::after{opacity:1;border-left-style:solid}
 .cut .row{margin-top:8px}.cut .btn{min-height:44px;font-size:15px;padding:6px 14px}
 .ic.on{background:var(--blueSoft);color:var(--blue)}
+.ic.mg{color:var(--blue)}
 .drop svg{width:56px;height:56px;color:var(--blue)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
@@ -68,7 +69,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .status{font-size:15px;color:var(--soft);margin-top:6px;min-height:1.5em}
 textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px}
 .list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;counter-reset:n}
-.list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto auto;gap:6px;align-items:center;counter-increment:n}
+.list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;counter-increment:n}
 .list li::before{content:counter(n);color:var(--red);font-weight:800;text-align:right}
 .list input{font:20px/1.4 "LXGW WenKai TC",serif;width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
 .ic{width:44px;height:44px;border:0;background:transparent;color:var(--soft);border-radius:10px;cursor:pointer;font-size:20px}
@@ -177,9 +178,11 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 .ptools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .susn{color:var(--red);font-size:15px}
 .proof{white-space:normal}
-.pline{position:relative;padding-right:50px;min-height:52px;white-space:pre-wrap;word-break:break-word}
-.ledit{position:absolute;right:0;top:6px;width:42px;height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--soft);font-size:18px;line-height:1;cursor:pointer;letter-spacing:normal}
+.pline{position:relative;padding-right:96px;min-height:52px;white-space:pre-wrap;word-break:break-word}
+.lbtns{position:absolute;right:0;top:6px;display:flex;gap:6px}
+.ledit{width:42px;height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--soft);font-size:18px;line-height:1;cursor:pointer;letter-spacing:normal}
 .ledit:hover{border-color:var(--blue);color:var(--blue)}
+.ldel{color:var(--red)}.ldel:hover{border-color:var(--red);color:var(--red)}
 .pline.editing{padding-right:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;letter-spacing:normal;margin:6px 0 10px}
 .pline .lin{flex:1 1 100%;font:22px/1.4 "LXGW WenKai TC",serif;min-height:52px;padding:6px 10px;border:2px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
 .pline.editing .sm{font:700 15px "Nunito",sans-serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
@@ -201,7 +204,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 #diag{margin-top:12px}#diag summary{cursor:pointer;min-height:32px}
 #log{max-height:200px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--grid);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all}
 .small{font-size:13px;color:var(--soft)}
-@media(max-width:600px){.list li{grid-template-columns:1.8em minmax(0,1fr) auto auto}.list li .up{display:none}button.btn{flex:1 1 auto}}
+@media(max-width:600px){.list li{grid-template-columns:1.8em minmax(0,1fr) auto auto auto}.list li .ic{width:40px}.list li .up{display:none}button.btn{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -209,7 +212,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 <div class="guide hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
  <div class="gbox">
   <div class="ghead"><b id="gTitle">使用說明</b><button class="gskip" id="gSkip" type="button">略過</button></div>
-  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.11.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.11.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片上會出現黃色方框：拉動黃色圓點調整範圍，按住框內可移動，然後按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.14.jpg" alt="校對文字及標點的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對文字及標點</h3><p>按任何一個字都可以修改；紅色的是電腦不肯定的字。可以換字、刪除、加入或移動標點；按行尾的 ✎ 可直接修改整行。按「復原」可逐步還原。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.11.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。句子太長，按剪刀再按兩個字之間的虛線，就可以分開。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.11.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.11.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
+  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.11.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.11.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片上會出現黃色方框：拉動黃色圓點調整範圍，按住框內可移動，然後按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.14.jpg" alt="校對文字及標點的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對文字及標點</h3><p>按任何一個字都可以修改；紅色的是電腦不肯定的字。可以換字、刪除、加入或移動標點；按行尾的 ✎ 可修改整行，✕ 可刪除整行。按「復原」可逐步還原。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.11.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。按「按句子分」會在每個標點分開；按剪刀可再分開，按合併圖示可與下一題合併。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.11.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.11.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
   <div class="gdots" id="gDots"><button type="button" aria-label="第 1 頁" data-g="0"></button><button type="button" aria-label="第 2 頁" data-g="1"></button><button type="button" aria-label="第 3 頁" data-g="2"></button><button type="button" aria-label="第 4 頁" data-g="3"></button><button type="button" aria-label="第 5 頁" data-g="4"></button><button type="button" aria-label="第 6 頁" data-g="5"></button></div>
   <div class="gfoot">
    <button class="btn" id="gPrev" type="button">上一頁</button>
@@ -219,7 +222,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.16</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.17</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -279,7 +282,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 
 <section class="card hidden" id="s2">
  <h2>校對文字</h2>
- <p class="hint">電腦識別未必完全準確，請家長檢查一遍。按任何一個字，即可修改、刪除、加入或移動標點；按行尾的 ✎ 可直接修改整行。</p>
+ <p class="hint">電腦識別未必完全準確，請家長檢查一遍。按任何一個字，即可修改、刪除、加入或移動標點；按行尾的 ✎ 可直接修改整行，✕ 可刪除整行。</p>
  <div class="ptools" id="ptools"><button class="btn" id="pUndo" disabled>復原</button><b id="susN" class="susn"></b></div>
  <div id="proof" class="proof"></div>
  <textarea id="raw" spellcheck="false" class="hidden"></textarea>
@@ -303,17 +306,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   </div>
   <label class="chk"><input type="checkbox" id="dedupe" checked>刪除重複項目</label>
  </div>
- <div class="row hidden" id="commaRow">
-  <span class="small" style="font-weight:700;flex-basis:100%">在逗號處分句：</span>
-  <div class="seg" role="radiogroup" aria-label="長句在逗號處再分">
-   <label><input type="radio" name="comma" value="1"><span>每個逗號</span></label>
-   <label><input type="radio" name="comma" value="0"><span>不分</span></label>
-   <label><input type="radio" name="comma" value="10"><span>超過 10 字</span></label>
-   <label><input type="radio" name="comma" value="15"><span>超過 15 字</span></label>
-   <label><input type="radio" name="comma" value="20"><span>超過 20 字</span></label>
-  </div>
- </div>
- <p class="hint" style="margin-top:10px">每一項都可以直接修改、刪除或新增；句子太長時，可按剪刀圖示把它分開。</p>
+ <p class="hint" style="margin-top:10px">每一題都可以直接修改、刪除或新增；按剪刀可把一題分開，按合併圖示可與下一題合併。</p>
  <ul class="list" id="items"></ul>
  <div class="row">
   <button class="btn" id="addBtn">＋ 新增一項</button>
@@ -374,7 +367,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.16：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.17：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -485,7 +478,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.16 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.17 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -628,10 +621,45 @@ function watchdog(promise,secs){
 /* 要檢查嘅字：把握度低過 95% 嘅中文字，連候選字 */
 const isCJK=ch=>/[\u3400-\u9fff\uf900-\ufaff]/.test(ch);
 let checks=[];
+/* 引號修正：模型常把「」認成「小」、「】」、「J」等。成對出現時才修正，並以紅色標示讓家長確認 */
+const OPEN_LIKE='小【［[厂广「', CLOSE_LIKE='】］]J亅」丁';
+function fixQuotes(lines){
+ let n=0;
+ for(const l of lines){
+  for(let j=0;j<l.length;j++){
+   const x=l[j]; if(!CLOSE_LIKE.includes(x.c)||x.c==='」'&&x.p>=0.9) continue;
+   if(x.c==='丁'&&x.p>=0.5) continue; // 「丁」是常見字，把握度高就不當引號
+   for(let k=j-1;k>=Math.max(0,j-16);k--){
+    const o=l[k];
+    if(o.c==='」'||CLOSE_LIKE.includes(o.c)&&o.c!=='丁')break;
+    const opener=o.c==='「'||'【［['.includes(o.c)||(o.c==='小'||o.c==='厂'||o.c==='广')&&o.p<0.9;
+    if(opener&&j-k>=2){
+     if(o.c!=='「'){o.alts=[o.c,...o.alts];o.c='「';o.p=Math.min(o.p,0.6)}
+     if(x.c!=='」'){x.alts=[x.c,...x.alts];x.c='」';x.p=Math.min(x.p,0.6)}
+     n++;break;
+    }
+   }
+  }
+ }
+ // 「丶」：多數是頓號，有時是逗號 → 先轉為「、」，並標示讓家長確認
+ for(const l of lines)for(const x of l)if(x.c==='丶'){x.alts=['，','。',...x.alts];x.c='、';x.p=Math.min(x.p,0.6)}
+ if(n)log(`自動修正引號 ${n} 對`);
+ return lines;
+}
+const isPun=c=>/[，。、？！：；「」『』（）《》〈〉…—·,.?!:;'"’”“‘°丶＇]/.test(c);
+const QLIKE=OPEN_LIKE+CLOSE_LIKE;
 function buildChecks(lines){
  const out=[];
  lines.forEach(l=>{const s=l.map(x=>x.c).join('');
-  l.forEach((x,i)=>{if(x.p<0.95&&isCJK(x.c)){const alts=x.alts.filter(isCJK).slice(0,5);
+  l.forEach((x,i)=>{
+   const punLike=isPun(x.c)||QLIKE.includes(x.c);
+   if(x.p<0.95&&(isCJK(x.c)||punLike)){
+    let alts=x.alts.filter(a=>isCJK(a)||isPun(a));
+    if(punLike){ // 標點：常見的正確答案放前面
+     const add=OPEN_LIKE.includes(x.c)?['「']:CLOSE_LIKE.includes(x.c)?['」']:x.c==='「'?['小']:x.c==='」'?['】']:['，','。','、'];
+     alts=[...add,...alts.filter(a=>!add.includes(a))];
+    }
+    alts=alts.filter(a=>a!==x.c).slice(0,6);
    if(alts.length)out.push({l:s.slice(Math.max(0,i-2),i),c:x.c,r:s.slice(i+1,i+3),alts,p:x.p,done:''})}})});
  return out;
 }
@@ -672,7 +700,7 @@ function renderProof(){
   if(editLine===ls) html+=`<div class="pline editing"><textarea class="lin" id="lineIn" rows="${Math.min(5,Math.max(1,Math.ceil(line.length/12)))}" aria-label="修改此行">${esc(line)}</textarea><button class="sm" data-lcancel>取消</button><button class="sm" data-lok>完成</button></div>`;
   else if(line.trim()){
    let s='';for(let i=ls;i<le;i++)s+=`<span class="ch${pos.has(i)?' sus':''}${i===openAt?' on':''}" data-at="${i}">${esc(t[i])}</span>`;
-   html+=`<div class="pline">${s}<button class="ledit" data-ledit="${ls}" aria-label="修改整行" title="修改整行">✎</button></div>`;
+   html+=`<div class="pline">${s}<span class="lbtns"><button class="ledit" data-ledit="${ls}" aria-label="修改整行" title="修改整行">✎</button><button class="ledit ldel" data-ldel="${ls}" aria-label="刪除整行" title="刪除整行">✕</button></span></div>`;
    if(openAt>=ls&&openAt<le) html+=pickHtml(openAt,pos.get(openAt),t);
   }
   ls=le+1;
@@ -691,9 +719,10 @@ function edit(newT,newOpen,mark){
 }
 $('#pUndo').onclick=()=>{const u=pUndo.pop();if(!u)return;setRaw(u.t);items=[];u.done.forEach((d,i)=>{if(checks[i])checks[i].done=d});openAt=u.open;renderProof()};
 $('#proof').onclick=e=>{
- const lb=e.target.closest('[data-ledit],[data-lok],[data-lcancel]');
+ const lb=e.target.closest('[data-ledit],[data-ldel],[data-lok],[data-lcancel]');
  if(lb){const d=lb.dataset,t=$('#raw').value;
   if(d.ledit!=null){editLine=+d.ledit;openAt=-1;renderProof()}
+  else if(d.ldel!=null){const L=+d.ldel;let le=t.indexOf('\n',L);editLine=-1;edit(le<0?t.slice(0,Math.max(0,L-1)):t.slice(0,L)+t.slice(le+1),-1)}
   else if(d.lcancel!=null){editLine=-1;renderProof()}
   else{const v=($('#lineIn').value||'').replace(/[\r\n]+/g,' '),L=editLine;editLine=-1;
    if(L===-2){if(v.trim())edit(t+(t&&!t.endsWith('\n')?'\n':'')+v.trim(),-1);else renderProof()}
@@ -736,6 +765,7 @@ $('#ocrBtn').onclick=async()=>{
   const lang=$('input[name=lang]:checked').value;
   const lines=await watchdog(runOCR(ocrSource(),lang),120);
   setBar(1,'完成！');
+  fixQuotes(lines);
   const txt=cleanText(lines.map(l=>l.map(x=>x.c).join('')).join('\n')), old=$('#raw').value.trim(), add=$('#append').checked&&old;
   setRaw(add?old+'\n'+txt:txt); items=[];
   checks=(add?checks:[]).concat(buildChecks(lines)); pUndo=[]; openAt=-1; go(2); setS2Mode('proof');
@@ -769,7 +799,7 @@ function cleanText(t){
   l=l.replace(/^\s*(?:\(?\d{1,3}\s*[\.\)、．:：，,]|[（(]\s*[一二三四五六七八九十\d]+\s*[）)]|[一二三四五六七八九十]+\s*[、．.])\s*/,''); // 編號
   const m=l.match(/^\s*\d{1,2}\s*[.:：，,、。．]?\s*(?=[\u3400-\u9fff])/); // 「2觸感」「13蘊藏」
   if(m&&l.length-m[0].length<=8) l=l.slice(m[0].length);
-  l=l.replace(/丶/g,'、').replace(/([\u3400-\u9fff])°/g,'$1。').replace(/([\u3400-\u9fff])[’”·;](?=[\u3400-\u9fff])/g,'$1，').replace(/([\u3400-\u9fff])[·.．°]$/,'$1。');
+  l=l.replace(/([\u3400-\u9fff])°/g,'$1。').replace(/([\u3400-\u9fff])[’”·;](?=[\u3400-\u9fff])/g,'$1，').replace(/([\u3400-\u9fff])[·.．°]$/,'$1。');
   return l.replace(/[ \t]{2,}/g,' ').trim();
  }).filter(l=>l&&!JUNK.test(l)).join('\n');
 }
@@ -777,57 +807,43 @@ $('#cleanBtn').onclick=()=>{setRaw(cleanText($('#raw').value));items=[];if(!$('#
 $('#to3').onclick=()=>{items=[];go(3)};
 
 /* ---------- 3 分詞語／句子 ---------- */
-/* 按句子分：
-   1. 跨行接回：行尾不是句末標點（。！？；）而是逗號等，或者是一整行長句，就同下一行接起來；
-      短而無標點的行（例如詞語表）保持獨立。
-   2. 按句末標點切開；引號「」『』“”（）內的標點不切；句末標點後緊接的下引號跟前一句。
-   3. 在逗號處再分：預設每個逗號都分；亦可選只分超過設定字數的長句（盡量合併短分句）。 */
-const TERM=/[。！？；!?;]/, OPEN='「『“（(《', CLOSE='」』”）)》';
+/* 按句子分（v0.17）：每遇到標點都分開
+   1. 先把跨行的句子接回（行尾沒有標點的長行、或以逗號等結尾的行）。
+   2. 在每個標點（，。、？！：；…,.?!:;）後分開；連續標點（例如「？」」「……」）放在一起。
+   3. 上引號／括號「『（《 跟後面的字；下引號／括號」』）》跟前面的字，並在其後分開。 */
+const TERM=/[。！？；!?;]/, OPEN='「『“（(《〈', CLOSE='」』”）)》〉', ENDP='，。、？！：；…—,?!:;';
 const visLen=s=>s.replace(/[\s，。、？！：；「」『』（）《》“”,.?!:;()]/g,'').length;
 function joinLines(lines){
  const out=[];let buf='';
- const endsOpen=l=>{const t=l.replace(/[」』”）)》]+$/,'');return !TERM.test(t.slice(-1))};
- // 英文：行尾沒有句末標點、下一行以小寫字母開頭，亦當作同一句
- // 冒號結尾（多數是標題，例如「乙、課文段落（佔 40 分）：」）只在下一行以引號開始時才相接
- const looksWrapped=(l,nx)=>/[，、,「『“（—…]$/.test(l)||(/[：:]$/.test(l)&&/^[「『“"]/.test(nx||''))||(CJK.test(l)&&visLen(l)>=12&&endsOpen(l))||(!CJK.test(l)&&endsOpen(l)&&/^[a-z]/.test(nx||''));
+ const endsOpen=l=>{const t=l.replace(/[」』”）)》]+$/,'');return !TERM.test(t.slice(-1))&&!/[，、,]$/.test(t)};
+ // 行尾沒有任何標點、而且是長行（多數是排版換行），或下一行以小寫英文開頭，就接上
+ const looksWrapped=(l,nx)=>(CJK.test(l)&&visLen(l)>=12&&endsOpen(l)&&!/[：:]$/.test(l))||(!CJK.test(l)&&endsOpen(l)&&/^[a-z]/.test(nx||''));
  lines.forEach((l,i)=>{
-  if(buf){const glue=CJK.test(buf.slice(-1))||CJK.test(l[0])||/[，、：「『“（]$/.test(buf)?'':' ';buf+=glue+l}else buf=l;
+  if(buf){const glue=CJK.test(buf.slice(-1))||CJK.test(l[0])?'':' ';buf+=glue+l}else buf=l;
   if(!looksWrapped(l,lines[i+1])){out.push(buf);buf=''}
  });
  if(buf)out.push(buf);
  return out;
 }
 function splitOne(chunk){
- const out=[];let cur='',depth=0,dq=false;
- const cs=[...chunk];
+ const out=[],cs=[...chunk];let cur='',dq=false;
+ const push=()=>{if(cur.trim())out.push(cur.trim());cur=''};
+ const isEnd=c=>ENDP.includes(c)||c==='.';
+ const closesNext=nx=>CLOSE.includes(nx)||(nx==='"'&&dq); // 後面緊接下引號：跟前面一起
  for(let i=0;i<cs.length;i++){
-  const c=cs[i];cur+=c;
-  if(c==='"'){ // 英文直引號：前後是同一個符號，輪流當作開／關
-   dq=!dq; if(dq)depth++; else {depth=Math.max(0,depth-1); if(depth===0&&TERM.test(cs[i-1]||'')){out.push(cur);cur=''}}
-   continue}
-  if(OPEN.includes(c))depth++;
-  else if(CLOSE.includes(c)){depth=Math.max(0,depth-1);
-   if(depth===0&&TERM.test(cs[i-1]||'')&&!CLOSE.includes(cs[i+1]||'')){out.push(cur);cur=''}}
-  else if(depth===0&&TERM.test(c)&&!TERM.test(cs[i+1]||'')&&!CLOSE.includes(cs[i+1]||'')){out.push(cur);cur=''}
-  else if(depth===0&&c==='.'&&/\s/.test(cs[i+1]||'')&&!/\b(Mr|Mrs|Ms|Dr|St)$/.test(cur.slice(0,-1))){out.push(cur);cur=''}
+  const c=cs[i],nx=cs[i+1]||'';
+  if(c==='"'){dq=!dq;if(dq){push();cur=c}else{cur+=c;if(!isEnd(nx)&&!CLOSE.includes(nx))push()}continue}
+  if(OPEN.includes(c)){push();cur=c;continue}            // 上引號：跟後面的字
+  cur+=c;
+  if(CLOSE.includes(c)){if(!isEnd(nx)&&!closesNext(nx))push();continue} // 下引號：跟前面的字，然後分開
+  if(c==='.'&&(!/\s|$/.test(nx)||/\b(Mr|Mrs|Ms|Dr|St)\.$/.test(cur)))continue; // 英文縮寫／小數點不分
+  if(isEnd(c)&&!isEnd(nx)&&!closesNext(nx))push();
  }
- if(cur.trim())out.push(cur);
- return out.map(s=>s.trim()).filter(Boolean);
-}
-function commaSplit(s,max){
- if(!max||!CJK.test(s)||visLen(s)<=max) return [s];
- const parts=[];let cur='',depth=0;
- for(const c of s){cur+=c;if(OPEN.includes(c))depth++;else if(CLOSE.includes(c))depth=Math.max(0,depth-1);
-  else if(depth===0&&(c==='，'||c===',')){parts.push(cur);cur=''}}
- if(cur)parts.push(cur);
- const out=[];let acc='';
- for(const p of parts){if(acc&&visLen(acc+p)>max){out.push(acc);acc=p}else acc+=p}
- if(acc)out.push(acc);
- return out.map(x=>x.trim()).filter(Boolean);
+ push();
+ return out;
 }
 function splitSentences(lines){
- const max=+(($('input[name=comma]:checked')||{}).value||0);
- return joinLines(lines).flatMap(splitOne).flatMap(s=>commaSplit(s,max)).filter(s=>s&&!JUNK.test(s));
+ return joinLines(lines).flatMap(splitOne).filter(s=>s&&!JUNK.test(s));
 }
 function splitText(t,mode){
  const lines=t.split('\n').map(s=>s.trim().replace(/^(?:\(?\d{1,3}\s*[.)、．:：，,]|[（(]\s*[一二三四五六七八九十\d]+\s*[）)]|[一二三四五六七八九十]+\s*[、．.])\s*/,'').trim()).filter(Boolean); // 刪除行首編號
@@ -846,12 +862,12 @@ function doSplit(){
  if($('#dedupe').checked){const seen=new Set();r=r.filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
  items=r; store.set('items',items);
 }
-$$('input[name=split]').forEach(r=>r.onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems();$('#commaRow').classList.toggle('hidden',r.value!=='sent'||!r.checked)});
-$$('input[name=comma]').forEach(r=>{if(r.value===String(store.get('comma2','1')))r.checked=true;r.onchange=()=>{store._set('comma2',r.value);if($('input[name=split]:checked').value!=='sent')return;if(items.length)snap();openCut=-1;doSplit();renderItems()}});
+$$('input[name=split]').forEach(r=>r.onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems()});
 $('#dedupe').onchange=()=>{if(items.length)snap();openCut=-1;doSplit();renderItems()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const MERGE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v4a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4M12 14v6M9 17l3 3 3-3"/></svg>';
 const CUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 18M8.5 16.5L20 6"/></svg>';
 let openCut=-1, undo=[];
 function snap(){undo.push(items.slice());if(undo.length>30)undo.shift();$('#undoBtn').disabled=false}
@@ -868,7 +884,7 @@ function cutPanel(i){
 }
 function renderItems(){
  if(openCut>=items.length)openCut=-1;
- $('#items').innerHTML=items.length?items.map((t,i)=>`<li><input value="${esc(t)}" data-i="${i}" aria-label="第${i+1}項"><button class="ic up" data-up="${i}" aria-label="上移">${UP}</button><button class="ic${openCut===i?' on':''}" data-cutopen="${i}" aria-label="分開此項" aria-expanded="${openCut===i}">${CUT}</button><button class="ic" data-del="${i}" aria-label="刪除">${DEL}</button>${openCut===i?`<div class="cut" data-ci="${i}">${cutPanel(i)}</div>`:''}</li>`).join('')
+ $('#items').innerHTML=items.length?items.map((t,i)=>`<li><input value="${esc(t)}" data-i="${i}" aria-label="第${i+1}項"><button class="ic up" data-up="${i}" aria-label="上移">${UP}</button>${i<items.length-1?`<button class="ic mg" data-merge="${i}" aria-label="與下一題合併" title="與下一題合併">${MERGE}</button>`:'<span></span>'}<button class="ic${openCut===i?' on':''}" data-cutopen="${i}" aria-label="分開此項" aria-expanded="${openCut===i}">${CUT}</button><button class="ic" data-del="${i}" aria-label="刪除">${DEL}</button>${openCut===i?`<div class="cut" data-ci="${i}">${cutPanel(i)}</div>`:''}</li>`).join('')
   :'<li style="display:block" class="hint">尚未有內容，請返回第 2 步輸入文字，或按「新增一項」。</li>';
  $('#to4').disabled=!items.filter(s=>s.trim()).length;
 }
@@ -886,7 +902,7 @@ $('#items').onclick=e=>{
   items.splice(i,1,t.slice(0,at).trim(),t.slice(at).trim()); openCut=i+1;
   setTimeout(()=>{const n=$(`.cut[data-ci="${i+1}"] .gap`)||$(`[data-cutopen="${i+1}"]`);n&&n.focus()},0)}
  else if(d.merge!=null){const i=+d.merge,a=items[i].trim(),c=items[i+1].trim();snap();
-  const join=CJK.test(a.slice(-1))&&CJK.test(c[0]||'')?'':' ';items.splice(i,2,a+join+c)}
+  const join=/[A-Za-z0-9]$/.test(a)&&/^[A-Za-z0-9"(]/.test(c)?' ':'';items.splice(i,2,a+join+c)} // 只有英文／數字之間才加空格
  else return;
  store.set('items',items);renderItems();
 };
@@ -1168,7 +1184,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.16';
+const APP_VER='v0.17';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
