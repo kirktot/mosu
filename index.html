@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書星伴 DictaStar v0.26</title>
+<title>默書星伴 DictaStar v0.27</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.26.png">
@@ -292,7 +292,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書星伴</h1><span class="ver">v0.26</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書星伴</h1><span class="ver">v0.27</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -434,7 +434,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.26：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.27：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -545,7 +545,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.26 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.27 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1088,6 +1088,34 @@ async function waitR(r,ms,label){
 function zhNum(n){ // 1–99 轉中文數字
  const d='零一二三四五六七八九';if(n<10)return d[n];if(n<20)return '十'+(n%10?d[n%10]:'');if(n<100)return d[(n/10)|0]+'十'+(n%10?d[n%10]:'');return String(n);
 }
+/* 保持螢幕開啟：自動默書期間不讓手機自動熄屏（熄屏後瀏覽器會暫停網頁，朗讀亦會停止） */
+let wakeLock=null, wakeWant=false, nsVideo=null;
+async function screenOn(on){
+ wakeWant=on;
+ try{
+  if('wakeLock' in navigator){
+   if(on&&!wakeLock&&document.visibilityState==='visible'){
+    wakeLock=await navigator.wakeLock.request('screen'); log('螢幕保持開啟：已啟動');
+    wakeLock.addEventListener('release',()=>{wakeLock=null});
+    if(!wakeWant){wakeLock.release().catch(()=>{});wakeLock=null}
+   }else if(!on&&wakeLock){const w=wakeLock;wakeLock=null;await w.release();log('螢幕保持開啟：已停止')}
+   return;
+  }
+  // 後備：不支援喚醒鎖的舊手機，播放一段無聲、看不見的短片
+  if(on){
+   if(!nsVideo){nsVideo=document.createElement('video');nsVideo.setAttribute('playsinline','');nsVideo.setAttribute('muted','');nsVideo.muted=true;nsVideo.loop=true;
+    nsVideo.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';
+    nsVideo.innerHTML='<source src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAH9EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggHn7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYjcYdbZ3bzm4JyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYjcYdbZ3bzm4GfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnXD54EAo6OBAACAEAIAnQEqEAAQAABHCIWFiJmEiAICAAwNYAD+/6tQgKOZgQPoALEBAAEQEAAYADA/9AwAAAD+/6tQgBxTu2uRu4+zgQC3iveBAfGCAZ/wgQM=" type="video/webm"><source src="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMvbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAll0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATxzdGJsAAAAvHN0c2QAAAAAAAAAAQAAAKxhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMmF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADAAg8SJZYAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAALhAAAC4QAAAAYc3R0cwAAAAAAAAABAAAAAgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAAtQAAAANAAAAFHN0Y28AAAAAAAAAAQAAA18AAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC6W1kYXQAAAK5BgX//7XcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6LTM6LTMgYW5hbHlzZT0weDM6MHgzIG1lPWhleCBzdWJtZT0yIHBzeT0xIHBzeV9yZD0yLjAwOjAuNzAgbWl4ZWRfcmVmPTAgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0wIDh4OGRjdD0xIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PTAgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTMgYl9weXJhbWlkPTIgYl9hZGFwdD0xIGJfYmlhcz0wIGRpcmVjdD0xIHdlaWdodGI9MSBvcGVuX2dvcD0wIHdlaWdodHA9MSBrZXlpbnQ9MjUwIGtleWludF9taW49MSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTEwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMjAAgAAAABNliIQAGs5/7P/CVf/Y9kSiv//xAAAACUGaIRiDWc/+8A==" type="video/mp4">';
+    document.body.appendChild(nsVideo)}
+   await nsVideo.play(); log('螢幕保持開啟（後備方法）：已啟動');
+  }else if(nsVideo){nsVideo.pause();log('螢幕保持開啟（後備方法）：已停止')}
+ }catch(e){log('螢幕保持開啟失敗：'+(e&&e.message||e))}
+}
+/* 熄屏或切換到其他 App：自動暫停；回來後按「繼續」由當前一題重新讀出 */
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){ if(run&&run.auto&&!run.paused){$('#pauseBtn').click();log('離開畫面：自動默書已暫停')} }
+ else if(wakeWant&&!wakeLock) screenOn(true);
+});
 /* 保持音效裝置清醒：電腦喇叭／藍牙耳機靜音一段時間後會省電關閉，下一次發聲時開頭會被切去。
    默書期間持續播放人耳聽不到的極低音量訊號（約 -70dB），令裝置保持開啟。 */
 let actx=null,keepOsc=null;
@@ -1117,7 +1145,7 @@ async function readItem(r){
 function stopRun(){const r=run;run=null;if(r){r.cut=true}if(synth)synth.cancel();$('#speakBtn').classList.remove('on');$('#cd').textContent='';hideCd();setAutoUI(false)}
 function setAutoUI(on,paused){
  $('#autoBtn').classList.toggle('hidden',on);$('#pauseBtn').classList.toggle('hidden',!on);$('#stopBtn').classList.toggle('hidden',!on);
- $('#pauseBtn').textContent=paused?'▶ 繼續':'❚❚ 暫停';$('#setBox').open=!on&&$('#setBox').open;
+ $('#pauseBtn').textContent=paused?'▶ 繼續':'❚❚ 暫停'; screenOn(!!on&&!paused);$('#setBox').open=!on&&$('#setBox').open;
 }
 /* 自動默書：逐項讀出，讀完全部後顯示答案頁 */
 async function autoRun(startPaused){
@@ -1388,7 +1416,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.26';
+const APP_VER='v0.27';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1429,6 +1457,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.27',items:['修正自動默書途中手機自動熄屏、之後不再讀出的問題：默書期間螢幕會保持開啟','熄屏或切換到其他 App 時，默書會自動暫停；回來後按「繼續」，由當前一題重新讀出']},
  {v:'v0.26',items:['改名為「默書星伴 — DictaStar」，並換上新圖示','網址及所有默書記錄維持不變','已加到主畫面的用家：如圖示或名稱沒有更新，可把舊圖示刪除，再按「安裝教學」重新加入']},
  {v:'v0.25',items:['整理聲音清單：只顯示廣東話、普通話及英文，名稱更易明','預設揀選廣東話聲音，其他聲音收在「更多聲音」','加入「聲音太機械？」說明，教 Android／iPhone 下載較自然的聲音']},
  {v:'v0.24',items:['使用說明及安裝教學只在第一次開啟時自動顯示','移除「以後不再顯示」剔選格；如需重看，可按「使用說明」或「安裝教學」']},
