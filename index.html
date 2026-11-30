@@ -2,8 +2,16 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.14</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>默書小幫手 v0.15</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2a5c">
+<link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon_v0.15.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="默書小幫手">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +27,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
-.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.wrap{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) max(60px,env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
 header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 h1{font:700 clamp(30px,6vw,44px)/1.05 "LXGW WenKai TC",serif;margin:0;text-wrap:balance}
 .ver{font-size:13px;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:1px 7px;transform:rotate(-4deg)}
@@ -206,7 +214,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.14 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.15</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -361,7 +369,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.14：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.15：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -472,7 +480,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.14 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.15 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -739,7 +747,7 @@ addEventListener('error',e=>log('頁面錯誤：'+e.message));
 addEventListener('unhandledrejection',e=>log('未處理錯誤：'+(e.reason&&e.reason.message||e.reason)));
 $('#sampleBtn').onclick=()=>{setRaw(SAMPLE);items=[];checks=[];pUndo=[];openAt=-1;go(2);setS2Mode('proof')};
 $('#typeBtn').onclick=()=>{items=[];checks=[];pUndo=[];openAt=-1;go(2);setS2Mode('edit');$('#raw').focus()};
-fetch('ocr/dict_en.txt',{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{window.NO_OCR=1;$('#status').textContent='網上預覽版：識字功能須使用 GitHub 版本或下載版；此處可「自行輸入」或以範例試用。'});
+fetch('ocr/dict_en.txt',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{window.NO_OCR=1;$('#status').textContent='網上預覽版：識字功能須使用 GitHub 版本或下載版；此處可「自行輸入」或以範例試用。'});
 
 /* ---------- 2 校對 ---------- */
 function setRaw(t){$('#raw').value=t;store.set('raw',t)}
@@ -1135,17 +1143,29 @@ $('#newBtn').onclick=()=>{
  image=null;sel=null;$('#cropBox').classList.add('hidden');$('#drop').classList.remove('hidden');$('#ocrBtn').disabled=true;setBar(0,'');
  go(1);
 };
-/* 加到主畫面提示（iPhone／Android） */
-(function(){
- const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
- if(standalone||store.get('tipOff',false))return;
+/* ---------- 安裝成 App（PWA）：Android／電腦 Chrome 有「安裝」按鈕；iPhone 顯示加入主畫面步驟 ---------- */
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let installEvt=null;
+function renderInstallTip(){
+ const tip=$('#installTip');
+ if(isStandalone()||store.get('tipOff',false)){tip.classList.add('hidden');return}
  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
- if(!ios&&!android)return;
- const how=ios?'在 Safari 按下方的「分享」按鈕，再選「加入主畫面」':'在 Chrome 按右上角「⋮」，再選「加到主畫面」或「安裝應用程式」';
- $('#installTip').innerHTML=`建議把本網頁加到主畫面：${esc(how)}。這樣使用起來就像一個 App，默書記錄也較不容易被瀏覽器清除。 <button class="sm try" id="tipOff" style="margin-top:6px">知道了</button>`;
- $('#installTip').classList.remove('hidden');
- $('#tipOff').onclick=()=>{store._set('tipOff',true);$('#installTip').classList.add('hidden')};
-})();
+ let body='';
+ if(installEvt) body=`可以把「默書小幫手」安裝成 App：之後在主畫面直接開啟，沒有網址列，亦可離線使用。<div class="row" style="margin-top:8px"><button class="btn main" id="installBtn">安裝應用程式</button><button class="sm try" id="tipOff">暫不安裝</button></div>`;
+ else if(ios) body=`可以把「默書小幫手」加到主畫面，用起來就像一個 App：在 Safari 按下方的「分享」按鈕 <b>⎋</b>，再選「加入主畫面」。加入後可離線使用，默書記錄也較不容易被清除。 <button class="sm try" id="tipOff" style="margin-top:6px">知道了</button>`;
+ else if(android) body=`可以把「默書小幫手」安裝成 App：在 Chrome 按右上角「⋮」，再選「安裝應用程式」或「加到主畫面」。安裝後可離線使用。 <button class="sm try" id="tipOff" style="margin-top:6px">知道了</button>`;
+ else {tip.classList.add('hidden');return}
+ tip.innerHTML=body; tip.classList.remove('hidden');
+ $('#tipOff').onclick=()=>{store._set('tipOff',true);tip.classList.add('hidden')};
+ const ib=$('#installBtn'); if(ib) ib.onclick=async()=>{const ev=installEvt;installEvt=null;try{ev.prompt();const r=await ev.userChoice;log('安裝選擇：'+r.outcome)}catch(err){log('安裝失敗：'+err)}renderInstallTip()};
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallTip()});
+addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
+renderInstallTip();
+/* 離線功能：登記 Service Worker（網上預覽版等不支援的環境會略過） */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ navigator.serviceWorker.register('sw.js').then(r=>log('離線功能已啟用')).catch(err=>log('離線功能未能啟用：'+err.message));
+}
 
 /* ---------- 使用說明（首次及每次開啟顯示，直至剔選「以後不再顯示說明」） ---------- */
 let gi=0;
