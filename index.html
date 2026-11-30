@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.23</title>
+<title>默書小幫手 v0.24</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -157,7 +157,7 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .gdots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .gdots button::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--line)}
 .gdots button[aria-current=true]::after{background:var(--red);width:22px;border-radius:5px}
-.gfoot{display:flex;gap:10px;padding:6px 16px 4px}.gfoot .btn{flex:1}
+.gfoot{display:flex;gap:10px;padding:6px 16px max(14px,env(safe-area-inset-bottom))}.gfoot .btn{flex:1}
 .gnever{padding:0 16px 12px;font-size:15px}
 @media(max-height:640px){.gtxt p{font-size:15px}.gtxt h3{font-size:19px}}
 /* 安裝教學 */
@@ -277,7 +277,6 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <button class="btn" id="gPrev" type="button">上一頁</button>
    <button class="btn main" id="gNext" type="button">下一頁</button>
   </div>
-  <label class="chk gnever"><input type="checkbox" id="gNever">以後不再顯示說明</label>
  </div>
 </div>
 <div class="guide hidden" id="inst" role="dialog" aria-modal="true" aria-labelledby="iTitle">
@@ -289,11 +288,10 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <button class="btn" id="iPrev" type="button">上一頁</button>
    <button class="btn main" id="iNext" type="button">下一頁</button>
   </div>
-  <label class="chk gnever"><input type="checkbox" id="iNever">以後不再自動顯示</label>
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.23</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.24</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -435,7 +433,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.23：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.24：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -546,7 +544,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.23 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.24 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1337,8 +1335,8 @@ function buildInst(plat){
 function iSet(i,smooth){iIdx=Math.max(0,Math.min(iN-1,i));iTrack.scrollTo({left:iIdx*iTrack.clientWidth,behavior:smooth?'smooth':'auto'});iUI()}
 function iUI(){$$('#iDots button').forEach((b,k)=>b.setAttribute('aria-current',k===iIdx));$('#iPrev').disabled=iIdx===0;$('#iNext').textContent=iIdx===iN-1?'完成':'下一頁'}
 iTrack.addEventListener('scroll',()=>{const i=Math.round(iTrack.scrollLeft/(iTrack.clientWidth||1));if(i!==iIdx){iIdx=i;iUI()}},{passive:true});
-function openInst(plat){$('#iNever').checked=store.get('instOff',false);$('#inst').classList.remove('hidden');document.body.style.overflow='hidden';buildInst(plat||(IS_AND?'and':'ios'));setTimeout(()=>$('#iNext').focus(),0)}
-function closeInst(){store._set('instOff',$('#iNever').checked);$('#inst').classList.add('hidden');document.body.style.overflow='';
+function openInst(plat){store._set('instSeen',true);$('#inst').classList.remove('hidden');document.body.style.overflow='hidden';buildInst(plat||(IS_AND?'and':'ios'));setTimeout(()=>$('#iNext').focus(),0)}
+function closeInst(){$('#inst').classList.add('hidden');document.body.style.overflow='';
  if(pendingNews){const n=pendingNews;pendingNews=null;setTimeout(()=>showChangelog(n,n.length>1?`${n[n.length-1].v}–${APP_VER} 更新內容`:`${APP_VER} 更新內容`),200)}}
 $('#iNext').onclick=()=>{if(iIdx===iN-1)closeInst();else iSet(iIdx+1,true)};
 $('#iPrev').onclick=()=>iSet(iIdx-1,true);
@@ -1346,7 +1344,6 @@ $('#iX').onclick=closeInst;
 $('#inst').onclick=e=>{if(e.target===e.currentTarget)closeInst()};
 $('#iDots').onclick=e=>{const b=e.target.closest('button');if(b)iSet(+b.dataset.g,true)};
 $$('.itog button').forEach(b=>b.onclick=()=>buildInst(b.dataset.p));
-$('#iNever').onchange=e=>store._set('instOff',e.target.checked);
 $('#inst').onkeydown=e=>{if(e.key==='ArrowRight')iSet(iIdx+1,true);else if(e.key==='ArrowLeft')iSet(iIdx-1,true);else if(e.key==='Escape')closeInst()};
 $('#instBtn').onclick=()=>openInst();
 addEventListener('resize',()=>{if(!$('#inst').classList.contains('hidden'))iSet(iIdx,false)});
@@ -1365,7 +1362,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.23';
+const APP_VER='v0.24';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1394,19 +1391,19 @@ const gTrack=$('#gTrack'), gN=6;
 function gSet(i,smooth){gi=Math.max(0,Math.min(gN-1,i));gTrack.scrollTo({left:gi*gTrack.clientWidth,behavior:smooth?'smooth':'auto'});gUI()}
 function gUI(){$$('#gDots button').forEach((b,k)=>b.setAttribute('aria-current',k===gi));$('#gPrev').disabled=gi===0;$('#gNext').textContent=gi===gN-1?'完成':'下一頁'}
 gTrack.addEventListener('scroll',()=>{const i=Math.round(gTrack.scrollLeft/(gTrack.clientWidth||1));if(i!==gi){gi=i;gUI()}},{passive:true});
-function openGuide(){$('#gNever').checked=store.get('guideOff',false);$('#guide').classList.remove('hidden');document.body.style.overflow='hidden';gSet(0,false);setTimeout(()=>$('#gNext').focus(),0)}
-function closeGuide(){if(pendingNews){const n=pendingNews;pendingNews=null;setTimeout(()=>showChangelog(n,n.length>1?`${n[n.length-1].v}–${APP_VER} 更新內容`:`${APP_VER} 更新內容`),200)}store._set('guideOff',$('#gNever').checked);$('#guide').classList.add('hidden');document.body.style.overflow='';$('#helpBtn').focus()}
+function openGuide(){store._set('guideSeen',true);$('#guide').classList.remove('hidden');document.body.style.overflow='hidden';gSet(0,false);setTimeout(()=>$('#gNext').focus(),0)}
+function closeGuide(){if(pendingNews){const n=pendingNews;pendingNews=null;setTimeout(()=>showChangelog(n,n.length>1?`${n[n.length-1].v}–${APP_VER} 更新內容`:`${APP_VER} 更新內容`),200)}$('#guide').classList.add('hidden');document.body.style.overflow='';$('#helpBtn').focus()}
 $('#gNext').onclick=()=>{if(gi===gN-1)closeGuide();else gSet(gi+1,true)};
 $('#gPrev').onclick=()=>gSet(gi-1,true);
 $('#gSkip').onclick=closeGuide;
 $('#gDots').onclick=e=>{const b=e.target.closest('button');if(b)gSet(+b.dataset.g,true)};
-$('#gNever').onchange=e=>store._set('guideOff',e.target.checked);
 $('#guide').onkeydown=e=>{if(e.key==='ArrowRight')gSet(gi+1,true);else if(e.key==='ArrowLeft')gSet(gi-1,true);else if(e.key==='Escape')closeGuide()};
 $('#helpBtn').onclick=openGuide;
 addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet(gi,false)});
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.24',items:['使用說明及安裝教學只在第一次開啟時自動顯示','移除「以後不再顯示」剔選格；如需重看，可按「使用說明」或「安裝教學」']},
  {v:'v0.23',items:['新增安裝教學：自動判斷 iPhone 或 Android，顯示對應步驟','示意圖加入跳動箭嘴，指出要按的位置','用其他瀏覽器開啟時，提示改用 Safari／Chrome，並可一按複製網址','主頁底部加入「安裝教學」，可隨時重看']},
  {v:'v0.22',items:['修正「更新記錄」內容較長時無法關閉的問題','視窗右上角加入 ✕，按視窗外的位置亦可關閉']},
  {v:'v0.21',items:['更新後會在主頁顯示更新內容','主頁底部加入「更新記錄」，可隨時重看']},
@@ -1434,7 +1431,7 @@ let pendingNews=null;
 function whatsNew(){
  const seen=store.get('seenVer',null);
  if(seen===APP_VER)return null;
- const used=lists().length||store.get('guideOff',false)||store.get('items',[]).length;
+ const used=lists().length||store.get('guideOff',false)||store.get('guideSeen',false)||store.get('items',[]).length;
  if(!seen&&!used){store._set('seenVer',APP_VER);return null} // 第一次使用：不顯示（會先顯示使用說明）
  const from=seen?verNum(seen):verNum(APP_VER)-1e-9;     // 舊版本未有記錄：只顯示目前版本
  const list=CHANGELOG.filter(e=>verNum(e.v)>from&&verNum(e.v)<=verNum(APP_VER));
@@ -1446,10 +1443,11 @@ $('#raw').value=store.get('raw','');
 // 舊版本（v0.7 或之前）只有一份內容：轉入列表
 if(!lists().length&&items.filter(s=>s.trim()).length){curId=null;saveCurrent();log('已把舊版本的內容轉入默書列表')}
 go(0);
+if(!store.get('mig24',false)){if(store.get('seenVer',null)||lists().length||store.get('guideOff',false)){store._set('guideSeen',true);store._set('instSeen',true)}store._set('mig24',true)} // v0.24 之前的用戶：不再自動顯示
 pendingNews=whatsNew();
-const autoInst=!isStandalone()&&(IS_IOS||IS_AND)&&!store.get('instOff',false)&&window.top===window&&/^https?:$/.test(location.protocol);
+const autoInst=!isStandalone()&&(IS_IOS||IS_AND)&&!store.get('instSeen',false)&&window.top===window&&/^https?:$/.test(location.protocol);
 if(autoInst) openInst();
-else if(!store.get('guideOff',false)) openGuide();
+else if(!store.get('guideSeen',false)) openGuide(); // 只在第一次自動顯示
 else if(pendingNews){showChangelog(pendingNews,pendingNews.length>1?`${pendingNews[pendingNews.length-1].v}–${APP_VER} 更新內容`:`${APP_VER} 更新內容`);pendingNews=null}
 }
 </script>
