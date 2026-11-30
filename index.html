@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.15</title>
+<title>默書小幫手 v0.16</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -97,6 +97,10 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
+.upd{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--ink);color:var(--paper);font-weight:800;box-shadow:0 4px 16px #0004}
+.upd button{font:800 15px "Nunito",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;border:2px solid var(--paper)}
+#updBtn{background:#ffd23f;color:#1d2a5c;border-color:#ffd23f}
+#updX{background:transparent;color:var(--paper)}
 .helpbtn{margin-left:auto;font:800 15px "Nunito",sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .guide{position:fixed;inset:0;z-index:50;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 .gbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(520px,100%);height:min(900px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
@@ -201,6 +205,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </style>
 </head>
 <body>
+<div class="upd hidden" id="upd" role="status"><span id="updTxt">有新版本</span><button id="updBtn" type="button">按此更新</button><button id="updX" type="button" aria-label="稍後">稍後</button></div>
 <div class="guide hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
  <div class="gbox">
   <div class="ghead"><b id="gTitle">使用說明</b><button class="gskip" id="gSkip" type="button">略過</button></div>
@@ -214,7 +219,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.15</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.16</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -369,7 +374,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.15：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.16：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -480,7 +485,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.15 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.16 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1162,9 +1167,28 @@ function renderInstallTip(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallTip()});
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
 renderInstallTip();
+/* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
+const APP_VER='v0.16';
+let swReg=null,updDismissed='',lastCheck=0;
+async function checkUpdate(force){
+ if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
+ if(!force&&Date.now()-lastCheck<60000)return; lastCheck=Date.now();
+ try{
+  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok)return;
+  const v=String((await r.json()).version||'');
+  if(v&&v!==APP_VER&&v!==updDismissed){$('#updTxt').textContent=`有新版本 ${v}（目前 ${APP_VER}）`;$('#upd').classList.remove('hidden');log('發現新版本 '+v);if(swReg)swReg.update().catch(()=>{})}
+ }catch(e){}
+}
+$('#updBtn').onclick=async()=>{$('#updBtn').textContent='更新中…';try{if(swReg)await swReg.update()}catch(e){}location.reload()};
+$('#updX').onclick=()=>{updDismissed=$('#updTxt').textContent.match(/v[\d.]+/)[0];$('#upd').classList.add('hidden')};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+addEventListener('pageshow',()=>checkUpdate(true));
+addEventListener('focus',()=>checkUpdate());
+addEventListener('online',()=>checkUpdate(true));
+setTimeout(()=>checkUpdate(true),2000);
 /* 離線功能：登記 Service Worker（網上預覽版等不支援的環境會略過） */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
- navigator.serviceWorker.register('sw.js').then(r=>log('離線功能已啟用')).catch(err=>log('離線功能未能啟用：'+err.message));
+ navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;log('離線功能已啟用')}).catch(err=>log('離線功能未能啟用：'+err.message));
 }
 
 /* ---------- 使用說明（首次及每次開啟顯示，直至剔選「以後不再顯示說明」） ---------- */
