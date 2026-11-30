@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.17</title>
+<title>默書小幫手 v0.18</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -222,7 +222,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.17</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.18</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -363,11 +363,12 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <button class="btn main" id="retryBtn" disabled>重默已選的 0 題</button>
    <button class="btn" id="againBtn">全部重默</button>
    <button class="btn" id="editBtn">返回修改內容</button>
+   <button class="btn" id="homeBtn">返回主頁</button>
   </div>
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.17：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.18：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -478,7 +479,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.17 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.18 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1104,6 +1105,7 @@ function updateRetry(){
 $('#resultList').onchange=()=>{saveWrong(checkedWrong());updateRetry()};
 $('#retryBtn').onclick=()=>{const w=checkedWrong();if(w.length)startDictation(w)};
 $('#againBtn').onclick=()=>startDictation();
+$('#homeBtn').onclick=()=>{stopRun();go(0)}; // 錯題已在剔選時即時儲存
 $('#editBtn').onclick=()=>{stopRun();go(3)};
 
 /* ---------- 默書列表（只儲存在本機瀏覽器） ---------- */
@@ -1184,7 +1186,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.17';
+const APP_VER='v0.18';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
