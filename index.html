@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.21</title>
+<title>默書小幫手 v0.22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -99,9 +99,10 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
-.dbox.wn{text-align:left;max-height:calc(100% - 20px);display:flex;flex-direction:column}
+.dbox.wn{text-align:left;display:flex;flex-direction:column;overflow:hidden}
 .dbox.wn h3{text-align:center}
-.wnbody{overflow:auto;margin:6px 0 14px;flex:1;min-height:0}
+.wnbody{overflow:auto;-webkit-overflow-scrolling:touch;margin:6px 0 14px;flex:1 1 auto;min-height:0}
+.dbox.wn #newOk{flex:none}
 .wnbody h4{font:800 16px "Nunito",sans-serif;color:var(--red);margin:12px 0 4px}
 .wnbody h4:first-child{margin-top:0}
 .wnbody ul{margin:0;padding-left:1.3em}.wnbody li{margin:3px 0;line-height:1.5}
@@ -117,8 +118,10 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result3 .ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .result3 .ng[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .result3 li.r{border-color:var(--ok)}.result3 li.x{border-color:var(--red);background:light-dark(#fdecea,#3a2020)}
-.dlg{position:fixed;inset:0;z-index:55;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:16px}
-.dbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(420px,100%);padding:22px 20px 18px;box-shadow:0 20px 60px #0006;text-align:center}
+.dlg{position:fixed;inset:0;z-index:55;background:rgba(10,15,40,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:hidden}
+.dbox{position:relative;background:var(--paper);color:var(--ink);border-radius:18px;width:min(420px,100%);max-height:85vh;max-height:85dvh;overflow:auto;padding:22px 20px 18px;box-shadow:0 20px 60px #0006;text-align:center}
+.dx{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:var(--grid);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:1}
+.dbox h3{padding:0 40px}
 .dbox h3{font:700 26px/1.25 "LXGW WenKai TC",serif;margin:0 0 6px}
 .dbox p{margin:0 0 16px;color:var(--soft)}
 .dbtns{display:grid;gap:10px}
@@ -242,10 +245,10 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </head>
 <body>
 <div class="dlg hidden" id="ckDlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
- <div class="dbox"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="dbtns" id="dlgB"></div></div>
+ <div class="dbox"><button class="dx" id="ckX" type="button" aria-label="關閉">✕</button><h3 id="dlgT"></h3><p id="dlgP"></p><div class="dbtns" id="dlgB"></div></div>
 </div>
 <div class="dlg hidden" id="newDlg" role="dialog" aria-modal="true" aria-labelledby="newT">
- <div class="dbox wn"><h3 id="newT">更新內容</h3><div id="newBody" class="wnbody"></div><button class="btn main big" id="newOk" type="button">知道了</button></div>
+ <div class="dbox wn"><button class="dx" id="newX" type="button" aria-label="關閉">✕</button><h3 id="newT">更新內容</h3><div id="newBody" class="wnbody"></div><button class="btn main big" id="newOk" type="button">知道了</button></div>
 </div>
 <div class="upd hidden" id="upd" role="status"><span id="updTxt">有新版本</span><button id="updBtn" type="button">按此更新</button><button id="updX" type="button" aria-label="稍後">稍後</button></div>
 <div class="guide hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
@@ -261,7 +264,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.21</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.22</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -403,7 +406,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.21：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.22：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -514,7 +517,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.21 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.22 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1158,6 +1161,8 @@ function showDlg(title,text,btns){
  $('#ckDlg').classList.remove('hidden'); setTimeout(()=>$('#dlgB button').focus(),0);
 }
 $('#ckDlg').onkeydown=e=>{if(e.key==='Escape')$('#ckDlg').classList.add('hidden')};
+$('#ckX').onclick=()=>$('#ckDlg').classList.add('hidden');
+$('#ckDlg').onclick=e=>{if(e.target===e.currentTarget)$('#ckDlg').classList.add('hidden')};
 $('#ckDone').onclick=()=>{
  const w=commitCheck(); renderCheck();
  const home={label:'返回主頁',act:()=>{stopRun();go(0)}}, all={label:'全部重默',cls:'btn',act:()=>startDictation()}, look={label:'再看看答案',cls:'linkbtn',act:()=>{}};
@@ -1248,7 +1253,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.21';
+const APP_VER='v0.22';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1290,6 +1295,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.22',items:['修正「更新記錄」內容較長時無法關閉的問題','視窗右上角加入 ✕，按視窗外的位置亦可關閉']},
  {v:'v0.21',items:['更新後會在主頁顯示更新內容','主頁底部加入「更新記錄」，可隨時重看']},
  {v:'v0.20',items:['默書完成後改為「核對答案」頁：逐題按 ✓ 或 ✗','核對完成後可即時重默錯題，或返回主頁','記錄每題默錯次數，可在主頁的「默錯記錄」查看']},
  {v:'v0.19',items:['「返回主頁」移到頁面頂部','iPhone 快速按兩下不再放大頁面']},
@@ -1308,6 +1314,8 @@ function showChangelog(entries,title){
 }
 $('#newOk').onclick=()=>{$('#newDlg').classList.add('hidden');store._set('seenVer',APP_VER)};
 $('#newDlg').onkeydown=e=>{if(e.key==='Escape')$('#newOk').click()};
+$('#newX').onclick=()=>$('#newOk').click();
+$('#newDlg').onclick=e=>{if(e.target===e.currentTarget)$('#newOk').click()}; // 按視窗外關閉
 $('#logBtn').onclick=()=>showChangelog(CHANGELOG,'更新記錄');
 let pendingNews=null;
 function whatsNew(){
