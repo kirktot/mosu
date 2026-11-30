@@ -3,10 +3,10 @@
    - 圖示、說明圖片、識字程式的小檔案：先用已儲存的，沒有才下載
    - 大型識字模型（.onnx、.wasm）不在此儲存：網頁已把它們存入瀏覽器資料庫（IndexedDB），避免重複佔用空間
    - 默書記錄不經這裏，只存在本機瀏覽器 */
-const VER='mosu-v0.32';
+const VER='mosu-v0.33';
 const SHELL=['./','index.html','manifest.webmanifest',
  'icons/icon-192_v0.26.png','icons/icon-512_v0.26.png','icons/icon-maskable-512_v0.26.png','icons/apple-touch-icon_v0.26.png','icons/favicon-48_v0.26.png',
- 'guide/g1_v0.11.jpg','guide/g2_v0.11.jpg','guide/g3_v0.14.jpg','guide/g4_v0.11.jpg','guide/g5_v0.11.jpg','guide/g6_v0.20.jpg',
+ 'guide/g1_v0.11.jpg','guide/g2_v0.11.jpg','guide/g3_v0.33.jpg','guide/g5_v0.11.jpg','guide/g6_v0.20.jpg',
  'ocr/ort.wasm.min.js','ocr/ort-wasm-simd-threaded.mjs','ocr/dict_cht.txt','ocr/dict_en.txt'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER&&k!==VER+'-font').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
