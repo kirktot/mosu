@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.19</title>
+<title>默書小幫手 v0.20</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -99,6 +99,27 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
+.ckbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.ckbar b{font-size:17px}
+.ckbar .btn{flex:0 0 auto!important;min-height:44px;font-size:15px}
+.result3{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.result3 li{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}
+.result3 .n{color:var(--soft);font-weight:800;text-align:right}
+.result3 .w{font:22px/1.3 "LXGW WenKai TC",serif;word-break:break-word}
+.result3 .cnt{display:block;font:700 13px "Nunito",sans-serif;color:var(--red);margin-top:2px}
+.result3 button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font:800 26px/1 "Nunito",sans-serif;cursor:pointer;color:var(--soft)}
+.result3 .ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.result3 .ng[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.result3 li.r{border-color:var(--ok)}.result3 li.x{border-color:var(--red);background:light-dark(#fdecea,#3a2020)}
+.dlg{position:fixed;inset:0;z-index:55;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:16px}
+.dbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(420px,100%);padding:22px 20px 18px;box-shadow:0 20px 60px #0006;text-align:center}
+.dbox h3{font:700 26px/1.25 "LXGW WenKai TC",serif;margin:0 0 6px}
+.dbox p{margin:0 0 16px;color:var(--soft)}
+.dbtns{display:grid;gap:10px}
+.dbtns .btn{width:100%}
+.dbtns .linkbtn{justify-self:center}
+.dcard .wl{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--grid)}
+.dcard .wl ol{margin:4px 0 0;padding-left:1.4em}.dcard .wl li{font:18px/1.6 "LXGW WenKai TC",serif}.dcard .wl b{color:var(--red);font:700 14px "Nunito",sans-serif;margin-left:6px}
 /* iPhone：快速按兩下不放大（保留雙指縮放）；拉框的相片另外設定為 none */
 *{touch-action:manipulation}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -214,11 +235,14 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </style>
 </head>
 <body>
+<div class="dlg hidden" id="ckDlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+ <div class="dbox"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="dbtns" id="dlgB"></div></div>
+</div>
 <div class="upd hidden" id="upd" role="status"><span id="updTxt">有新版本</span><button id="updBtn" type="button">按此更新</button><button id="updX" type="button" aria-label="稍後">稍後</button></div>
 <div class="guide hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
  <div class="gbox">
   <div class="ghead"><b id="gTitle">使用說明</b><button class="gskip" id="gSkip" type="button">略過</button></div>
-  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.11.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.11.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片上會出現黃色方框：拉動黃色圓點調整範圍，按住框內可移動，然後按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.14.jpg" alt="校對文字及標點的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對文字及標點</h3><p>按任何一個字都可以修改；紅色的是電腦不肯定的字。可以換字、刪除、加入或移動標點；按行尾的 ✎ 可修改整行，✕ 可刪除整行。按「復原」可逐步還原。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.11.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。按「按句子分」會在每個標點分開；按剪刀可再分開，按合併圖示可與下一題合併。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.11.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.11.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
+  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.11.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.11.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片上會出現黃色方框：拉動黃色圓點調整範圍，按住框內可移動，然後按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.14.jpg" alt="校對文字及標點的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對文字及標點</h3><p>按任何一個字都可以修改；紅色的是電腦不肯定的字。可以換字、刪除、加入或移動標點；按行尾的 ✎ 可修改整行，✕ 可刪除整行。按「復原」可逐步還原。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.11.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。按「按句子分」會在每個標點分開；按剪刀可再分開，按合併圖示可與下一題合併。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.11.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.20.jpg" alt="核對答案，重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>核對答案，重默錯題</h3><p>默完後逐題對照答案，寫對按 ✓，默錯按 ✗，再按「核對完成」，就可以立即重默錯題。默錯次數會記錄在這部裝置，可在列表的「默錯記錄」查看。</p></div></div></div>
   <div class="gdots" id="gDots"><button type="button" aria-label="第 1 頁" data-g="0"></button><button type="button" aria-label="第 2 頁" data-g="1"></button><button type="button" aria-label="第 3 頁" data-g="2"></button><button type="button" aria-label="第 4 頁" data-g="3"></button><button type="button" aria-label="第 5 頁" data-g="4"></button><button type="button" aria-label="第 6 頁" data-g="5"></button></div>
   <div class="gfoot">
    <button class="btn" id="gPrev" type="button">上一頁</button>
@@ -228,7 +252,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.19</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.20</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -362,18 +386,14 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="voiceNote"></p>
  </div>
  <div id="done" class="hidden">
-  <div class="dhead"><h2 id="doneTitle">默書完成！</h2><button class="btn" id="homeBtn">返回主頁</button></div>
-  <p class="hint">請拿出默書簿，對照以下答案逐一批改，並剔選默錯的題目，然後可以只重默這些題目。</p>
-  <ul class="result2" id="resultList"></ul>
-  <div class="row">
-   <button class="btn main" id="retryBtn" disabled>重默已選的 0 題</button>
-   <button class="btn" id="againBtn">全部重默</button>
-   <button class="btn" id="editBtn">返回修改內容</button>
-  </div>
-  <p class="small" id="wrongNote"></p>
+  <div class="dhead"><h2 id="doneTitle">核對答案</h2><button class="btn" id="homeBtn">返回主頁</button></div>
+  <p class="hint">請拿出默書簿，逐題對照答案：寫對按 ✓，默錯按 ✗。</p>
+  <div class="ckbar"><b id="ckProg">已核對 0 / 0 題</b><button class="btn" id="allRight">其餘全部正確</button></div>
+  <ul class="result3" id="resultList"></ul>
+  <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.19：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.20：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -484,7 +504,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.19 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.20 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1087,31 +1107,54 @@ function jump(d){
 }
 $('#prevBtn').onclick=()=>jump(-1);
 $('#nextBtn').onclick=()=>jump(1);
+/* ---------- 核對頁：逐題 ✓／✗，核對完成後問是否重默錯題 ---------- */
+let marks=[], committed=[];
+function curRec(){return lists().find(x=>x.id===curId)}
 function finish(){
  stopRun(); keepAwake(false);
- const list=window._list;
- $('#doneTitle').textContent=retryMode?'重默完成！':'默書完成！';
- $('#resultList').innerHTML=order.map((idx,i)=>`<li><label><input type="checkbox" data-t="${esc(list[idx])}" aria-label="第 ${i+1} 題默錯"><span class="n">${i+1}</span><span class="w">${esc(list[idx])}</span><span class="tag">默錯</span></label></li>`).join('');
- updateRetry();
+ marks=order.map(()=>null); committed=[];
+ $('#doneTitle').textContent=retryMode?'核對重默答案':'核對答案';
+ renderCheck();
  $('#dictation').classList.add('hidden');$('#done').classList.remove('hidden');
  scrollTo({top:0,behavior:'smooth'});
 }
-/* 錯題：剔選後只重默這些題目；同時儲存到本機的默書記錄，下次可在列表直接重默 */
-function checkedWrong(){return $$('#resultList input:checked').map(c=>c.dataset.t)}
-function saveWrong(texts){
- const L=lists(),r=L.find(x=>x.id===curId); if(!r)return;
- r.wrong=texts; saveLists(L);
+function renderCheck(){
+ const list=window._list, wc=(curRec()||{}).wrongCount||{};
+ $('#resultList').innerHTML=order.map((idx,i)=>{const t=list[idx],m=marks[i],c=wc[t]||0;
+  return `<li class="${m===true?'r':m===false?'x':''}"><span class="n">${i+1}</span><span class="w">${esc(t)}${c?`<span class="cnt">曾錯 ${c} 次</span>`:''}</span>`+
+   `<button class="ok" data-i="${i}" data-v="1" aria-pressed="${m===true}" aria-label="第 ${i+1} 題正確">✓</button><button class="ng" data-i="${i}" data-v="0" aria-pressed="${m===false}" aria-label="第 ${i+1} 題默錯">✗</button></li>`}).join('');
+ const done=marks.filter(m=>m!==null).length;
+ $('#ckProg').textContent=`已核對 ${done} / ${marks.length} 題`;
+ $('#ckDone').disabled=done<marks.length; $('#allRight').disabled=done===marks.length;
 }
-function updateRetry(){
- const n=checkedWrong().length;
- $('#retryBtn').textContent=`重默已選的 ${n} 題`; $('#retryBtn').disabled=!n;
- $('#wrongNote').textContent=n?'已剔選的錯題會儲存在此裝置，下次可在「我的默書」直接重默。':'';
+$('#resultList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,v=b.dataset.v==='1';marks[i]=marks[i]===v?null:v;renderCheck()};
+$('#allRight').onclick=()=>{marks=marks.map(m=>m===null?true:m);renderCheck()};
+function wrongTexts(){return order.map((idx,i)=>marks[i]===false?window._list[idx]:null).filter(t=>t!=null)}
+/* 記錄：每題被打 ✗ 一次，默錯次數加一（同一次核對改動答案不會重複計算） */
+function commitCheck(){
+ const w=wrongTexts(),L=lists(),r=L.find(x=>x.id===curId);
+ if(r){const wc=r.wrongCount||(r.wrongCount={});
+  for(const t of committed)if(!w.includes(t))wc[t]=Math.max(0,(wc[t]||1)-1);
+  for(const t of w)if(!committed.includes(t))wc[t]=(wc[t]||0)+1;
+  for(const t in wc)if(!wc[t])delete wc[t];
+  r.wrong=w; saveLists(L)}
+ committed=w.slice();
+ return w;
 }
-$('#resultList').onchange=()=>{saveWrong(checkedWrong());updateRetry()};
-$('#retryBtn').onclick=()=>{const w=checkedWrong();if(w.length)startDictation(w)};
-$('#againBtn').onclick=()=>startDictation();
-$('#homeBtn').onclick=()=>{stopRun();go(0)}; // 錯題已在剔選時即時儲存
-$('#editBtn').onclick=()=>{stopRun();go(3)};
+function showDlg(title,text,btns){
+ $('#dlgT').textContent=title;$('#dlgP').textContent=text;
+ $('#dlgB').innerHTML=btns.map((b,i)=>`<button class="${b.cls||'btn'}" data-k="${i}">${esc(b.label)}</button>`).join('');
+ $('#dlgB').onclick=e=>{const k=e.target.closest('button');if(!k)return;$('#ckDlg').classList.add('hidden');btns[+k.dataset.k].act()};
+ $('#ckDlg').classList.remove('hidden'); setTimeout(()=>$('#dlgB button').focus(),0);
+}
+$('#ckDlg').onkeydown=e=>{if(e.key==='Escape')$('#ckDlg').classList.add('hidden')};
+$('#ckDone').onclick=()=>{
+ const w=commitCheck(); renderCheck();
+ const home={label:'返回主頁',act:()=>{stopRun();go(0)}}, all={label:'全部重默',cls:'btn',act:()=>startDictation()}, look={label:'再看看答案',cls:'linkbtn',act:()=>{}};
+ if(w.length) showDlg(`有 ${w.length} 題默錯`,`要重默這 ${w.length} 題嗎？默錯次數已記錄在這部裝置。`,[{label:`重默 ${w.length} 題`,cls:'btn main big',act:()=>startDictation(w)},home,all,look]);
+ else showDlg('全部正確！','做得好！',[{...home,cls:'btn main big'},all,look]);
+};
+$('#homeBtn').onclick=()=>{stopRun();go(0)};
 
 /* ---------- 默書列表（只儲存在本機瀏覽器） ---------- */
 let curId=store.get('cur',null);
@@ -1136,13 +1179,16 @@ function saveCurrent(){
 const fmtTime=t=>{const d=new Date(t);return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 let renaming=null, delAsk=null;
 const wrongOf=r=>(r.wrong||[]).filter(t=>r.items.includes(t));
+const wcOf=r=>Object.entries(r.wrongCount||{}).filter(([t,n])=>n>0&&r.items.includes(t)).sort((a,b)=>b[1]-a[1]);
+let wlogOpen=null;
 function renderList(){
  const L=lists().sort((a,b)=>b.updated-a.updated);
  $('#dlist').innerHTML=L.length?L.map(r=>`<li class="dcard" data-id="${esc(r.id)}">`+
   (renaming===r.id?`<div class="dren"><input id="renIn" value="${esc(r.name)}" aria-label="默書名稱"><button class="btn main" data-act="renok">儲存</button></div>`:`<p class="dname">${esc(r.name)}</p>`)+
   `<div class="dmeta">${r.items.length} 題 · 更新於 ${fmtTime(r.updated)}</div>`+
-  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button>`+(wrongOf(r).length?`<button class="btn retry" data-act="retry">重默上次錯的 ${wrongOf(r).length} 題</button>`:'')+`<button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="ren">重新命名</button>`+
-  (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div></li>`).join('')
+  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button>`+(wrongOf(r).length?`<button class="btn retry" data-act="retry">重默上次錯的 ${wrongOf(r).length} 題</button>`:'')+(wcOf(r).length?`<button class="btn" data-act="wlog" aria-expanded="${wlogOpen===r.id}">默錯記錄</button>`:'')+`<button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="ren">重新命名</button>`+
+  (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div>`+
+  (wlogOpen===r.id&&wcOf(r).length?`<div class="wl"><b style="margin:0;color:var(--ink)">默錯次數（最多的排前）</b><ol>${wcOf(r).map(([t,n])=>`<li>${esc(t)}<b>${n} 次</b></li>`).join('')}</ol></div>`:'')+`</li>`).join('')
   :'<li class="empty">尚未有默書記錄。<br>按「＋ 新增默書」，拍下默書範圍便可開始。</li>';
  if(renaming){const i=$('#renIn');if(i){i.focus();i.select()}}
 }
@@ -1159,6 +1205,7 @@ $('#dlist').onclick=e=>{
  if(a==='start')openRec(id,4);
  else if(a==='retry'){const r=lists().find(x=>x.id===id);openRec(id,4);if(r)startDictation(wrongOf(r))}
  else if(a==='edit')openRec(id,3);
+ else if(a==='wlog'){wlogOpen=wlogOpen===id?null:id;renderList()}
  else if(a==='ren'){renaming=id;delAsk=null;renderList()}
  else if(a==='renok'){const v=$('#renIn').value.trim(),L=lists(),r=L.find(x=>x.id===id);if(r&&v){r.name=v;r.nameAuto=false;saveLists(L)}renaming=null;renderList()}
  else if(a==='del'){delAsk=id;renaming=null;renderList()}
@@ -1191,7 +1238,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.19';
+const APP_VER='v0.20';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
