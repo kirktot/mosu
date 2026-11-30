@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.24</title>
+<title>默書小幫手 v0.25</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -206,6 +206,7 @@ label.btn.main{background:var(--ink);color:var(--paper)}
 .vrow{display:flex;gap:6px;align-items:center}.vrow select{flex:1;min-width:0}
 .try{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;flex:none}
 .vtip{background:light-dark(#fff4d6,#3d3317);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
+.vhelp summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}.vhelp ol{margin:6px 0 4px;padding-left:22px;line-height:1.6;font-size:15px}.vhelp p{margin:4px 0}
 .setbox{border:1.5px solid var(--line);border-radius:12px;padding:6px 14px 12px}
 .setbox summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
 .setbox .opts{margin-top:6px}
@@ -291,7 +292,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.24</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.25</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -423,7 +424,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <button class="btn red" id="showBtn">顯示答案</button>
    <button class="btn main" id="nextBtn">下一題</button>
   </div>
-  <p class="small" id="voiceNote"></p>
+  <div class="small" id="voiceNote"></div>
  </div>
  <div id="done" class="hidden">
   <div class="dhead"><h2 id="doneTitle">核對答案</h2><button class="btn" id="homeBtn">返回主頁</button></div>
@@ -433,7 +434,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.24：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.25：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -544,7 +545,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.24 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.25 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -977,24 +978,51 @@ $('#addBtn').onclick=()=>{items.push('');renderItems();const ins=$$('#items inpu
 $('#to4').onclick=()=>go(4);
 
 /* ---------- 4 默書 ---------- */
+const UA=navigator.userAgent;
+const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const IS_AND=/Android/.test(UA);
 const synth=window.speechSynthesis;
 const NATURAL=/natural|online|neural|enhanced|premium/i;
+const VGROUP={zh:[['hk','廣東話（香港）'],['tw','普通話（台灣）'],['cn','普通話（中國）']],en:[['gb','英文（英國）'],['us','英文（美國）']]};
+function vGroup(v){const l=String(v.lang).toLowerCase().replace(/_/g,'-');
+ if(/^yue|^zh-hk/.test(l))return 'hk'; if(/^zh-tw/.test(l))return 'tw'; if(/^zh-cn|^zh$|^cmn/.test(l))return 'cn';
+ if(/^en-gb/.test(l))return 'gb'; if(/^en-us/.test(l))return 'us'; return ''}
+const vKey=v=>v.name+'|'+v.lang;
+// 例如「Microsoft HiuGaai Online (Natural) - Chinese (Cantonese…)」→「HiuGaai」
+const vShort=v=>String(v.name).replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*[-–].*$/,'').replace(/\s*\((Natural|Enhanced|Premium)\)|\s*Online/gi,'').trim();
+function vRank(v){const l=String(v.lang).toLowerCase();return (NATURAL.test(v.name)?0:100)+(/^yue/.test(l)?0:10)+(/hans/.test(l)?5:0)+(v.localService===false?0:1)}
 function fillVoices(){
  if(!synth)return;
  const vs=synth.getVoices();
- const zh=vs.filter(v=>/^(zh|yue|cmn)/i.test(v.lang)), en=vs.filter(v=>/^en/i.test(v.lang));
- // 排序：自然語音優先，然後粵語（香港）→ 台灣 → 其他
- const rankZh=v=>(NATURAL.test(v.name)?0:10)+(/HK|yue/i.test(v.lang)?0:/TW/i.test(v.lang)?1:2);
- const rankEn=v=>(NATURAL.test(v.name)?0:10)+(/GB/i.test(v.lang)?0:/US/i.test(v.lang)?1:2);
- zh.sort((a,b)=>rankZh(a)-rankZh(b)); en.sort((a,b)=>rankEn(a)-rankEn(b));
- const opt=(arr,key)=>{const saved=store.get(key);const has=arr.some(v=>v.name===saved);
-  return arr.map((v,i)=>`<option value="${esc(v.name)}"${(has?saved===v.name:i===0)?' selected':''}>${NATURAL.test(v.name)?'★ 自然語音 · ':''}${esc(v.name)} (${esc(v.lang)})</option>`).join('')};
- $('#zhVoice').innerHTML=opt(zh,'zhV')||'<option value="">（預設：粵語）</option>';
- $('#enVoice').innerHTML=opt(en,'enV')||'<option value="">（預設）</option>';
+ const build=(kind,key)=>{
+  const all=vs.filter(v=>kind==='zh'?/^(zh|yue|cmn)/i.test(v.lang):/^en/i.test(v.lang)).sort((a,b)=>vRank(a)-vRank(b));
+  const main=[],used=new Set();
+  VGROUP[kind].forEach(([g,label],gi)=>{
+   let arr=all.filter(v=>vGroup(v)===g); if(!arr.length)return;
+   if(IS_AND) arr=arr.slice(0,1);   // Android：每種語言只有一把聲音，重複的（簡／繁）收在「更多聲音」
+   arr.forEach((v,i)=>{used.add(v);main.push({v,label:label+(NATURAL.test(v.name)?' ★ 自然語音':'')+(arr.length>1?' · '+vShort(v):'')+(gi===0&&i===0?'（建議）':'')})});
+  });
+  const more=all.filter(v=>!used.has(v));
+  const saved=store.get(key,''); const hit=[...main.map(m=>m.v),...more].find(v=>vKey(v)===saved||v.name===saved);
+  const first=main[0]?main[0].v:more[0];
+  const sel=v=>v===(hit||first)?' selected':'';
+  let html=main.map(m=>`<option value="${esc(vKey(m.v))}"${sel(m.v)}>${esc(m.label)}</option>`).join('');
+  if(more.length) html+=`<optgroup label="更多聲音">`+more.map(v=>`<option value="${esc(vKey(v))}"${sel(v)}>${esc(v.name)} (${esc(String(v.lang).replace(/_/g,'-'))})</option>`).join('')+`</optgroup>`;
+  return {html,all};
+ };
+ const Z=build('zh','zhV'),E=build('en','enV');
+ $('#zhVoice').innerHTML=Z.html||'<option value="">（預設：粵語）</option>';
+ $('#enVoice').innerHTML=E.html||'<option value="">（預設）</option>';
  const tips=[];
- if(!zh.some(v=>/HK|yue/i.test(v.lang))) tips.push('此裝置沒有粵語語音，將使用預設中文語音。Android 用戶可在「文字轉語音」設定中加裝粵語。');
- if(!zh.some(v=>NATURAL.test(v.name)&&/HK|yue/i.test(v.lang))) tips.push('此瀏覽器沒有自然語音，聲音可能較生硬。建議改用 Microsoft Edge 開啟本網頁（可選用名稱帶「★ 自然語音」的粵語語音，需連接互聯網），或使用 Android 手機。');
- $('#voiceNote').innerHTML=tips.map(t=>`<span class="vtip" style="display:block;margin-top:6px">${esc(t)}</span>`).join('');
+ if(!Z.all.some(v=>vGroup(v)==='hk')) tips.push(`<span class="vtip" style="display:block;margin-top:6px">此裝置沒有粵語語音，將使用預設中文語音。請按下面「聲音太機械？」的方法加裝粵語。</span>`);
+ if(!Z.all.some(v=>NATURAL.test(v.name)&&vGroup(v)==='hk')){
+  let steps;
+  if(IS_AND) steps=`<ol><li>打開手機「設定」，搜尋「<b>文字轉語音</b>」。</li><li>「偏好的引擎」選「<b>Google 語音服務</b>」（如沒有，可在 Play 商店安裝）。</li><li>按引擎旁的齒輪 →「<b>安裝語音資料</b>」→ 下載「<b>粵語（香港）</b>」或「中文（香港）」，以及英文。</li><li>下載後再按入該語言，試聽不同的聲音，揀選最自然的一把。</li><li>完全關閉本程式再開啟，在上面揀「廣東話（香港）」並按「試聽」。</li></ol><p class="small">各品牌手機的選單名稱略有不同。</p>`;
+  else if(IS_IOS) steps=`<ol><li>打開「設定」→「<b>輔助使用</b>」→「<b>朗讀與說話</b>」（部分版本為「朗讀內容」）→「<b>聲音</b>」。</li><li>選「<b>中文（香港）</b>」，下載標示「<b>增強音質</b>」或「<b>高音質</b>」的聲音。</li><li>英文同樣選「英文（英國）」下載。</li><li>完全關閉本程式再開啟，在上面揀選聲音並按「試聽」。</li></ol><p class="small">各 iOS 版本的選單名稱略有不同。</p>`;
+  else steps=`<p>此瀏覽器沒有自然語音。建議改用 <b>Microsoft Edge</b> 開啟本網頁，揀選標示「★ 自然語音」的廣東話聲音（需連接互聯網）。</p>`;
+  tips.push(`<details class="vtip vhelp" style="margin-top:6px"><summary>聲音太機械？按此看改善方法</summary>${steps}</details>`);
+ }
+ $('#voiceNote').innerHTML=tips.join('');
 }
 if(synth){fillVoices();synth.onvoiceschanged=fillVoices}
 /* 設定：記住上次的選擇 */
@@ -1029,8 +1057,9 @@ function speakOnce(text,r,raw){
  return new Promise(res=>{
   if(!synth){res(true);return}
   const zh=CJK.test(text), vs=synth.getVoices(), name=zh?$('#zhVoice').value:$('#enVoice').value;
+  const vk=v=>v.name+'|'+v.lang;
   const u=new SpeechSynthesisUtterance(raw?text:speechText(text));
-  u.lang=zh?'zh-HK':'en-GB'; const v=vs.find(v=>v.name===name); if(v){u.voice=v;u.lang=v.lang}
+  u.lang=zh?'zh-HK':'en-GB'; const v=vs.find(v=>vk(v)===name)||vs.find(v=>v.name===name); if(v){u.voice=v;u.lang=v.lang}
   u.rate=+$('#rate').value;
   let doneFlag=false; const fin=()=>{if(doneFlag)return;doneFlag=true;$('#speakBtn').classList.remove('on');clearInterval(watch);const cut=r.cut;r.cut=false;res(!cut)};
   u.onstart=()=>$('#speakBtn').classList.add('on');
@@ -1262,9 +1291,6 @@ $('#newBtn').onclick=()=>{
 };
 
 /* ---------- 安裝教學：自動判斷 iPhone／Android，示意圖加跳動箭咀 ---------- */
-const UA=navigator.userAgent;
-const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
-const IS_AND=/Android/.test(UA);
 const IN_APP=/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|Snapchat|; wv\)/.test(UA);
 const IOS_SAFARI=IS_IOS&&!IN_APP&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|YaBrowser|DuckDuckGo/.test(UA);
 const SITE='https://kirktot.github.io/mosu/';
@@ -1362,7 +1388,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.24';
+const APP_VER='v0.25';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1403,6 +1429,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.25',items:['整理聲音清單：只顯示廣東話、普通話及英文，名稱更易明','預設揀選廣東話聲音，其他聲音收在「更多聲音」','加入「聲音太機械？」說明，教 Android／iPhone 下載較自然的聲音']},
  {v:'v0.24',items:['使用說明及安裝教學只在第一次開啟時自動顯示','移除「以後不再顯示」剔選格；如需重看，可按「使用說明」或「安裝教學」']},
  {v:'v0.23',items:['新增安裝教學：自動判斷 iPhone 或 Android，顯示對應步驟','示意圖加入跳動箭嘴，指出要按的位置','用其他瀏覽器開啟時，提示改用 Safari／Chrome，並可一按複製網址','主頁底部加入「安裝教學」，可隨時重看']},
  {v:'v0.22',items:['修正「更新記錄」內容較長時無法關閉的問題','視窗右上角加入 ✕，按視窗外的位置亦可關閉']},
