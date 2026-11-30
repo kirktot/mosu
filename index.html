@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.10</title>
+<title>默書小幫手 v0.11</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@ h2{font:700 24px/1.2 "LXGW WenKai TC",serif;margin:0 0 6px}
 .drop{display:grid;place-items:center;text-align:center;gap:8px;border:2px dashed var(--line);border-radius:12px;min-height:220px;padding:18px;cursor:pointer;
  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
 .drop.over{border-color:var(--blue)}
-#crop{display:block;margin:0 auto;max-width:100%;max-height:70vh;border-radius:8px;box-shadow:0 4px 14px #0003;touch-action:none;cursor:crosshair}
+#crop{display:block;margin:0 auto;max-width:100%;max-height:80vh;border-radius:8px;box-shadow:0 4px 14px #0003;touch-action:none;cursor:crosshair}
 .cut{grid-column:1/-1;background:var(--blueSoft);border-radius:12px;padding:10px 12px;margin:2px 0 6px}
 .toks{display:flex;flex-wrap:wrap;align-items:center;row-gap:6px;font:26px/1.3 "LXGW WenKai TC",serif}
 .tk{white-space:pre}
@@ -91,15 +91,15 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .hidden{display:none!important}
 .helpbtn{margin-left:auto;font:800 15px "Nunito",sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .guide{position:fixed;inset:0;z-index:50;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
-.gbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
+.gbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(520px,100%);height:min(900px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
 .ghead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
 .ghead b{font:700 20px "LXGW WenKai TC",serif}
 .gskip{font:700 15px "Nunito",sans-serif;border:0;background:none;color:var(--soft);min-height:44px;padding:0 6px;cursor:pointer}
 .gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:0}
 .gtrack::-webkit-scrollbar{display:none}
 .gslide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;min-width:0;padding:0 16px}
-.gimg{flex:1;min-height:0;display:grid;place-items:center;background:var(--grid);border-radius:12px;overflow:hidden}
-.gimg img{max-width:100%;max-height:min(48vh,440px);display:block;object-fit:contain}
+.gimg{flex:1;min-height:120px;position:relative;background:var(--grid);border-radius:12px;overflow:hidden}
+.gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .gtxt{padding:10px 2px 0}
 .gstep{font-weight:800;font-size:13px;color:var(--red)}
 .gtxt h3{font:700 22px/1.25 "LXGW WenKai TC",serif;margin:2px 0 4px}
@@ -110,7 +110,7 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .gdots button[aria-current=true]::after{background:var(--red);width:22px;border-radius:5px}
 .gfoot{display:flex;gap:10px;padding:6px 16px 4px}.gfoot .btn{flex:1}
 .gnever{padding:0 16px 12px;font-size:15px}
-@media(max-height:640px){.gimg img{max-height:38vh}.gtxt p{font-size:15px}}
+@media(max-height:640px){.gtxt p{font-size:15px}.gtxt h3{font-size:19px}}
 .result2{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .result2 label{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--paper)}
 .result2 input{width:26px;height:26px;flex:none;accent-color:var(--red)}
@@ -157,9 +157,18 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 .cdnum{font:800 60px/1 "Nunito",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .cdunit{font-size:14px;color:var(--soft);margin-top:2px}
 @media(prefers-reduced-motion:reduce){.cdbox .arc{transition:none}}
-.proof{font:22px/2 "LXGW WenKai TC",serif;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:160px;max-height:60vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
-.sus{font:inherit;color:inherit;background:light-dark(#fde7e3,#4a2622);border:0;border-bottom:2.5px solid var(--red);border-radius:4px;padding:0 3px;margin:0 1px;cursor:pointer;line-height:1.3}
-.sus.on{outline:3px solid var(--blue);outline-offset:1px}
+.proof{font:24px/2.15 "LXGW WenKai TC",serif;letter-spacing:.1em;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:160px;white-space:pre-wrap;word-break:break-word}
+.ch{cursor:pointer;border-radius:4px;padding:1px 1px;-webkit-tap-highlight-color:transparent}
+.ch:hover{background:var(--grid)}
+.sus{background:light-dark(#fde7e3,#4a2622);border-bottom:2.5px solid var(--red)}
+.ch.on{outline:3px solid var(--blue);outline-offset:1px;background:var(--blueSoft)}
+.ptools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.pick{letter-spacing:normal}
+.pick .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
+.pick .plab{flex-basis:100%;font-size:13px;font-weight:700;color:var(--soft);margin-top:4px}
+.pick .pctx{flex-basis:100%;font:22px/1.3 "LXGW WenKai TC",serif}
+.pick .pun{font:24px/1 "LXGW WenKai TC",serif;min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pick .sm.red{border-color:var(--red);color:var(--red)}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border-radius:12px;background:var(--blueSoft);font:16px/1.4 "Nunito",sans-serif;white-space:normal}
 .pick .alt{font:24px/1 "LXGW WenKai TC",serif;min-width:48px;min-height:48px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
 .pick .alt:hover{border-color:var(--blue)}
@@ -176,7 +185,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 <div class="guide hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
  <div class="gbox">
   <div class="ghead"><b id="gTitle">使用說明</b><button class="gskip" id="gSkip" type="button">略過</button></div>
-  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.10.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.10.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片出現後，用手指在相片上拉一個方框框住要默的部分，再按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.10.jpg" alt="校對紅色的字的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對紅色的字</h3><p>紅色標示的是電腦不肯定的字。按一下，再按正確的字；如果沒有錯，按「正確」。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.10.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。句子太長，按剪刀再按兩個字之間的虛線，就可以分開。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.10.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.10.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
+  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.11.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.11.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片上會出現黃色方框：拉動黃色圓點調整範圍，按住框內可移動，然後按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.11.jpg" alt="校對文字及標點的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對文字及標點</h3><p>按任何一個字都可以修改；紅色的是電腦不肯定的字。可以換字、刪除、在後面加入標點，標點也可以向前或向後移。按「復原」可逐步還原。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.11.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。句子太長，按剪刀再按兩個字之間的虛線，就可以分開。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.11.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.11.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
   <div class="gdots" id="gDots"><button type="button" aria-label="第 1 頁" data-g="0"></button><button type="button" aria-label="第 2 頁" data-g="1"></button><button type="button" aria-label="第 3 頁" data-g="2"></button><button type="button" aria-label="第 4 頁" data-g="3"></button><button type="button" aria-label="第 5 頁" data-g="4"></button><button type="button" aria-label="第 6 頁" data-g="5"></button></div>
   <div class="gfoot">
    <button class="btn" id="gPrev" type="button">上一頁</button>
@@ -186,7 +195,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.10 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.11 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -218,6 +227,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="hint" id="cropHint">在相片上拉出一個方框，選擇要默寫的範圍；不選擇則識別整張相片。</p>
   <canvas id="crop" aria-label="相片，可拉出方框選擇範圍"></canvas>
   <div class="row">
+   <button class="btn" id="selUndo" disabled>復原上一個方框</button>
    <button class="btn" id="fullBtn">使用整張相片</button>
    <button class="btn" id="changeBtn">更換相片</button>
    <label class="chk"><input type="checkbox" id="append">加到現有文字之後</label>
@@ -245,11 +255,12 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 
 <section class="card hidden" id="s2">
  <h2>校對文字</h2>
- <p class="hint">電腦識別未必完全準確，請家長檢查一遍。紅色標示的是電腦不確定的字，按一下即可選擇正確的字；如無錯誤，請按「正確」。</p>
+ <p class="hint">電腦識別未必完全準確，請家長檢查一遍。紅色標示的是電腦不確定的字；其他字和標點也可以按一下修改。</p>
  <div class="seg" role="tablist" aria-label="校對方式" style="margin-bottom:12px">
   <label><input type="radio" name="s2mode" value="proof" checked><span>逐字校對 <b id="susN"></b></span></label>
   <label><input type="radio" name="s2mode" value="edit"><span>直接修改文字</span></label>
  </div>
+ <div class="ptools" id="ptools"><button class="btn" id="pUndo" disabled>復原</button><span class="small">按任何一個字，即可修改、刪除、加入或移動標點。</span></div>
  <div id="proof" class="proof"></div>
  <textarea id="raw" spellcheck="false" class="hidden"></textarea>
  <div class="row">
@@ -329,7 +340,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.10：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.11：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -364,34 +375,65 @@ function loadFile(f){
   const max=3000, k=Math.min(1,max/Math.max(img.width,img.height));
   const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height); image=c; URL.revokeObjectURL(url);
-  sel=null; const v=$('#crop'); v.width=c.width; v.height=c.height;
+  const v=$('#crop'); v.width=c.width; v.height=c.height; selHist=[];
+  sel={x:c.width*.08,y:c.height*.08,w:c.width*.84,h:c.height*.84}; // 預設方框：只需調整，不用由零開始拉
   $('#drop').classList.add('hidden'); $('#cropBox').classList.remove('hidden'); drawCrop();
-  $('#ocrBtn').disabled=false; $('#status').textContent='相片已準備好。可拉出方框選擇範圍，然後按「識別文字」。';
+  $('#ocrBtn').disabled=false; $('#status').textContent='相片已準備好。請調整方框，框住要默寫的部分，然後按「識別文字」。';
  };
  img.src=url;
 }
 $('#file').onchange=$('#cam').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
 
-/* 拉框揀範圍 */
-let sel=null, dragFrom=null;
+/* 拉框選範圍：預設方框；拉四角／四邊把手調整；按住框內移動；在框外拉則重畫 */
+let sel=null, drag=null, selHist=[];
+const cropC=$('#crop');
+const cssK=()=>cropC.width/(cropC.getBoundingClientRect().width||cropC.width); // 1 CSS px = 幾多相片 px
+function handles(){if(!sel)return [];const {x,y,w,h}=sel,mx=x+w/2,my=y+h/2;
+ return [['nw',x,y],['n',mx,y],['ne',x+w,y],['e',x+w,my],['se',x+w,y+h],['s',mx,y+h],['sw',x,y+h],['w',x,my]]}
 function drawCrop(){
- const c=$('#crop'), g=c.getContext('2d'); if(!image)return;
+ const c=cropC, g=c.getContext('2d'); if(!image)return;
  g.drawImage(image,0,0);
  if(sel){
-  const k=c.width/(c.getBoundingClientRect().width||c.width);
+  const k=cssK();
   g.fillStyle='rgba(10,15,40,.55)'; g.beginPath(); g.rect(0,0,c.width,c.height); g.rect(sel.x,sel.y,sel.w,sel.h); g.fill('evenodd');
-  g.setLineDash([12*k,7*k]); g.lineWidth=3*k; g.strokeStyle='#ffd23f'; g.strokeRect(sel.x,sel.y,sel.w,sel.h); g.setLineDash([]);
+  g.lineWidth=3*k; g.strokeStyle='#ffd23f'; g.strokeRect(sel.x,sel.y,sel.w,sel.h);
+  for(const [n,hx,hy] of handles()){const r=(n.length===2?11:8)*k;
+   g.beginPath();g.arc(hx,hy,r,0,7);g.fillStyle='#ffd23f';g.fill();g.lineWidth=2.5*k;g.strokeStyle='#1d2a5c';g.stroke()}
  }
- $('#cropHint').textContent=sel?'已選擇範圍：只會識別方框內的文字。如要重選，請再拉一次。':'在相片上拉出一個方框，選擇要默寫的範圍；不選擇則識別整張相片。';
+ $('#cropHint').textContent=sel?'拉動黃色圓點調整方框，按住方框內可移動；只會識別方框內的文字。':'在相片上拉出一個方框，選擇要默寫的範圍；不選擇則識別整張相片。';
+ $('#selUndo').disabled=!selHist.length;
 }
-function pt(e){const c=$('#crop'),r=c.getBoundingClientRect(),cl=(v,m)=>Math.max(0,Math.min(m,v));
- return {x:cl((e.clientX-r.left)*c.width/r.width,c.width),y:cl((e.clientY-r.top)*c.height/r.height,c.height)}}
-const cropC=$('#crop');
-cropC.onpointerdown=e=>{e.preventDefault();cropC.setPointerCapture(e.pointerId);dragFrom=pt(e)};
-cropC.onpointermove=e=>{if(!dragFrom)return;const p=pt(e);
- sel={x:Math.min(p.x,dragFrom.x),y:Math.min(p.y,dragFrom.y),w:Math.abs(p.x-dragFrom.x),h:Math.abs(p.y-dragFrom.y)};drawCrop()};
-cropC.onpointerup=cropC.onpointercancel=()=>{dragFrom=null;if(sel&&(sel.w<20||sel.h<12))sel=null;drawCrop()};
-$('#fullBtn').onclick=()=>{sel=null;drawCrop()};
+function pt(e){const r=cropC.getBoundingClientRect(),cl=(v,m)=>Math.max(0,Math.min(m,v));
+ return {x:cl((e.clientX-r.left)*cropC.width/r.width,cropC.width),y:cl((e.clientY-r.top)*cropC.height/r.height,cropC.height)}}
+function hitMode(p){
+ if(!sel)return 'new';const k=cssK(),R=26*k; // 把手觸控範圍：半徑 26 CSS px
+ let best=null,bd=1e9;for(const [n,hx,hy] of handles()){const d=Math.hypot(p.x-hx,p.y-hy);if(d<R&&d<bd){bd=d;best=n}}
+ if(best)return best;
+ if(p.x>sel.x&&p.x<sel.x+sel.w&&p.y>sel.y&&p.y<sel.y+sel.h)return 'move';
+ return 'new';
+}
+const CUR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',move:'move',new:'crosshair'};
+cropC.onpointerdown=e=>{e.preventDefault();cropC.setPointerCapture(e.pointerId);const p=pt(e);
+ drag={mode:hitMode(p),p0:p,s0:sel?{...sel}:null,moved:false}};
+cropC.onpointermove=e=>{const p=pt(e);
+ if(!drag){cropC.style.cursor=CUR[hitMode(p)];return}
+ const dx=p.x-drag.p0.x,dy=p.y-drag.p0.y,W=cropC.width,H=cropC.height,m=drag.mode;
+ if(!drag.moved&&Math.hypot(dx,dy)<4*cssK())return;
+ if(!drag.moved){drag.moved=true;selHist.push(drag.s0)}
+ if(m==='new'){sel={x:Math.min(p.x,drag.p0.x),y:Math.min(p.y,drag.p0.y),w:Math.abs(dx),h:Math.abs(dy)}}
+ else if(m==='move'){const s=drag.s0;sel={...s,x:Math.max(0,Math.min(W-s.w,s.x+dx)),y:Math.max(0,Math.min(H-s.h,s.y+dy))}}
+ else{const s=drag.s0,min=30*cssK();let x0=s.x,y0=s.y,x1=s.x+s.w,y1=s.y+s.h;
+  if(m.includes('w'))x0=Math.min(x1-min,Math.max(0,s.x+dx));
+  if(m.includes('e'))x1=Math.max(x0+min,Math.min(W,s.x+s.w+dx));
+  if(m.includes('n'))y0=Math.min(y1-min,Math.max(0,s.y+dy));
+  if(m.includes('s'))y1=Math.max(y0+min,Math.min(H,s.y+s.h+dy));
+  sel={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+ drawCrop()};
+cropC.onpointerup=cropC.onpointercancel=()=>{
+ if(drag&&drag.moved&&drag.mode==='new'&&sel&&(sel.w<20*cssK()||sel.h<12*cssK()))sel=drag.s0; // 太細當誤觸
+ drag=null;drawCrop()};
+$('#selUndo').onclick=()=>{if(selHist.length){sel=selHist.pop();drawCrop()}};
+$('#fullBtn').onclick=()=>{selHist.push(sel);sel=null;drawCrop()};
 $('#changeBtn').onclick=()=>$('#file').click();
 function ocrSource(){
  if(!sel) return image;
@@ -409,7 +451,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.10 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.11 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -560,7 +602,10 @@ function buildChecks(lines){
  return out;
 }
 /* 逐字校對：將 checks 對返去文字入面嘅位置，標紅；撳一下揀候選字 */
-let openAt=-1, lastFix=null;
+/* 逐字校對：每個字（包括標點）都可以按；紅色是電腦不確定的字 */
+let openAt=-1, pUndo=[];
+const PUNCS='，。、？！：；「」（）'.split('');
+const isPunct=c=>/[，。、？！：；「」『』（）《》〈〉…—·,.?!:;"'()]/.test(c);
 function locate(t){
  const pos=new Map();let from=0;
  checks.forEach((k,i)=>{if(k.done)return;
@@ -572,38 +617,56 @@ function locate(t){
  return pos;
 }
 function pickHtml(at,k,t){
- const ls=t.lastIndexOf('\n',at-1)+1,le=(t.indexOf('\n',at)+1||t.length+1)-1;
- return `<div class="pick" role="group" aria-label="選擇正確的字">「${esc(t.slice(Math.max(ls,at-3),at))}<b style="color:var(--red)">${esc(t[at])}</b>${esc(t.slice(at+1,Math.min(le,at+4)))}」可能是：`+
-  checks[k].alts.map(a=>`<button class="alt" data-fix="${esc(a)}">${esc(a)}</button>`).join('')+
-  `<button class="sm" data-keep>正確</button><input id="ownCh" maxlength="2" placeholder="自行輸入" aria-label="自行輸入正確的字"><button class="sm" data-own>修改</button></div>`;
+ const ls=t.lastIndexOf('\n',at-1)+1,le=(t.indexOf('\n',at)+1||t.length+1)-1,c=t[at],p=isPunct(c);
+ const ctx=`「${esc(t.slice(Math.max(ls,at-3),at))}<b style="color:var(--red)">${esc(c)}</b>${esc(t.slice(at+1,Math.min(le,at+4)))}」`;
+ let html=`<div class="pick" role="group" aria-label="修改「${esc(c)}」">`;
+ if(k!=null&&checks[k].alts.length) html+=`<div class="prow"><span class="plab">可能是</span>`+checks[k].alts.map(a=>`<button class="alt" data-fix="${esc(a)}">${esc(a)}</button>`).join('')+`<button class="sm" data-keep>正確</button></div>`;
+ html+=`<div class="prow"><span class="pctx">${ctx}</span><input id="ownCh" maxlength="4" placeholder="換成…" aria-label="把「${esc(c)}」換成"><button class="sm" data-own>修改</button><button class="sm red" data-del>刪除此字</button></div>`;
+ if(p) html+=`<div class="prow"><span class="plab">移動標點</span><button class="sm" data-mv="-1"${at<=ls?' disabled':''}>← 向前移</button><button class="sm" data-mv="1"${at>=le-1?' disabled':''}>向後移 →</button></div>`;
+ html+=`<div class="prow"><span class="plab">在此字後面加入標點</span>`+PUNCS.map(q=>`<button class="pun" data-ins="${esc(q)}" aria-label="在後面加入${esc(q)}">${esc(q)}</button>`).join('')+`</div>`;
+ html+=`<div class="prow"><span class="plab">整行（每一行是一題）</span><button class="sm" data-nl>在此字後分行</button><button class="sm red" data-dline>刪除整行</button><button class="sm" data-close>關閉</button></div></div>`;
+ return html;
 }
 function renderProof(){
  const t=$('#raw').value,pos=locate(t);let html='',line='';
- const left=pos.size; $('#susN').textContent=left?`（${left}）`:'';
- if(!pos.has(openAt))openAt=-1;
- const flush=end=>{html+=line;line='';if(openAt>=0&&openAt<end&&openAt>=lineStart){html+=pickHtml(openAt,pos.get(openAt),t);return true}return false};
+ $('#susN').textContent=pos.size?`（${pos.size}）`:'';
+ if(openAt>=t.length||t[openAt]==='\n')openAt=-1;
  let lineStart=0;
+ const flush=end=>{html+=line;line='';if(openAt>=0&&openAt<end&&openAt>=lineStart){html+=pickHtml(openAt,pos.get(openAt),t);return true}return false};
  for(let i=0;i<t.length;i++){const ch=t[i];
   if(ch==='\n'){if(!flush(i))html+='\n';lineStart=i+1;continue}
-  line+=pos.has(i)?`<button class="sus${i===openAt?' on':''}" data-at="${i}" aria-label="不確定的字：${esc(ch)}">${esc(ch)}</button>`:esc(ch);
+  line+=`<span class="ch${pos.has(i)?' sus':''}${i===openAt?' on':''}" data-at="${i}">${esc(ch)}</span>`;
  }
  flush(t.length+1);
  $('#proof').innerHTML=html.trim()?html:'<span class="hint">（尚未有文字，可按「直接修改文字」自行輸入）</span>';
- if(lastFix)$('#proof').insertAdjacentHTML('beforeend',`<div class="pick"><span>已修改：「${esc(lastFix.from)}」→「${esc(lastFix.to)}」</span><button class="sm" data-undo>復原</button></div>`);
+ $('#pUndo').disabled=!pUndo.length; $('#pUndo').textContent=pUndo.length?`復原（${pUndo.length}）`:'復原';
 }
 function renderChecks(){renderProof()}
-function fixAt(at,to){const t=$('#raw').value,k=locate(t).get(at);if(k==null)return;
- lastFix={at,from:t[at],to,k};setRaw(t.slice(0,at)+to+t.slice(at+1));items=[];checks[k].done='fixed';openAt=-1;renderProof()}
+/* 所有修改都經這裏：先記低，可逐步復原 */
+function edit(newT,newOpen,mark){
+ pUndo.push({t:$('#raw').value,done:checks.map(c=>c.done),open:openAt}); if(pUndo.length>100)pUndo.shift();
+ if(mark)mark(); setRaw(newT); items=[]; openAt=newOpen; renderProof();
+ if(openAt>=0){const el=$(`#proof .ch[data-at="${openAt}"]`);el&&el.scrollIntoView({block:'nearest'})}
+}
+$('#pUndo').onclick=()=>{const u=pUndo.pop();if(!u)return;setRaw(u.t);items=[];u.done.forEach((d,i)=>{if(checks[i])checks[i].done=d});openAt=u.open;renderProof()};
 $('#proof').onclick=e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.at!=null){const a=+b.dataset.at;openAt=openAt===a?-1:a;renderProof();if(openAt>=0)setTimeout(()=>{const x=$('#proof .alt');x&&x.focus()},0);return}
- if(b.dataset.undo!=null&&lastFix){const t=$('#raw').value,f=lastFix;setRaw(t.slice(0,f.at)+f.from+t.slice(f.at+f.to.length));checks[f.k].done='';lastFix=null;renderProof();return}
- if(openAt<0)return;
- if(b.dataset.fix!=null)fixAt(openAt,b.dataset.fix);
- else if(b.dataset.own!=null){const v=($('#ownCh').value||'').trim();if(v)fixAt(openAt,v)}
- else if(b.dataset.keep!=null){const k=locate($('#raw').value).get(openAt);if(k!=null)checks[k].done='keep';openAt=-1;lastFix=null;renderProof()}
+ const s=e.target.closest('.ch');
+ if(s){const a=+s.dataset.at;openAt=openAt===a?-1:a;renderProof();if(openAt>=0)setTimeout(()=>{const x=$('#proof .pick button');x&&x.focus({preventScroll:true})},0);return}
+ const b=e.target.closest('button');if(!b||openAt<0)return;
+ const t=$('#raw').value,at=openAt,k=locate(t).get(at),d=b.dataset;
+ const markK=v=>()=>{if(k!=null)checks[k].done=v};
+ if(d.close!=null){openAt=-1;renderProof()}
+ else if(d.keep!=null){if(k!=null){pUndo.push({t,done:checks.map(c=>c.done),open:at});checks[k].done='keep'}openAt=-1;renderProof()}
+ else if(d.fix!=null) edit(t.slice(0,at)+d.fix+t.slice(at+1),-1,markK('fixed'));
+ else if(d.own!=null){const v=($('#ownCh').value||'').trim();if(v)edit(t.slice(0,at)+v+t.slice(at+1),-1,markK('fixed'))}
+ else if(d.del!=null) edit(t.slice(0,at)+t.slice(at+1),-1,markK('fixed'));
+ else if(d.ins!=null) edit(t.slice(0,at+1)+d.ins+t.slice(at+1),at+1); // 選中新加的標點，方便再移動
+ else if(d.mv!=null){const j=at+(+d.mv);if(j<0||j>=t.length||t[j]==='\n')return;
+  const a=t.split('');[a[at],a[j]]=[a[j],a[at]];edit(a.join(''),j)}
+ else if(d.nl!=null) edit(t.slice(0,at+1)+'\n'+t.slice(at+1),-1);
+ else if(d.dline!=null){const ls=t.lastIndexOf('\n',at-1)+1,le=t.indexOf('\n',at);edit(le<0?t.slice(0,Math.max(0,ls-1)):t.slice(0,ls)+t.slice(le+1),-1)}
 };
-$('#proof').onkeydown=e=>{if(e.target.id==='ownCh'&&e.key==='Enter'){const v=e.target.value.trim();if(v&&openAt>=0)fixAt(openAt,v)}};
+$('#proof').onkeydown=e=>{if(e.target.id==='ownCh'&&e.key==='Enter'){$('#proof [data-own]').click()}};
 function setS2Mode(m){$$('input[name=s2mode]').forEach(r=>r.checked=r.value===m);$('#proof').classList.toggle('hidden',m!=='proof');$('#raw').classList.toggle('hidden',m!=='edit');if(m==='proof')renderProof()}
 $$('input[name=s2mode]').forEach(r=>r.onchange=()=>setS2Mode(r.value));
 $('#ocrBtn').onclick=async()=>{
@@ -617,7 +680,7 @@ $('#ocrBtn').onclick=async()=>{
   setBar(1,'完成！');
   const txt=cleanText(lines.map(l=>l.map(x=>x.c).join('')).join('\n')), old=$('#raw').value.trim(), add=$('#append').checked&&old;
   setRaw(add?old+'\n'+txt:txt); items=[];
-  checks=(add?checks:[]).concat(buildChecks(lines)); lastFix=null; openAt=-1; go(2); setS2Mode('proof');
+  checks=(add?checks:[]).concat(buildChecks(lines)); pUndo=[]; openAt=-1; go(2); setS2Mode('proof');
  }catch(err){
   console.error(err); log('失敗：'+(err&&err.message||err));
   $('#diag').open=true;
@@ -629,8 +692,8 @@ $('#copyLog').onclick=async()=>{const t=$('#log').textContent;
  catch(e){const r=document.createRange();r.selectNodeContents($('#log'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#copyMsg').textContent='已選取，請按複製'}};
 addEventListener('error',e=>log('頁面錯誤：'+e.message));
 addEventListener('unhandledrejection',e=>log('未處理錯誤：'+(e.reason&&e.reason.message||e.reason)));
-$('#sampleBtn').onclick=()=>{setRaw(SAMPLE);items=[];checks=[];go(2);setS2Mode('proof')};
-$('#typeBtn').onclick=()=>{items=[];checks=[];go(2);setS2Mode('edit');$('#raw').focus()};
+$('#sampleBtn').onclick=()=>{setRaw(SAMPLE);items=[];checks=[];pUndo=[];openAt=-1;go(2);setS2Mode('proof')};
+$('#typeBtn').onclick=()=>{items=[];checks=[];pUndo=[];openAt=-1;go(2);setS2Mode('edit');$('#raw').focus()};
 fetch('ocr/dict_en.txt',{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{window.NO_OCR=1;$('#status').textContent='網上預覽版：識字功能須使用 GitHub 版本或下載版；此處可「自行輸入」或以範例試用。'});
 
 /* ---------- 2 校對 ---------- */
@@ -960,7 +1023,7 @@ function openRec(id,step){
  curId=id; store._set('cur',id);
  items=rec.items.slice(); store._set('items',items);
  $('#raw').value=rec.raw||rec.items.join('\n'); store._set('raw',$('#raw').value);
- checks=[]; undo=[]; $('#undoBtn').disabled=true; openCut=-1;
+ checks=[]; undo=[]; pUndo=[]; openAt=-1; $('#undoBtn').disabled=true; openCut=-1;
  go(step);
 }
 $('#dlist').onclick=e=>{
@@ -976,7 +1039,7 @@ $('#dlist').onclick=e=>{
 };
 $('#dlist').onkeydown=e=>{if(e.target.id==='renIn'){if(e.key==='Enter')$('#dlist [data-act=renok]').click();if(e.key==='Escape'){renaming=null;renderList()}}};
 $('#newBtn').onclick=()=>{
- curId=null;store._set('cur',null);items=[];store._set('items',[]);setRaw('');checks=[];undo=[];openCut=-1;$('#undoBtn').disabled=true;
+ curId=null;store._set('cur',null);items=[];store._set('items',[]);setRaw('');checks=[];undo=[];pUndo=[];openAt=-1;openCut=-1;$('#undoBtn').disabled=true;
  image=null;sel=null;$('#cropBox').classList.add('hidden');$('#drop').classList.remove('hidden');$('#ocrBtn').disabled=true;setBar(0,'');
  go(1);
 };
