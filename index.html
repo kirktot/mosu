@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書星伴 DictaStar v0.27</title>
+<title>默書星伴 DictaStar v0.28</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.26.png">
@@ -292,7 +292,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書星伴</h1><span class="ver">v0.27</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書星伴</h1><span class="ver">v0.28</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -400,6 +400,10 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <label class="chk"><input type="checkbox" id="readNum" checked>讀出題號（例如「第一題」）</label>
    <label class="chk"><input type="checkbox" id="readPunct" checked>讀出標點符號</label>
    <label class="chk"><input type="checkbox" id="shuffle">隨機排列次序</label>
+   <label class="chk"><input type="checkbox" id="review" checked>讀完後重讀一次（最後檢查）</label>
+   <label class="revopt">最後檢查：相隔多久開始<select id="gapReview"><option value="10">10 秒</option><option value="20" selected>20 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
+   <label class="revopt">最後檢查語速 <span id="rate2V">1.0</span><span class="vrow"><input type="range" id="rate2" min="0.5" max="1.2" step="0.1" value="1.0"><button class="sm try" id="tryRev" type="button">試聽</button></span></label>
+   <p class="small revopt" style="grid-column:1/-1;margin:0">最後檢查：自動默書讀完後，每題再讀一次（一定讀出標點符號），讓小朋友核對。</p>
   </div>
   </details>
   <div class="row autorow">
@@ -434,7 +438,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.27：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.28：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -545,7 +549,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.27 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.28 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1026,10 +1030,10 @@ function fillVoices(){
 }
 if(synth){fillVoices();synth.onvoiceschanged=fillVoices}
 /* 設定：記住上次的選擇 */
-const SETS=[['times','2'],['gapRep','3'],['gapNext','10']];
+const SETS=[['times','2'],['gapRep','3'],['gapNext','10'],['gapReview','20']];
 SETS.forEach(([id,d])=>{const el=$('#'+id);el.value=store.get(id,d);el.onchange=()=>store.set(id,el.value)});
 $('#zhVoice').onchange=e=>store.set('zhV',e.target.value);
-async function tryVoice(text){stopRun();keepAwake(true);const r={paused:false,cut:false};run=r;try{await speakOnce(text,r,true)}catch(e){}if(run===r)run=null}
+async function tryVoice(text,opt){stopRun();keepAwake(true);const r={paused:false,cut:false};run=r;try{await speakOnce(text,r,!(opt&&opt.punct),opt)}catch(e){}if(run===r)run=null}
 $('#tryZh').onclick=()=>tryVoice('第一題，護蔭。天黑黑的，然後雨點先聲奪人。');
 $('#tryEn').onclick=()=>tryVoice('Question one. beautiful. I like to read books.');
 $('#enVoice').onchange=e=>store.set('enV',e.target.value);
@@ -1037,13 +1041,18 @@ $('#rate').oninput=e=>{$('#rateV').textContent=e.target.value;store.set('rate',e
 $('#rate').value=store.get('rate','0.8');$('#rateV').textContent=$('#rate').value;
 $('#readNum').checked=store.get('readNum',true);$('#readNum').onchange=e=>store.set('readNum',e.target.checked);
 $('#readPunct').checked=store.get('readPunct',true);$('#readPunct').onchange=e=>store.set('readPunct',e.target.checked);
+const revUI=()=>$$('.revopt').forEach(x=>x.classList.toggle('hidden',!$('#review').checked));
+$('#review').checked=store.get('review',true);$('#review').onchange=e=>{store.set('review',e.target.checked);revUI()};revUI();
+$('#rate2').value=store.get('rate2','1.0');$('#rate2V').textContent=(+$('#rate2').value).toFixed(1);
+$('#rate2').oninput=e=>{$('#rate2V').textContent=(+e.target.value).toFixed(1);store.set('rate2',e.target.value)};
+$('#tryRev').onclick=()=>tryVoice('第一題，護蔭。天黑黑的，然後雨點先聲奪人。',{rate:+$('#rate2').value,punct:true});
 
 /* 標點讀法（香港讀默習慣） */
 const PUNCT_ZH={'，':'逗號','。':'句號','、':'頓號','？':'問號','！':'感嘆號','：':'冒號','；':'分號','「':'開引號','」':'閂引號','『':'開雙引號','』':'閂雙引號',
  '（':'開括號','）':'閂括號','《':'開書名號','》':'閂書名號','〈':'開書名號','〉':'閂書名號','…':'省略號','—':'破折號','·':'間隔號',',':'逗號','.':'句號','?':'問號','!':'感嘆號',':':'冒號',';':'分號'};
 const PUNCT_EN={',':'comma','.':'full stop','?':'question mark','!':'exclamation mark',':':'colon',';':'semicolon','"':'quotation mark','“':'open quotation mark','”':'close quotation mark','(':'open bracket',')':'close bracket'};
-function speechText(t){
- if(!$('#readPunct').checked) return t;
+function speechText(t,force){
+ if(!force&&!$('#readPunct').checked) return t;
  if(CJK.test(t)) return t.replace(/……|——|[，。、？！：；「」『』（）《》〈〉…—·,.?!:;]/g,m=>`，${PUNCT_ZH[m[0]]}，`)
   .replace(/，(\s*，)+/g,'，').replace(/^，|，$/g,'');
  return t.replace(/\b(Mr|Mrs|Ms|Dr|St)\./g,'$1') // 縮寫的點不讀
@@ -1053,14 +1062,14 @@ function speechText(t){
 /* 朗讀：一次一遍，可被暫停打斷 */
 let run=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function speakOnce(text,r,raw){
+function speakOnce(text,r,raw,opt){ opt=opt||{};
  return new Promise(res=>{
   if(!synth){res(true);return}
   const zh=CJK.test(text), vs=synth.getVoices(), name=zh?$('#zhVoice').value:$('#enVoice').value;
   const vk=v=>v.name+'|'+v.lang;
-  const u=new SpeechSynthesisUtterance(raw?text:speechText(text));
+  const u=new SpeechSynthesisUtterance(raw?text:speechText(text,opt.punct));
   u.lang=zh?'zh-HK':'en-GB'; const v=vs.find(v=>vk(v)===name)||vs.find(v=>v.name===name); if(v){u.voice=v;u.lang=v.lang}
-  u.rate=+$('#rate').value;
+  u.rate=opt.rate||+$('#rate').value;
   let doneFlag=false; const fin=()=>{if(doneFlag)return;doneFlag=true;$('#speakBtn').classList.remove('on');clearInterval(watch);const cut=r.cut;r.cut=false;res(!cut)};
   u.onstart=()=>$('#speakBtn').classList.add('on');
   u.onend=u.onerror=fin;
@@ -1070,7 +1079,7 @@ function speakOnce(text,r,raw){
  });
 }
 async function waitPaused(r){while(r.paused){if(run!==r)throw 'stop';await sleep(120)} if(run!==r)throw 'stop'}
-async function speakR(r,text){for(;;){await waitPaused(r);const ok=await speakOnce(text,r);if(run!==r)throw 'stop';if(ok)return}}
+async function speakR(r,text,opt){for(;;){await waitPaused(r);const ok=await speakOnce(text,r,!!(opt&&opt.raw),opt);if(run!==r)throw 'stop';if(ok)return}}
 const CIRC=326.73;
 function showCd(label,left,ms,paused){
  const b=$('#cdbox'); b.classList.remove('hidden'); b.classList.toggle('paused',!!paused);
@@ -1147,6 +1156,21 @@ function setAutoUI(on,paused){
  $('#autoBtn').classList.toggle('hidden',on);$('#pauseBtn').classList.toggle('hidden',!on);$('#stopBtn').classList.toggle('hidden',!on);
  $('#pauseBtn').textContent=paused?'▶ 繼續':'❚❚ 暫停'; screenOn(!!on&&!paused);$('#setBox').open=!on&&$('#setBox').open;
 }
+/* 最後檢查：讀完全部後相隔一段時間，以另設語速每題再讀一次（一定讀出標點符號） */
+async function reviewAll(r){
+ const R=+$('#rate2').value||1, N=window._list.length;
+ await waitR(r,+$('#gapReview').value*1000,'最後檢查');
+ $('#cd').textContent='最後檢查';
+ await speakR(r,'現在重讀一次，作最後檢查。',{rate:R,raw:true}); await sleep(600);
+ for(let i=0;i<N;i++){
+  pos=i; show(); keepAwake(true);
+  if($('#readNum').checked){$('#cd').textContent='最後檢查：讀出題號';await speakR(r,`第${zhNum(pos+1)}題`,{rate:R,raw:true});await sleep(400)}
+  $('#cd').textContent=`最後檢查（${i+1} / ${N}）`;
+  await speakR(r,window._list[order[pos]],{rate:R,punct:true});
+  if(i<N-1) await waitR(r,3000,'最後檢查');
+ }
+ $('#cd').textContent='';
+}
 /* 自動默書：逐項讀出，讀完全部後顯示答案頁 */
 async function autoRun(startPaused){
  stopRun(); const r={paused:!!startPaused,cut:false,auto:true}; run=r; setAutoUI(true,r.paused);
@@ -1157,6 +1181,7 @@ async function autoRun(startPaused){
    await waitR(r,+$('#gapNext').value*1000,'下一題');
    pos++;
   }
+  if($('#review').checked) await reviewAll(r);
   run=null; setAutoUI(false); finish();
  }catch(e){if(e!=='stop')log('自動默書錯誤：'+e)}
 }
@@ -1416,7 +1441,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.27';
+const APP_VER='v0.28';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1457,6 +1482,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.28',items:['新增「最後檢查」：自動默書讀完後，相隔一段時間把全部題目再讀一次','最後檢查可另設語速，並一定讀出標點符號','可在「讀音及時間設定」中開關及調校']},
  {v:'v0.27',items:['修正自動默書途中手機自動熄屏、之後不再讀出的問題：默書期間螢幕會保持開啟','熄屏或切換到其他 App 時，默書會自動暫停；回來後按「繼續」，由當前一題重新讀出']},
  {v:'v0.26',items:['改名為「默書星伴 — DictaStar」，並換上新圖示','網址及所有默書記錄維持不變','已加到主畫面的用家：如圖示或名稱沒有更新，可把舊圖示刪除，再按「安裝教學」重新加入']},
  {v:'v0.25',items:['整理聲音清單：只顯示廣東話、普通話及英文，名稱更易明','預設揀選廣東話聲音，其他聲音收在「更多聲音」','加入「聲音太機械？」說明，教 Android／iPhone 下載較自然的聲音']},
