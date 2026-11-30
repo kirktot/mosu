@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.22</title>
+<title>默書小幫手 v0.23</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -160,6 +160,23 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .gfoot{display:flex;gap:10px;padding:6px 16px 4px}.gfoot .btn{flex:1}
 .gnever{padding:0 16px 12px;font-size:15px}
 @media(max-height:640px){.gtxt p{font-size:15px}.gtxt h3{font-size:19px}}
+/* 安裝教學 */
+.ihead{gap:8px}.ihead b{flex:1;white-space:nowrap}
+@media(max-width:380px){.ihead b{font-size:18px}.itog button{padding:0 7px;font-size:13px}}
+.itog{display:flex;gap:2px;background:var(--grid);border-radius:10px;padding:3px}
+.itog button{font:700 14px "Nunito",sans-serif;border:0;background:none;color:var(--soft);min-height:36px;padding:0 10px;border-radius:8px;cursor:pointer}
+.itog button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #0003}
+.ix{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--grid);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.gimg svg.mock{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bob{animation:bob 1s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateX(-12px)}50%{transform:translateX(0)}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
+.gimg.ihtml{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
+.iurl{font:600 15px ui-monospace,monospace;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;width:100%;max-width:320px;user-select:all;-webkit-user-select:all}
+.harrow{width:54px;height:64px;color:var(--red);animation:hbob 1s ease-in-out infinite}@keyframes hbob{50%{transform:translateY(10px)}}
+button.btn.ibig{font-size:20px;min-height:60px;height:auto;flex:none;padding:0 28px;width:auto}
+.icopied{min-height:22px;font-weight:700;color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.bob,.pulse,.harrow{animation:none}}
+
 .result2{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .result2 label{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--paper)}
 .result2 input{width:26px;height:26px;flex:none;accent-color:var(--red)}
@@ -263,8 +280,20 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <label class="chk gnever"><input type="checkbox" id="gNever">以後不再顯示說明</label>
  </div>
 </div>
+<div class="guide hidden" id="inst" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+ <div class="gbox">
+  <div class="ghead ihead"><b id="iTitle">安裝教學</b><div class="itog" role="group" aria-label="選擇手機"><button type="button" data-p="ios" aria-pressed="false">iPhone</button><button type="button" data-p="and" aria-pressed="false">Android</button></div><button class="ix" id="iX" type="button" aria-label="關閉">✕</button></div>
+  <div class="gtrack" id="iTrack"></div>
+  <div class="gdots" id="iDots"></div>
+  <div class="gfoot">
+   <button class="btn" id="iPrev" type="button">上一頁</button>
+   <button class="btn main" id="iNext" type="button">下一頁</button>
+  </div>
+  <label class="chk gnever"><input type="checkbox" id="iNever">以後不再自動顯示</label>
+ </div>
+</div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.22</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.23</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -278,7 +307,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  <p class="small" style="margin:4px 0 12px">默書記錄只儲存在此裝置的瀏覽器內，不會上傳。</p>
  <div id="installTip" class="vtip hidden"></div>
  <ul class="dlist" id="dlist"></ul>
- <div class="row" style="justify-content:center;margin-top:14px"><button class="linkbtn" id="logBtn" type="button">更新記錄</button></div>
+ <div class="row" style="justify-content:center;margin-top:14px"><button class="linkbtn" id="instBtn" type="button">安裝教學</button><button class="linkbtn" id="logBtn" type="button">更新記錄</button></div>
 </section>
 
 <section class="card hidden" id="s1">
@@ -406,7 +435,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.22：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.23：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -517,7 +546,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.22 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.23 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1233,27 +1262,110 @@ $('#newBtn').onclick=()=>{
  image=null;sel=null;$('#cropBox').classList.add('hidden');$('#drop').classList.remove('hidden');$('#ocrBtn').disabled=true;setBar(0,'');
  go(1);
 };
+
+/* ---------- 安裝教學：自動判斷 iPhone／Android，示意圖加跳動箭咀 ---------- */
+const UA=navigator.userAgent;
+const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const IS_AND=/Android/.test(UA);
+const IN_APP=/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|WhatsApp|Snapchat|; wv\)/.test(UA);
+const IOS_SAFARI=IS_IOS&&!IN_APP&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|YaBrowser|DuckDuckGo/.test(UA);
+const SITE='https://kirktot.github.io/mosu/';
+const rr=(x,y,w,ht,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${ht-2*r}a${r} ${r} 0 0 1 -${r} ${r}h-${w-2*r}a${r} ${r} 0 0 1 -${r} -${r}v-${ht-2*r}a${r} ${r} 0 0 1 ${r} -${r}z`;
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
+const HL=(x,y,w,ht)=>`<rect class="pulse" x="${x}" y="${y}" width="${w}" height="${ht}" rx="7" fill="none" stroke="#e8321f" stroke-width="3.5"/>`;
+// 箭咀：尖端在 (x,y)，角度 a（0 指向右，90 指向下，-90 指向上，180 指向左）
+const ARR=(x,y,a,lx,ly,lab='按這裏',anc='middle')=>`<g transform="translate(${x} ${y}) rotate(${a})"><g class="bob"><polygon points="0,0 -24,-17 -24,-7 -56,-7 -56,7 -24,7 -24,17" fill="#e8321f" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></g></g>`+
+ `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="17" font-weight="800" fill="#e8321f" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${lab}</text>`;
+const STATUS=(dark)=>T(48,30,'9:41',`font-size="11" font-weight="700" fill="${dark?'#fff':'#111'}"`);
+const PAGE=(y0)=>`<rect x="40" y="${y0}" width="160" height="40" rx="8" fill="#fff"/>${T(120,y0+26,'默書小幫手','text-anchor="middle" font-size="15" font-weight="700" fill="#1d2a5c"')}<rect x="40" y="${y0+55}" width="160" height="9" rx="4" fill="#dde3ef"/><rect x="40" y="${y0+72}" width="128" height="9" rx="4" fill="#dde3ef"/><rect x="40" y="${y0+100}" width="160" height="70" rx="10" fill="#fff"/><rect x="60" y="${y0+185}" width="120" height="28" rx="14" fill="#2846c9"/>`;
+const ICON=(x,y,s)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.23}" fill="#d23a2a"/>${T(x+s/2,y+s*.72,'默',`text-anchor="middle" font-size="${s*.55}" font-weight="800" fill="#fff"`)}`;
+function PH(inner,over,bg='#f4f6fb'){return `<svg class="mock" viewBox="-40 0 320 400" font-family="system-ui,-apple-system,'PingFang TC','Noto Sans TC',sans-serif" aria-hidden="true"><path d="${rr(28,14,184,372,21)}" fill="${bg}"/>${inner}<path d="${rr(20,6,200,388,28)} ${rr(28,14,184,372,21)}" fill="#1d2433" fill-rule="evenodd"/>${over||''}</svg>`}
+const HOME=()=>{let g='';const cols=['#7a8fd6','#e0a43c','#4fb27a','#9b6fd0','#e07a5f','#3aa6c9','#c9c45a','#8c8c9e','#d4709a','#5a9e8f','#b38a5a','#6d7fb0'];let k=0;
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=44+c*42,y=50+r*56;if(r===2&&c===1){g+=ICON(x,y,30)+T(x+15,y+42,'默書小幫手','text-anchor="middle" font-size="8" font-weight="700" fill="#fff"')}else{g+=`<rect x="${x}" y="${y}" width="30" height="30" rx="7" fill="${cols[k++%cols.length]}"/><rect x="${x+5}" y="${y+36}" width="20" height="4" rx="2" fill="#ffffff88"/>`}}
+ g+=`<rect x="36" y="330" width="168" height="46" rx="16" fill="#ffffff44"/>`;for(let c=0;c<4;c++)g+=`<rect x="${49+c*38}" y="338" width="30" height="30" rx="7" fill="${cols[(c+5)%cols.length]}"/>`;
+ return PH(STATUS(1)+g,HL(80,156,42,54)+ARR(101,214,-90,101,292),'#5b7bd5')};
+const MOCK={
+ ios1:()=>PH(STATUS()+PAGE(46)+`<rect x="40" y="306" width="160" height="28" rx="14" fill="#e3e7f0"/>${T(120,324,'kirktot.github.io','text-anchor="middle" font-size="11" fill="#333"')}<rect x="28" y="340" width="184" height="46" fill="#f9f9fb"/>${T(48,370,'‹','font-size="26" fill="#2a6bf2"')}${T(80,370,'›','font-size="26" fill="#b8c4dd"')}<path d="M113 358v13h14v-13M120 351v13M115 355l5-5 5 5" fill="none" stroke="#2a6bf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M151 352h14v18h-14z M158 352v18" fill="none" stroke="#2a6bf2" stroke-width="2"/><rect x="185" y="353" width="12" height="12" rx="2" fill="none" stroke="#2a6bf2" stroke-width="2"/><rect x="189" y="357" width="12" height="12" rx="2" fill="#f9f9fb" stroke="#2a6bf2" stroke-width="2"/>`,
+   HL(105,344,30,34)+ARR(120,342,90,134,298,'按這裏','start')),
+ ios2:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#9aa1b1"/><rect x="28" y="120" width="184" height="280" rx="16" fill="#f2f2f7"/><rect x="106" y="128" width="28" height="4" rx="2" fill="#c7c7cc"/>${ICON(40,140,26)}${T(74,151,'默書小幫手','font-size="11" font-weight="700" fill="#111"')}${T(74,164,'kirktot.github.io','font-size="9" fill="#888"')}`+
+   [52,92,132,172].map((x,i)=>`<circle cx="${x}" cy="198" r="14" fill="${['#34c759','#5ac8fa','#ffcc00','#c7c7cc'][i]}"/>`).join('')+
+   `<rect x="38" y="226" width="164" height="152" rx="10" fill="#fff"/>`+['複製','加入閱讀列表','加入書籤','加入主畫面','標示'].map((s,i)=>T(50,246+i*30,s,`font-size="12" fill="#111"${i===3?' font-weight="700"':''}`)+(i?`<line x1="50" x2="202" y1="${226+i*30}" y2="${226+i*30}" stroke="#e5e5ea"/>`:'')).join('')+
+   `<rect x="178" y="318" width="14" height="14" rx="3" fill="none" stroke="#111" stroke-width="1.6"/><path d="M185 321v8M181 325h8" stroke="#111" stroke-width="1.6"/>`,
+   HL(41,317,158,28)+ARR(203,331,180,246,306)),
+ ios3:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#f2f2f7"/>${STATUS()}${T(42,52,'取消','font-size="13" fill="#2a6bf2"')}${T(120,52,'加入主畫面','text-anchor="middle" font-size="13" font-weight="700" fill="#111"')}${T(198,52,'新增','text-anchor="end" font-size="13" font-weight="800" fill="#2a6bf2"')}<rect x="38" y="78" width="164" height="70" rx="10" fill="#fff"/>${ICON(48,89,48)}${T(106,108,'默書小幫手','font-size="13" fill="#111"')}<line x1="106" x2="194" y1="115" y2="115" stroke="#e5e5ea"/>${T(106,132,'kirktot.github.io','font-size="9" fill="#888"')}`,
+   HL(167,34,38,26)+ARR(186,62,-90,186,140)),
+ ios4:HOME, and4:HOME,
+ and1:()=>PH(STATUS()+`<rect x="28" y="38" width="184" height="36" fill="#fff"/><rect x="36" y="44" width="132" height="24" rx="12" fill="#eef0f4"/>${T(46,60,'kirktot.github.io/mosu','font-size="9.5" fill="#333"')}<rect x="174" y="49" width="14" height="14" rx="3" fill="none" stroke="#444" stroke-width="1.6"/>${T(181,60,'1','text-anchor="middle" font-size="8" font-weight="700" fill="#444"')}<circle cx="202" cy="50" r="2.2" fill="#444"/><circle cx="202" cy="56" r="2.2" fill="#444"/><circle cx="202" cy="62" r="2.2" fill="#444"/>`+PAGE(90),
+   HL(192,41,20,30)+ARR(202,74,-90,202,150)),
+ and2:()=>PH(STATUS()+`<rect x="28" y="38" width="184" height="36" fill="#fff"/>`+PAGE(90)+`<rect x="98" y="43" width="112" height="250" rx="8" fill="#0002"/><rect x="96" y="40" width="112" height="250" rx="8" fill="#fff"/>`+
+   ['新增分頁','新增無痕分頁','記錄','下載','書籤','加入主畫面','設定','說明'].map((s,i)=>T(106,64+i*28,s,`font-size="11" fill="#222"${i===5?' font-weight="800"':''}`)).join(''),
+   HL(99,186,106,28)+ARR(211,200,180,250,176)),
+ and3:()=>PH(`<rect x="28" y="14" width="184" height="372" fill="#8a90a0"/>${STATUS(1)}<rect x="44" y="130" width="152" height="130" rx="14" fill="#fff"/>${T(120,156,'安裝應用程式','text-anchor="middle" font-size="13" font-weight="700" fill="#111"')}${ICON(58,172,30)}${T(96,186,'默書小幫手','font-size="11" fill="#111"')}${T(96,199,'kirktot.github.io','font-size="8" fill="#888"')}${T(136,244,'取消','text-anchor="middle" font-size="12" fill="#2a6bf2"')}${T(179,244,'安裝','text-anchor="middle" font-size="12" font-weight="800" fill="#2a6bf2"')}`,
+   HL(160,226,38,26)+ARR(179,254,-90,179,330))
+};
+const DOWNARR='<svg class="harrow" viewBox="0 0 54 64" aria-hidden="true"><polygon points="27,62 2,34 16,34 16,2 38,2 38,34 52,34" fill="currentColor" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></svg>';
+const SLIDE={
+ ios1:['按底部的「分享」按鈕','在 Safari 開啟本網頁後，按畫面<b>底部中間</b>的「分享」按鈕（方框加向上箭嘴）。如底部只見到「⋯」，請先按「⋯」，再按「分享」。'],
+ ios2:['按「加入主畫面」','在彈出的選單中找出「加入主畫面」。如看不到，請把選單<b>向上推</b>，或按「更多」。'],
+ ios3:['按右上角「新增」','名稱已預設為「默書小幫手」，直接按<b>右上角</b>的「新增」即可。'],
+ ios4:['在主畫面開啟','回到主畫面，按「默書小幫手」圖示開啟。第一次使用「辨識文字」時會下載辨識模型，之後即可離線使用。'],
+ and1:['按右上角「⋮」','在 Chrome 開啟本網頁後，按畫面<b>右上角</b>的三點按鈕「⋮」。'],
+ and2:['按「加入主畫面」或「安裝應用程式」','不同手機顯示的字眼略有不同，按其中一個即可。'],
+ and3:['按「安裝」','在彈出的視窗按「安裝」。部分手機會再問一次，請選「加入」或「自動加入」。'],
+ and4:['在主畫面開啟','回到主畫面或應用程式清單，按「默書小幫手」圖示開啟。第一次使用「辨識文字」時會下載辨識模型，之後即可離線使用。']
+};
+let iPlat='ios',iIdx=0,iN=0;
+const iTrack=$('#iTrack');
+function buildInst(plat){
+ iPlat=plat; const isI=plat==='ios';
+ $$('.itog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===plat));
+ const keys=isI?['ios1','ios2','ios3','ios4']:['and1','and2','and3','and4'];
+ const slides=[];
+ const wrong=isI?(IS_IOS&&!IOS_SAFARI):(IS_AND&&IN_APP);
+ if(wrong){const br=isI?'Safari':'Chrome',ic=isI?'藍色指南針圖示':'紅黃綠色圓形圖示';
+  slides.push({img:`<div class="gimg ihtml">${DOWNARR}<button class="btn main ibig" type="button" data-copy>複製網址</button><div class="iurl">${SITE}</div><div class="icopied" aria-live="polite"></div></div>`,
+   h:`請改用 ${br} 開啟`,p:`這個瀏覽器未能把網頁加到主畫面。請按「複製網址」，然後打開 <b>${br}</b>（${ic}），長按網址列，選「貼上並前往」。`});}
+ if(!isI&&installEvt) slides.push({img:`<div class="gimg ihtml">${DOWNARR}<button class="btn main ibig" type="button" data-install>立即安裝</button><div class="small">如按下後沒有反應，請按「下一頁」看手動步驟。</div></div>`,h:'一按即可安裝',p:'按上面的「立即安裝」，再在彈出的視窗按「安裝」。'});
+ keys.forEach(k=>slides.push({img:`<div class="gimg">${MOCK[k]()}</div>`,h:SLIDE[k][0],p:SLIDE[k][1]}));
+ iN=slides.length;
+ iTrack.innerHTML=slides.map((s,i)=>`<div class="gslide" role="group" aria-label="第 ${i+1} 頁，共 ${iN} 頁">${s.img}<div class="gtxt"><span class="gstep">第 ${i+1} 步</span><h3>${s.h}</h3><p>${s.p}</p></div></div>`).join('');
+ $('#iDots').innerHTML=slides.map((s,i)=>`<button type="button" aria-label="第 ${i+1} 頁" data-g="${i}"></button>`).join('');
+ const cp=iTrack.querySelector('[data-copy]'); if(cp) cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(SITE);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=SITE;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}}cp.parentNode.querySelector('.icopied').textContent=ok?'已複製！請打開 '+(isI?'Safari':'Chrome')+' 貼上':'未能自動複製，請長按上面的網址複製'};
+ const ins=iTrack.querySelector('[data-install]'); if(ins) ins.onclick=async()=>{const ev=installEvt;if(!ev){iSet(iIdx+1,true);return}try{ev.prompt();const r=await ev.userChoice;log('安裝選擇：'+r.outcome);if(r.outcome==='accepted'){installEvt=null;closeInst()}}catch(err){log('安裝失敗：'+err);iSet(iIdx+1,true)}};
+ iSet(0,false);
+}
+function iSet(i,smooth){iIdx=Math.max(0,Math.min(iN-1,i));iTrack.scrollTo({left:iIdx*iTrack.clientWidth,behavior:smooth?'smooth':'auto'});iUI()}
+function iUI(){$$('#iDots button').forEach((b,k)=>b.setAttribute('aria-current',k===iIdx));$('#iPrev').disabled=iIdx===0;$('#iNext').textContent=iIdx===iN-1?'完成':'下一頁'}
+iTrack.addEventListener('scroll',()=>{const i=Math.round(iTrack.scrollLeft/(iTrack.clientWidth||1));if(i!==iIdx){iIdx=i;iUI()}},{passive:true});
+function openInst(plat){$('#iNever').checked=store.get('instOff',false);$('#inst').classList.remove('hidden');document.body.style.overflow='hidden';buildInst(plat||(IS_AND?'and':'ios'));setTimeout(()=>$('#iNext').focus(),0)}
+function closeInst(){store._set('instOff',$('#iNever').checked);$('#inst').classList.add('hidden');document.body.style.overflow='';
+ if(pendingNews){const n=pendingNews;pendingNews=null;setTimeout(()=>showChangelog(n,n.length>1?`${n[n.length-1].v}–${APP_VER} 更新內容`:`${APP_VER} 更新內容`),200)}}
+$('#iNext').onclick=()=>{if(iIdx===iN-1)closeInst();else iSet(iIdx+1,true)};
+$('#iPrev').onclick=()=>iSet(iIdx-1,true);
+$('#iX').onclick=closeInst;
+$('#inst').onclick=e=>{if(e.target===e.currentTarget)closeInst()};
+$('#iDots').onclick=e=>{const b=e.target.closest('button');if(b)iSet(+b.dataset.g,true)};
+$$('.itog button').forEach(b=>b.onclick=()=>buildInst(b.dataset.p));
+$('#iNever').onchange=e=>store._set('instOff',e.target.checked);
+$('#inst').onkeydown=e=>{if(e.key==='ArrowRight')iSet(iIdx+1,true);else if(e.key==='ArrowLeft')iSet(iIdx-1,true);else if(e.key==='Escape')closeInst()};
+$('#instBtn').onclick=()=>openInst();
+addEventListener('resize',()=>{if(!$('#inst').classList.contains('hidden'))iSet(iIdx,false)});
 /* ---------- 安裝成 App（PWA）：Android／電腦 Chrome 有「安裝」按鈕；iPhone 顯示加入主畫面步驟 ---------- */
 const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 let installEvt=null;
 function renderInstallTip(){
  const tip=$('#installTip');
- if(isStandalone()||store.get('tipOff',false)){tip.classList.add('hidden');return}
- const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
- let body='';
- if(installEvt) body=`可以把「默書小幫手」安裝成 App：之後在主畫面直接開啟，沒有網址列，亦可離線使用。<div class="row" style="margin-top:8px"><button class="btn main" id="installBtn">安裝應用程式</button><button class="sm try" id="tipOff">暫不安裝</button></div>`;
- else if(ios) body=`可以把「默書小幫手」加到主畫面，用起來就像一個 App：在 Safari 按下方的「分享」按鈕 <b>⎋</b>，再選「加入主畫面」。加入後可離線使用，默書記錄也較不容易被清除。 <button class="sm try" id="tipOff" style="margin-top:6px">知道了</button>`;
- else if(android) body=`可以把「默書小幫手」安裝成 App：在 Chrome 按右上角「⋮」，再選「安裝應用程式」或「加到主畫面」。安裝後可離線使用。 <button class="sm try" id="tipOff" style="margin-top:6px">知道了</button>`;
- else {tip.classList.add('hidden');return}
- tip.innerHTML=body; tip.classList.remove('hidden');
+ if(isStandalone()||store.get('tipOff',false)||!(IS_IOS||IS_AND)){tip.classList.add('hidden');return}
+ tip.innerHTML=`可以把「默書小幫手」安裝到主畫面，用起來就像一個 App，亦可離線使用。<div class="row" style="margin-top:8px"><button class="btn main" id="tipOpen" type="button">查看安裝教學</button><button class="sm try" id="tipOff" type="button">暫不安裝</button></div>`;
+ tip.classList.remove('hidden');
+ $('#tipOpen').onclick=()=>openInst();
  $('#tipOff').onclick=()=>{store._set('tipOff',true);tip.classList.add('hidden')};
- const ib=$('#installBtn'); if(ib) ib.onclick=async()=>{const ev=installEvt;installEvt=null;try{ev.prompt();const r=await ev.userChoice;log('安裝選擇：'+r.outcome)}catch(err){log('安裝失敗：'+err)}renderInstallTip()};
 }
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallTip()});
-addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallTip();if(!$('#inst').classList.contains('hidden')&&iPlat==='and')buildInst(iPlat)});
+addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.22';
+const APP_VER='v0.23';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1295,6 +1407,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.23',items:['新增安裝教學：自動判斷 iPhone 或 Android，顯示對應步驟','示意圖加入跳動箭嘴，指出要按的位置','用其他瀏覽器開啟時，提示改用 Safari／Chrome，並可一按複製網址','主頁底部加入「安裝教學」，可隨時重看']},
  {v:'v0.22',items:['修正「更新記錄」內容較長時無法關閉的問題','視窗右上角加入 ✕，按視窗外的位置亦可關閉']},
  {v:'v0.21',items:['更新後會在主頁顯示更新內容','主頁底部加入「更新記錄」，可隨時重看']},
  {v:'v0.20',items:['默書完成後改為「核對答案」頁：逐題按 ✓ 或 ✗','核對完成後可即時重默錯題，或返回主頁','記錄每題默錯次數，可在主頁的「默錯記錄」查看']},
@@ -1334,7 +1447,9 @@ $('#raw').value=store.get('raw','');
 if(!lists().length&&items.filter(s=>s.trim()).length){curId=null;saveCurrent();log('已把舊版本的內容轉入默書列表')}
 go(0);
 pendingNews=whatsNew();
-if(!store.get('guideOff',false)) openGuide();
+const autoInst=!isStandalone()&&(IS_IOS||IS_AND)&&!store.get('instOff',false)&&window.top===window&&/^https?:$/.test(location.protocol);
+if(autoInst) openInst();
+else if(!store.get('guideOff',false)) openGuide();
 else if(pendingNews){showChangelog(pendingNews,pendingNews.length>1?`${pendingNews[pendingNews.length-1].v}–${APP_VER} 更新內容`:`${APP_VER} 更新內容`);pendingNews=null}
 }
 </script>
