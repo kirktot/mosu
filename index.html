@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書小幫手 v0.18</title>
+<title>默書小幫手 v0.19</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.15.png">
@@ -92,12 +92,18 @@ textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;font-size:15px}
 .opts label{display:grid;gap:4px}
 .opts select,.opts input[type=range]{font:inherit;min-height:44px;width:100%}
+.opts select{font-size:16px} /* iPhone：字體小於 16px 點選時會自動放大 */
 .opts select{padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
 .chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
 .chk input{width:22px;height:22px}
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
 .result .w{font:22px "LXGW WenKai TC",serif}
 .hidden{display:none!important}
+/* iPhone：快速按兩下不放大（保留雙指縮放）；拉框的相片另外設定為 none */
+*{touch-action:manipulation}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dhead h2{margin:0}
+.dhead .btn{flex:0 0 auto!important}
 .upd{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--ink);color:var(--paper);font-weight:800;box-shadow:0 4px 16px #0004}
 .upd button{font:800 15px "Nunito",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;border:2px solid var(--paper)}
 #updBtn{background:#ffd23f;color:#1d2a5c;border-color:#ffd23f}
@@ -222,7 +228,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.18</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.19</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -356,19 +362,18 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="voiceNote"></p>
  </div>
  <div id="done" class="hidden">
-  <h2 id="doneTitle">默書完成！</h2>
+  <div class="dhead"><h2 id="doneTitle">默書完成！</h2><button class="btn" id="homeBtn">返回主頁</button></div>
   <p class="hint">請拿出默書簿，對照以下答案逐一批改，並剔選默錯的題目，然後可以只重默這些題目。</p>
   <ul class="result2" id="resultList"></ul>
   <div class="row">
    <button class="btn main" id="retryBtn" disabled>重默已選的 0 題</button>
    <button class="btn" id="againBtn">全部重默</button>
    <button class="btn" id="editBtn">返回修改內容</button>
-   <button class="btn" id="homeBtn">返回主頁</button>
   </div>
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.18：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.19：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -479,7 +484,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.18 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.19 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1186,7 +1191,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.18';
+const APP_VER='v0.19';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
