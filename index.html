@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>默書小幫手 v0.13</title>
+<title>默書小幫手 v0.14</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -163,6 +163,17 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 .sus{background:light-dark(#fde7e3,#4a2622);border-bottom:2.5px solid var(--red)}
 .ch.on{outline:3px solid var(--blue);outline-offset:1px;background:var(--blueSoft)}
 .ptools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.susn{color:var(--red);font-size:15px}
+.proof{white-space:normal}
+.pline{position:relative;padding-right:50px;min-height:52px;white-space:pre-wrap;word-break:break-word}
+.ledit{position:absolute;right:0;top:6px;width:42px;height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--soft);font-size:18px;line-height:1;cursor:pointer;letter-spacing:normal}
+.ledit:hover{border-color:var(--blue);color:var(--blue)}
+.pline.editing{padding-right:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;letter-spacing:normal;margin:6px 0 10px}
+.pline .lin{flex:1 1 100%;font:22px/1.4 "LXGW WenKai TC",serif;min-height:52px;padding:6px 10px;border:2px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.pline.editing .sm{font:700 15px "Nunito",sans-serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pline.editing .sm[data-lok]{background:var(--ink);color:var(--paper)}
+.ptail{justify-content:space-between}
+.linkbtn{font:700 15px "Nunito",sans-serif;border:0;background:none;color:var(--blue);text-decoration:underline;min-height:44px;cursor:pointer;padding:0 4px}
 .pick{letter-spacing:normal}
 .pick .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
 .pick .plab{flex-basis:100%;font-size:13px;font-weight:700;color:var(--soft);margin-top:4px}
@@ -185,7 +196,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 <div class="guide hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
  <div class="gbox">
   <div class="ghead"><b id="gTitle">使用說明</b><button class="gskip" id="gSkip" type="button">略過</button></div>
-  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.11.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.11.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片上會出現黃色方框：拉動黃色圓點調整範圍，按住框內可移動，然後按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.11.jpg" alt="校對文字及標點的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對文字及標點</h3><p>按任何一個字都可以修改；紅色的是電腦不肯定的字。可以換字、刪除、在後面加入標點，標點也可以向前或向後移。按「復原」可逐步還原。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.11.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。句子太長，按剪刀再按兩個字之間的虛線，就可以分開。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.11.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.11.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
+  <div class="gtrack" id="gTrack"><div class="gslide" role="group" aria-label="第 1 頁，共 6 頁"><div class="gimg"><img src="guide/g1_v0.11.jpg" alt="按「＋ 新增默書」開始的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 1 步</span><h3>按「＋ 新增默書」開始</h3><p>在「我的默書」按「＋ 新增默書」。之前做過的默書會列在這裏，可以直接開始默書，或重默上次錯的題目。</p></div></div><div class="gslide" role="group" aria-label="第 2 頁，共 6 頁"><div class="gimg"><img src="guide/g2_v0.11.jpg" alt="拍照，拉框選範圍的畫面示範" loading="eager"></div><div class="gtxt"><span class="gstep">第 2 步</span><h3>拍照，拉框選範圍</h3><p>按「拍照」或「從相簿選擇」。相片上會出現黃色方框：拉動黃色圓點調整範圍，按住框內可移動，然後按「識別文字」。</p></div></div><div class="gslide" role="group" aria-label="第 3 頁，共 6 頁"><div class="gimg"><img src="guide/g3_v0.14.jpg" alt="校對文字及標點的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 3 步</span><h3>校對文字及標點</h3><p>按任何一個字都可以修改；紅色的是電腦不肯定的字。可以換字、刪除、加入或移動標點；按行尾的 ✎ 可直接修改整行。按「復原」可逐步還原。</p></div></div><div class="gslide" role="group" aria-label="第 4 頁，共 6 頁"><div class="gimg"><img src="guide/g4_v0.11.jpg" alt="分為詞語或句子的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 4 步</span><h3>分為詞語或句子</h3><p>每一行就是一題，可以直接修改、刪除或按「＋ 新增一項」。句子太長，按剪刀再按兩個字之間的虛線，就可以分開。</p></div></div><div class="gslide" role="group" aria-label="第 5 頁，共 6 頁"><div class="gimg"><img src="guide/g5_v0.11.jpg" alt="開始自動默書的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 5 步</span><h3>開始自動默書</h3><p>按「▶ 自動默書」，程式會逐題讀出。大數字是距離下一題的秒數，中途可以按「暫停」。讀音和相隔時間可在上方設定。</p></div></div><div class="gslide" role="group" aria-label="第 6 頁，共 6 頁"><div class="gimg"><img src="guide/g6_v0.11.jpg" alt="對答案，只重默錯題的畫面示範" loading="lazy"></div><div class="gtxt"><span class="gstep">第 6 步</span><h3>對答案，只重默錯題</h3><p>默完後對照答案，剔選默錯的題目，再按「重默已選的題目」。錯題會儲存在這部裝置，下次可在列表直接重默。</p></div></div></div>
   <div class="gdots" id="gDots"><button type="button" aria-label="第 1 頁" data-g="0"></button><button type="button" aria-label="第 2 頁" data-g="1"></button><button type="button" aria-label="第 3 頁" data-g="2"></button><button type="button" aria-label="第 4 頁" data-g="3"></button><button type="button" aria-label="第 5 頁" data-g="4"></button><button type="button" aria-label="第 6 頁" data-g="5"></button></div>
   <div class="gfoot">
    <button class="btn" id="gPrev" type="button">上一頁</button>
@@ -195,7 +206,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書小幫手</h1><span class="ver">v0.13 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書小幫手</h1><span class="ver">v0.14 網頁原型</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -255,14 +266,14 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 
 <section class="card hidden" id="s2">
  <h2>校對文字</h2>
- <p class="hint">電腦識別未必完全準確，請家長檢查一遍。紅色標示的是電腦不確定的字；其他字和標點也可以按一下修改。</p>
- <div class="seg" role="tablist" aria-label="校對方式" style="margin-bottom:12px">
-  <label><input type="radio" name="s2mode" value="proof" checked><span>逐字校對 <b id="susN"></b></span></label>
-  <label><input type="radio" name="s2mode" value="edit"><span>直接修改文字</span></label>
- </div>
- <div class="ptools" id="ptools"><button class="btn" id="pUndo" disabled>復原</button><span class="small">按任何一個字，即可修改、刪除、加入或移動標點。</span></div>
+ <p class="hint">電腦識別未必完全準確，請家長檢查一遍。按任何一個字，即可修改、刪除、加入或移動標點；按行尾的 ✎ 可直接修改整行。</p>
+ <div class="ptools" id="ptools"><button class="btn" id="pUndo" disabled>復原</button><b id="susN" class="susn"></b></div>
  <div id="proof" class="proof"></div>
  <textarea id="raw" spellcheck="false" class="hidden"></textarea>
+ <div class="row ptail">
+  <button class="btn" id="addLine">＋ 新增一行</button>
+  <button class="linkbtn" id="rawToggle" type="button">以文字方塊修改全部</button>
+ </div>
  <div class="row">
   <button class="btn" id="cleanBtn">整理（刪除編號及多餘空格）</button>
   <button class="btn main" id="to3">下一步</button>
@@ -350,7 +361,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <p class="small" id="wrongNote"></p>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.13：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.14：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -461,7 +472,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.13 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.14 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -637,19 +648,26 @@ function pickHtml(at,k,t){
  html+=`<div class="prow"><span class="plab">整行（每一行是一題）</span><button class="sm" data-nl>在此字後分行</button><button class="sm red" data-dline>刪除整行</button><button class="sm" data-close>關閉</button></div></div>`;
  return html;
 }
+let editLine=-1; // 正在修改的行（該行開始位置）；-2 = 新增一行
 function renderProof(){
- const t=$('#raw').value,pos=locate(t);let html='',line='';
- $('#susN').textContent=pos.size?`（${pos.size}）`:'';
+ const t=$('#raw').value,pos=locate(t);
+ $('#susN').textContent=pos.size?`尚有 ${pos.size} 個紅色字待檢查`:'';
  if(openAt>=t.length||t[openAt]==='\n')openAt=-1;
- let lineStart=0;
- const flush=end=>{html+=line;line='';if(openAt>=0&&openAt<end&&openAt>=lineStart){html+=pickHtml(openAt,pos.get(openAt),t);return true}return false};
- for(let i=0;i<t.length;i++){const ch=t[i];
-  if(ch==='\n'){if(!flush(i))html+='\n';lineStart=i+1;continue}
-  line+=`<span class="ch${pos.has(i)?' sus':''}${i===openAt?' on':''}" data-at="${i}">${esc(ch)}</span>`;
+ let html='',ls=0;
+ for(const line of t.split('\n')){
+  const le=ls+line.length;
+  if(editLine===ls) html+=`<div class="pline editing"><textarea class="lin" id="lineIn" rows="${Math.min(5,Math.max(1,Math.ceil(line.length/12)))}" aria-label="修改此行">${esc(line)}</textarea><button class="sm" data-lcancel>取消</button><button class="sm" data-lok>完成</button></div>`;
+  else if(line.trim()){
+   let s='';for(let i=ls;i<le;i++)s+=`<span class="ch${pos.has(i)?' sus':''}${i===openAt?' on':''}" data-at="${i}">${esc(t[i])}</span>`;
+   html+=`<div class="pline">${s}<button class="ledit" data-ledit="${ls}" aria-label="修改整行" title="修改整行">✎</button></div>`;
+   if(openAt>=ls&&openAt<le) html+=pickHtml(openAt,pos.get(openAt),t);
+  }
+  ls=le+1;
  }
- flush(t.length+1);
- $('#proof').innerHTML=html.trim()?html:'<span class="hint">（尚未有文字，可按「直接修改文字」自行輸入）</span>';
+ if(editLine===-2) html+=`<div class="pline editing"><textarea class="lin" id="lineIn" rows="1" placeholder="輸入新的一行" aria-label="新增一行"></textarea><button class="sm" data-lcancel>取消</button><button class="sm" data-lok>加入</button></div>`;
+ $('#proof').innerHTML=html||'<span class="hint">（尚未有文字，可按「＋ 新增一行」或「以文字方塊修改全部」輸入）</span>';
  $('#pUndo').disabled=!pUndo.length; $('#pUndo').textContent=pUndo.length?`復原（${pUndo.length}）`:'復原';
+ if(editLine!==-1)setTimeout(()=>{const i=$('#lineIn');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},0);
 }
 function renderChecks(){renderProof()}
 /* 所有修改都經這裏：先記低，可逐步復原 */
@@ -660,8 +678,18 @@ function edit(newT,newOpen,mark){
 }
 $('#pUndo').onclick=()=>{const u=pUndo.pop();if(!u)return;setRaw(u.t);items=[];u.done.forEach((d,i)=>{if(checks[i])checks[i].done=d});openAt=u.open;renderProof()};
 $('#proof').onclick=e=>{
+ const lb=e.target.closest('[data-ledit],[data-lok],[data-lcancel]');
+ if(lb){const d=lb.dataset,t=$('#raw').value;
+  if(d.ledit!=null){editLine=+d.ledit;openAt=-1;renderProof()}
+  else if(d.lcancel!=null){editLine=-1;renderProof()}
+  else{const v=($('#lineIn').value||'').replace(/[\r\n]+/g,' '),L=editLine;editLine=-1;
+   if(L===-2){if(v.trim())edit(t+(t&&!t.endsWith('\n')?'\n':'')+v.trim(),-1);else renderProof()}
+   else{let le=t.indexOf('\n',L);if(le<0)le=t.length;
+    if(v.trim())edit(t.slice(0,L)+v.trim()+t.slice(le),-1);
+    else edit(t.slice(0,L)+t.slice(le+1),-1)}} // 清空即刪除該行
+  return}
  const s=e.target.closest('.ch');
- if(s){const a=+s.dataset.at;openAt=openAt===a?-1:a;renderProof();if(openAt>=0)setTimeout(()=>{const x=$('#proof .pick button');x&&x.focus({preventScroll:true})},0);return}
+ if(s){const a=+s.dataset.at;openAt=openAt===a?-1:a;editLine=-1;renderProof();if(openAt>=0)setTimeout(()=>{const x=$('#proof .pick button');x&&x.focus({preventScroll:true})},0);return}
  const b=e.target.closest('button');if(!b||openAt<0)return;
  const t=$('#raw').value,at=openAt,k=locate(t).get(at),d=b.dataset;
  const markK=v=>()=>{if(k!=null)checks[k].done=v};
@@ -676,9 +704,16 @@ $('#proof').onclick=e=>{
  else if(d.nl!=null) edit(t.slice(0,at+1)+'\n'+t.slice(at+1),-1);
  else if(d.dline!=null){const ls=t.lastIndexOf('\n',at-1)+1,le=t.indexOf('\n',at);edit(le<0?t.slice(0,Math.max(0,ls-1)):t.slice(0,ls)+t.slice(le+1),-1)}
 };
-$('#proof').onkeydown=e=>{if(e.target.id==='ownCh'&&e.key==='Enter'){$('#proof [data-own]').click()}};
-function setS2Mode(m){$$('input[name=s2mode]').forEach(r=>r.checked=r.value===m);$('#proof').classList.toggle('hidden',m!=='proof');$('#raw').classList.toggle('hidden',m!=='edit');if(m==='proof')renderProof()}
-$$('input[name=s2mode]').forEach(r=>r.onchange=()=>setS2Mode(r.value));
+$('#proof').onkeydown=e=>{
+ if(e.target.id==='ownCh'&&e.key==='Enter'){$('#proof [data-own]').click()}
+ if(e.target.id==='lineIn'){if(e.key==='Enter'){e.preventDefault();$('#proof [data-lok]').click()}if(e.key==='Escape'){editLine=-1;renderProof()}}
+};
+$('#addLine').onclick=()=>{editLine=-2;openAt=-1;renderProof()};
+$('#rawToggle').onclick=()=>setS2Mode($('#raw').classList.contains('hidden')?'edit':'proof');
+function setS2Mode(m){const ed=m==='edit';
+ $('#proof').classList.toggle('hidden',ed);$('#ptools').classList.toggle('hidden',ed);$('#addLine').classList.toggle('hidden',ed);$('#raw').classList.toggle('hidden',!ed);
+ $('#rawToggle').textContent=ed?'返回逐字校對':'以文字方塊修改全部';
+ if(!ed){editLine=-1;renderProof()}}
 $('#ocrBtn').onclick=async()=>{
  if(!image)return;
  if(window.NO_OCR){setBar(0,'此網上預覽版未附識字引擎（請使用 GitHub 版本或下載版）。可按「自行輸入」或「以範例文字試用」。');return}
