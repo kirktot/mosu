@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書星伴 DictaStar v0.31</title>
+<title>默書星伴 DictaStar v0.32</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.26.png">
@@ -210,7 +210,12 @@ label.btn.pick svg{width:24px;height:24px}
 .drop{min-height:110px}
 label.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:800;border-radius:12px;border:1.5px solid var(--ink)}
 label.btn.main{background:var(--ink);color:var(--paper)}
-.vrow{display:flex;gap:6px;align-items:center}.vrow select{flex:1;min-width:0}
+.vrow{display:flex;gap:6px;align-items:center}
+.vbox{display:flex;flex-direction:column;gap:2px}.vbox .vmore{align-self:flex-start;min-height:36px}
+.vdbox{text-align:left}.vlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.vlist li{display:flex;gap:6px;align-items:center}.vlist .vpick{flex:1;text-align:left;min-height:48px;font-size:16px}
+.vlist .vpick[aria-current=true]{background:var(--blueSoft);border-color:var(--blue,#2846c9)}
+.vlist .vg{font-weight:800;margin:10px 0 2px;font-size:15px;color:var(--soft)}.vrow select{flex:1;min-width:0}
 .try{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;flex:none}
 .vtip{background:light-dark(#fff4d6,#3d3317);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
 .vhelp summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}.vhelp ol{margin:6px 0 4px;padding-left:22px;line-height:1.6;font-size:15px}.vhelp p{margin:4px 0}
@@ -276,6 +281,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 </style>
 </head>
 <body>
+<div class="dlg hidden" id="vDlg" role="dialog" aria-modal="true" aria-labelledby="vDlgT"><div class="dbox vdbox"><button class="dx" id="vX" type="button" aria-label="關閉">✕</button><h3 id="vDlgT">更多聲音</h3><p class="small" style="margin:0 0 8px">按聲音名稱即可選用；按「試聽」先聽聽。</p><ul class="vlist" id="vList"></ul></div></div>
 <div class="recbar hidden" id="recBar" role="region" aria-label="錄音中"><div class="recnow"><span class="recdot"></span><span id="recNow"></span></div><div class="row" style="margin:0"><button class="btn main" id="recNext" type="button">下一題 ▶</button><button class="btn" id="recEnd" type="button">■ 停止</button></div></div>
 <div class="dlg hidden" id="ckDlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
  <div class="dbox"><button class="dx" id="ckX" type="button" aria-label="關閉">✕</button><h3 id="dlgT"></h3><p id="dlgP"></p><div class="dbtns" id="dlgB"></div></div>
@@ -307,7 +313,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書星伴</h1><span class="ver">v0.31</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書星伴</h1><span class="ver">v0.32</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -410,8 +416,8 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
    <div style="grid-column:1/-1"><div style="margin-bottom:6px">讀音來源</div>
     <div class="seg" role="radiogroup" aria-label="讀音來源"><label><input type="radio" name="src" value="rec" checked><span>🎤 錄音</span></label><label><input type="radio" name="src" value="tts"><span>💻 電腦語音</span></label></div>
     <div class="small" id="srcNote" style="margin-top:6px"></div></div>
-   <label>中文讀音<span class="vrow"><select id="zhVoice"></select><button class="sm try" id="tryZh" type="button">試聽</button></span></label>
-   <label>English voice<span class="vrow"><select id="enVoice"></select><button class="sm try" id="tryEn" type="button">試聽</button></span></label>
+   <div class="vbox"><label>中文讀音<span class="vrow"><select id="zhVoice"></select><button class="sm try" id="tryZh" type="button">試聽</button></span></label><button class="linkbtn vmore" data-more="zh" type="button">更多聲音…</button></div>
+   <div class="vbox"><label>English voice<span class="vrow"><select id="enVoice"></select><button class="sm try" id="tryEn" type="button">試聽</button></span></label><button class="linkbtn vmore" data-more="en" type="button">更多聲音…</button></div>
    <label>語速 <span id="rateV">0.8</span><input type="range" id="rate" min="0.5" max="1.2" step="0.1" value="0.8"></label>
    <label>每題讀出次數<select id="times"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select></label>
    <label>重複讀出之間相隔<select id="gapRep"><option value="1">1 秒</option><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option></select></label>
@@ -459,7 +465,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.31：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.32：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -571,7 +577,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.31 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.32 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1096,28 +1102,33 @@ const vKey=v=>v.name+'|'+v.lang;
 // 例如「Microsoft HiuGaai Online (Natural) - Chinese (Cantonese…)」→「HiuGaai」
 const vShort=v=>String(v.name).replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*[-–].*$/,'').replace(/\s*\((Natural|Enhanced|Premium)\)|\s*Online/gi,'').trim();
 function vRank(v){const l=String(v.lang).toLowerCase();return (NATURAL.test(v.name)?0:100)+(/^yue/.test(l)?0:10)+(/hans/.test(l)?5:0)+(v.localService===false?0:1)}
+const VNAME={hk:'廣東話',tw:'普通話',gb:'英文（英國）',us:'英文（美國）'};
+const vTag=v=>{const t=[];if(NATURAL.test(v.name))t.push('較自然');t.push(v.localService===false?'需連網':'離線可用');return '（'+t.join('，')+'）'};
+const vLabel=v=>(VNAME[vGroup(v)]||String(v.lang).replace(/_/g,'-'))+' · '+vShort(v).replace(/（.*?）|\(.*?\)/g,'').trim()+vTag(v);
+let vAll={zh:[],en:[]};
 function fillVoices(){
  if(!synth)return;
  const vs=synth.getVoices();
  const build=(kind,key)=>{
-  const all=vs.filter(v=>kind==='zh'?/^(zh|yue|cmn)/i.test(v.lang):/^en/i.test(v.lang)).sort((a,b)=>vRank(a)-vRank(b));
-  const main=[],used=new Set();
-  VGROUP[kind].forEach(([g,label],gi)=>{
-   let arr=all.filter(v=>vGroup(v)===g); if(!arr.length)return;
-   if(IS_AND) arr=arr.slice(0,1);   // Android：每種語言只有一把聲音，重複的（簡／繁）收在「更多聲音」
-   arr.forEach((v,i)=>{used.add(v);main.push({v,label:label+(NATURAL.test(v.name)?' ★ 自然語音':'')+(arr.length>1?' · '+vShort(v):'')+(gi===0&&i===0?'（建議）':'')})});
-  });
-  const more=all.filter(v=>!used.has(v));
-  const saved=store.get(key,''); const hit=[...main.map(m=>m.v),...more].find(v=>vKey(v)===saved||v.name===saved);
-  const first=main[0]?main[0].v:more[0];
-  const sel=v=>v===(hit||first)?' selected':'';
-  let html=main.map(m=>`<option value="${esc(vKey(m.v))}"${sel(m.v)}>${esc(m.label)}</option>`).join('');
-  if(more.length) html+=`<optgroup label="更多聲音">`+more.map(v=>`<option value="${esc(vKey(v))}"${sel(v)}>${esc(v.name)} (${esc(String(v.lang).replace(/_/g,'-'))})</option>`).join('')+`</optgroup>`;
-  return {html,all};
+  // 普通話（中國）全部不用
+  const all=vs.filter(v=>(kind==='zh'?/^(zh|yue|cmn)/i.test(v.lang):/^en/i.test(v.lang))&&vGroup(v)!=='cn').sort((a,b)=>vRank(a)-vRank(b));
+  const main=[];
+  const two=(arr,label)=>{if(!arr.length)return;const a=arr[0];
+   const b=arr.find(v=>v!==a&&(a.localService===false?v.localService!==false:true)&&vShort(v)!==vShort(a))||arr.find(v=>v!==a);
+   main.push({v:a,label:`${label} · 聲音 1${vTag(a)}`}); if(b) main.push({v:b,label:`${label} · 聲音 2${vTag(b)}`})};
+  if(kind==='zh'){two(all.filter(v=>vGroup(v)==='hk'),'廣東話');const tw=all.find(v=>vGroup(v)==='tw');if(tw)main.push({v:tw,label:'普通話'})}
+  else two([...all.filter(v=>vGroup(v)==='gb'),...all.filter(v=>vGroup(v)==='us')],'英文');
+  if(!main.length&&all[0]) main.push({v:all[0],label:vLabel(all[0])});
+  const saved=store.get(key,''); const hit=all.find(v=>vKey(v)===saved||v.name===saved);
+  if(hit&&!main.some(m=>m.v===hit)) main.push({v:hit,label:vLabel(hit)}); // 由「更多聲音」選用的聲音
+  const cur=hit&&main.some(m=>m.v===hit)?hit:(main[0]&&main[0].v);
+  vAll[kind]=all;
+  return {html:main.map(m=>`<option value="${esc(vKey(m.v))}"${m.v===cur?' selected':''}>${esc(m.label)}</option>`).join(''),all};
  };
  const Z=build('zh','zhV'),E=build('en','enV');
  $('#zhVoice').innerHTML=Z.html||'<option value="">（預設：粵語）</option>';
  $('#enVoice').innerHTML=E.html||'<option value="">（預設）</option>';
+ $$('.vmore').forEach(b=>b.classList.toggle('hidden',(vAll[b.dataset.more]||[]).length<2));
  const tips=[];
  if(!Z.all.some(v=>vGroup(v)==='hk')) tips.push(`<span class="vtip" style="display:block;margin-top:6px">此裝置沒有粵語語音，將使用預設中文語音。請按下面「聲音太機械？」的方法加裝粵語。</span>`);
  if(!Z.all.some(v=>NATURAL.test(v.name)&&vGroup(v)==='hk')){
@@ -1134,10 +1145,24 @@ if(synth){fillVoices();synth.onvoiceschanged=fillVoices}
 const SETS=[['times','2'],['gapRep','3'],['gapNext','10'],['gapReview','20']];
 SETS.forEach(([id,d])=>{const el=$('#'+id);el.value=store.get(id,d);el.onchange=()=>store.set(id,el.value)});
 $('#zhVoice').onchange=e=>store.set('zhV',e.target.value);
-async function tryVoice(text,opt){stopRun();keepAwake(true);const r={paused:false,cut:false};run=r;try{await speakOnce(text,r,!(opt&&opt.punct),opt)}catch(e){}if(run===r)run=null}
+async function tryVoice(text,opt){stopRun();keepAwake(true);const r={paused:false,cut:false};run=r;try{await speakOnce(text,r,!(opt&&opt.punct),opt||{})}catch(e){}if(run===r)run=null}
 $('#tryZh').onclick=()=>tryVoice('第一題，護蔭。天黑黑的，然後雨點先聲奪人。');
 $('#tryEn').onclick=()=>tryVoice('Question one. beautiful. I like to read books.');
 $('#enVoice').onchange=e=>store.set('enV',e.target.value);
+let vKind='zh';
+function openVoices(kind){vKind=kind;const sel=$(kind==='zh'?'#zhVoice':'#enVoice').value, all=vAll[kind]||[];
+ const order=kind==='zh'?['hk','tw','']:['gb','us',''], grpName=g=>VNAME[g]||'其他';
+ let html='';order.forEach(g=>{const vs=all.filter(v=>g?vGroup(v)===g:!['hk','tw','gb','us'].includes(vGroup(v)));if(!vs.length)return;
+  html+=`<li class="vg">${esc(grpName(g))}</li>`+vs.map(v=>`<li><button class="btn vpick" data-vk="${esc(vKey(v))}" aria-current="${vKey(v)===sel}" type="button">${esc(vLabel(v))}</button><button class="sm try" data-vt="${esc(vKey(v))}" type="button">試聽</button></li>`).join('')});
+ $('#vList').innerHTML=html||'<li class="small">沒有其他聲音。</li>';
+ $('#vDlgT').textContent=kind==='zh'?'更多中文聲音':'More English voices';
+ $('#vDlg').classList.remove('hidden');}
+$$('.vmore').forEach(b=>b.onclick=()=>openVoices(b.dataset.more));
+$('#vList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.vt){tryVoice(vKind==='zh'?'第一題，護蔭。天黑黑的，然後雨點先聲奪人。':'Question one. beautiful. I like to read books.',{vkey:b.dataset.vt});return}
+ if(b.dataset.vk){store.set(vKind==='zh'?'zhV':'enV',b.dataset.vk);fillVoices();$('#vDlg').classList.add('hidden')}};
+$('#vX').onclick=()=>$('#vDlg').classList.add('hidden');
+$('#vDlg').onclick=e=>{if(e.target===e.currentTarget)$('#vDlg').classList.add('hidden')};
 $('#rate').oninput=e=>{$('#rateV').textContent=e.target.value;store.set('rate',e.target.value)};
 $('#rate').value=store.get('rate','0.8');$('#rateV').textContent=$('#rate').value;
 $('#readNum').checked=store.get('readNum',true);$('#readNum').onchange=e=>store.set('readNum',e.target.checked);
@@ -1166,7 +1191,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function speakOnce(text,r,raw,opt){ opt=opt||{};
  return new Promise(res=>{
   if(!synth){res(true);return}
-  const zh=CJK.test(text), vs=synth.getVoices(), name=zh?$('#zhVoice').value:$('#enVoice').value;
+  const zh=CJK.test(text), vs=synth.getVoices(), name=opt.vkey||(zh?$('#zhVoice').value:$('#enVoice').value);
   const vk=v=>v.name+'|'+v.lang;
   const u=new SpeechSynthesisUtterance(raw?text:speechText(text,opt.punct));
   u.lang=zh?'zh-HK':'en-GB'; const v=vs.find(v=>vk(v)===name)||vs.find(v=>v.name===name); if(v){u.voice=v;u.lang=v.lang}
@@ -1336,7 +1361,7 @@ $('#nextBtn').onclick=()=>jump(1);
 let marks=[], committed=[];
 function curRec(){return lists().find(x=>x.id===curId)}
 function finish(){
- stopRun(); keepAwake(false);
+ stopRun(); keepAwake(false); if(window.AppSupport&&AppSupport.done)AppSupport.done();
  marks=order.map(()=>null); committed=[];
  $('#doneTitle').textContent=retryMode?'核對重默答案':'核對答案';
  renderCheck();
@@ -1544,7 +1569,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.31';
+const APP_VER='v0.32';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1585,6 +1610,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.32',items:['精簡聲音選單：廣東話及英文各兩把聲音，另有普通話；不再列出普通話（中國）','其他聲音移到「更多聲音…」視窗，可逐一試聽及選用']},
  {v:'v0.31',items:['「分為詞語／句子」頁：用「✂ 分割」切開的題目會以顏色標示，同一句分出來的題目顏色相同','標示會隨默書記錄儲存']},
  {v:'v0.30',items:['「讀音及時間設定」新增「讀音來源」：可選用錄音或電腦語音']},
  {v:'v0.29',items:['新增「自己錄音」：家長可為每一題錄音，默書時播放錄音，未錄音的題目仍用手機聲音','可逐題錄音，或用「逐題連續錄音」一口氣錄完','最後檢查亦會播放錄音，並按「最後檢查語速」調整速度','錄音只儲存在這部裝置，刪除默書時一併刪除']},
