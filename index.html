@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書星伴 DictaStar v0.35</title>
+<title>默書星伴 DictaStar v0.36</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.26.png">
@@ -300,6 +300,10 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
  <div class="seg" role="radiogroup" aria-label="字體大小"><label><input type="radio" name="fs" value="0.9"><span>小</span></label><label><input type="radio" name="fs" value="1" checked><span>標準</span></label><label><input type="radio" name="fs" value="1.15"><span>大</span></label><label><input type="radio" name="fs" value="1.3"><span>特大</span></label></div>
  <div class="fsdemo">默書星伴　第一題：蘋果</div>
  <p class="small" style="margin:4px 0 0">設定只會儲存在這部裝置。</p>
+ <div style="font-weight:800;margin:14px 0 6px">記錄</div>
+ <div class="row" style="margin:0"><button class="btn" id="logView" type="button">查看記錄</button><button class="btn" id="logCopy" type="button">複製記錄</button></div>
+ <pre id="logShow" class="hidden" style="max-height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--grid);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all;margin:8px 0 0"></pre>
+ <p class="small" id="logMsg" style="margin:4px 0 0"></p>
  <div id="setMore"></div>
  <p class="small" style="margin:14px 0 0;text-align:center">默書星伴 DictaStar <b id="setVer"></b>　<button class="linkbtn" id="setLog" type="button">更新記錄</button></p>
  <div class="row" style="margin-top:12px"><button class="btn main" id="setOk" type="button">完成</button></div>
@@ -489,7 +493,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.35：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.36：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -524,6 +528,9 @@ $$('input[name=fs]').forEach(x=>{x.checked=+x.value===+store.get('fs',1);x.oncha
 const setClose=()=>$('#setDlg').classList.add('hidden');
 $('#setLog').onclick=()=>{setClose();$('#logBtn').click()};
 $('#gearBtn').onclick=()=>{$('#setVer').textContent=APP_VER;$$('input[name=fs]').forEach(x=>x.checked=+x.value===+store.get('fs',1));$('#setDlg').classList.remove('hidden')};
+$('#logView').onclick=()=>{const s=$('#logShow'),on=s.classList.toggle('hidden');if(!on){s.textContent=$('#log').textContent||'（暫時沒有記錄）';s.scrollTop=s.scrollHeight}$('#logView').textContent=on?'查看記錄':'收起記錄'};
+$('#logCopy').onclick=async()=>{const t=$('#log').textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){}}
+ $('#logMsg').textContent=ok?'已複製，可以貼到訊息中傳給開發者。':'未能自動複製，請按「查看記錄」後長按選取文字。'};
 $('#setOk').onclick=setClose;$('#setX').onclick=setClose;$('#setDlg').onclick=e=>{if(e.target===e.currentTarget)setClose()};
 
 /* ---------- 1 揀相 ---------- */
@@ -611,7 +618,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.35 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.36 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1629,7 +1636,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.35';
+const APP_VER='v0.36';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1670,6 +1677,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.36',items:['⚙ 設定新增「查看記錄」及「複製記錄」，遇到問題時方便傳給開發者']},
  {v:'v0.35',items:['版本號移到 ⚙ 設定視窗內，標題不會再斷成兩行']},
  {v:'v0.34',items:['右上角新增 ⚙ 設定，可調整字體大小（小／標準／大／特大）','拍照或選好相片後，畫面會自動捲動到相片，方便調整範圍','識字語言按鈕改為「中文／English」，中文模式仍可認出句子中的英文']},
  {v:'v0.33',items:['「校對文字」與「分為詞語／句子」合併成一頁，步驟由 4 步變成 3 步','每一行就是一題；每題右邊可直接分割（✂）、與下一題合併（⤵）、修改（✎）或刪除（✕）','分句方式、刪除重複項目及自己錄音都在同一頁','原有的默書記錄、錄音及設定全部保留']},
