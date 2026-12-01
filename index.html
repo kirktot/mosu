@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書星伴 DictaStar v0.34</title>
+<title>默書星伴 DictaStar v0.35</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.26.png">
@@ -29,7 +29,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:calc(17px*var(--fs,1))/1.55 "Nunito","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 .wrap{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) max(60px,env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
 header{display:flex;align-items:baseline;gap:10px;flex-wrap:nowrap;margin-bottom:14px}
-h1{font:700 clamp(30px,6vw,44px)/1.05 "LXGW WenKai TC",serif;margin:0;text-wrap:balance}
+h1{font:700 clamp(30px,6vw,44px)/1.05 "LXGW WenKai TC",serif;margin:0;white-space:nowrap}
 .ver{font-size:13px;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:1px 7px;transform:rotate(-4deg)}
 .steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none}
 .steps button{font:inherit;font-size:calc(15px*var(--fs,1));border:0;background:transparent;color:var(--soft);padding:8px 12px;border-radius:999px;min-height:44px;cursor:pointer}
@@ -145,7 +145,7 @@ textarea{width:100%;min-height:200px;font:calc(20px*var(--fs,1))/1.7 "LXGW WenKa
 .upd button{font:800 calc(15px*var(--fs,1)) "Nunito",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;border:2px solid var(--paper)}
 #updBtn{background:#ffd23f;color:#1d2a5c;border-color:#ffd23f}
 #updX{background:transparent;color:var(--paper)}
-.helpbtn{margin-left:auto;font:800 15px "Nunito",sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.helpbtn{margin-left:auto;white-space:nowrap;flex:none;font:800 15px "Nunito",sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .guide{position:fixed;inset:0;z-index:50;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 .gbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(520px,100%);height:min(900px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
 .ghead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
@@ -301,6 +301,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
  <div class="fsdemo">默書星伴　第一題：蘋果</div>
  <p class="small" style="margin:4px 0 0">設定只會儲存在這部裝置。</p>
  <div id="setMore"></div>
+ <p class="small" style="margin:14px 0 0;text-align:center">默書星伴 DictaStar <b id="setVer"></b>　<button class="linkbtn" id="setLog" type="button">更新記錄</button></p>
  <div class="row" style="margin-top:12px"><button class="btn main" id="setOk" type="button">完成</button></div>
 </div></div>
 <div class="dlg hidden" id="vDlg" role="dialog" aria-modal="true" aria-labelledby="vDlgT"><div class="dbox vdbox"><button class="dx" id="vX" type="button" aria-label="關閉">✕</button><h3 id="vDlgT">更多聲音</h3><p class="small" style="margin:0 0 8px">按聲音名稱即可選用；按「試聽」先聽聽。</p><ul class="vlist" id="vList"></ul></div></div>
@@ -335,7 +336,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書星伴</h1><span class="ver">v0.34</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button><button class="gearbtn" id="gearBtn" type="button" aria-label="設定" title="設定">⚙</button></header>
+<header><h1>默書星伴</h1><button class="helpbtn" id="helpBtn" type="button">使用說明</button><button class="gearbtn" id="gearBtn" type="button" aria-label="設定" title="設定">⚙</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -488,7 +489,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.34：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.35：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -521,7 +522,8 @@ function applyFs(v){v=+v||1;document.documentElement.style.setProperty('--fs',v)
 applyFs(store.get('fs',1));
 $$('input[name=fs]').forEach(x=>{x.checked=+x.value===+store.get('fs',1);x.onchange=()=>{store.set('fs',+x.value);applyFs(x.value)}});
 const setClose=()=>$('#setDlg').classList.add('hidden');
-$('#gearBtn').onclick=()=>{$$('input[name=fs]').forEach(x=>x.checked=+x.value===+store.get('fs',1));$('#setDlg').classList.remove('hidden')};
+$('#setLog').onclick=()=>{setClose();$('#logBtn').click()};
+$('#gearBtn').onclick=()=>{$('#setVer').textContent=APP_VER;$$('input[name=fs]').forEach(x=>x.checked=+x.value===+store.get('fs',1));$('#setDlg').classList.remove('hidden')};
 $('#setOk').onclick=setClose;$('#setX').onclick=setClose;$('#setDlg').onclick=e=>{if(e.target===e.currentTarget)setClose()};
 
 /* ---------- 1 揀相 ---------- */
@@ -609,7 +611,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.34 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.35 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1627,7 +1629,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.34';
+const APP_VER='v0.35';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1668,6 +1670,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.35',items:['版本號移到 ⚙ 設定視窗內，標題不會再斷成兩行']},
  {v:'v0.34',items:['右上角新增 ⚙ 設定，可調整字體大小（小／標準／大／特大）','拍照或選好相片後，畫面會自動捲動到相片，方便調整範圍','識字語言按鈕改為「中文／English」，中文模式仍可認出句子中的英文']},
  {v:'v0.33',items:['「校對文字」與「分為詞語／句子」合併成一頁，步驟由 4 步變成 3 步','每一行就是一題；每題右邊可直接分割（✂）、與下一題合併（⤵）、修改（✎）或刪除（✕）','分句方式、刪除重複項目及自己錄音都在同一頁','原有的默書記錄、錄音及設定全部保留']},
  {v:'v0.32',items:['精簡聲音選單：廣東話及英文各兩把聲音，另有普通話；不再列出普通話（中國）','其他聲音移到「更多聲音…」視窗，可逐一試聽及選用']},
