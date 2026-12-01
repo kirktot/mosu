@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>默書星伴 DictaStar v0.33</title>
+<title>默書星伴 DictaStar v0.34</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2a5c">
 <link rel="icon" type="image/png" href="icons/favicon-48_v0.26.png">
@@ -26,36 +26,36 @@
 --red:light-dark(#d23a2a,#ff7a66);--blue:light-dark(#2846c9,#8aa2ff);--blueSoft:light-dark(#e8edff,#232d55);--ok:light-dark(#1f8a4c,#5fd492)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(17px*var(--fs,1))/1.55 "Nunito","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 .wrap{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) max(60px,env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
-header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+header{display:flex;align-items:baseline;gap:10px;flex-wrap:nowrap;margin-bottom:14px}
 h1{font:700 clamp(30px,6vw,44px)/1.05 "LXGW WenKai TC",serif;margin:0;text-wrap:balance}
 .ver{font-size:13px;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:1px 7px;transform:rotate(-4deg)}
 .steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none}
-.steps button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--soft);padding:8px 12px;border-radius:999px;min-height:44px;cursor:pointer}
+.steps button{font:inherit;font-size:calc(15px*var(--fs,1));border:0;background:transparent;color:var(--soft);padding:8px 12px;border-radius:999px;min-height:44px;cursor:pointer}
 .steps button[aria-current=step]{background:var(--ink);color:var(--paper)}
 .steps button:disabled{opacity:.4;cursor:default}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);box-shadow:0 2px 0 var(--line)}
-h2{font:700 24px/1.2 "LXGW WenKai TC",serif;margin:0 0 6px}
-.hint{color:var(--soft);font-size:15px;margin:0 0 14px}
+h2{font:700 calc(24px*var(--fs,1))/1.2 "LXGW WenKai TC",serif;margin:0 0 6px}
+.hint{color:var(--soft);font-size:calc(15px*var(--fs,1));margin:0 0 14px}
 .drop{display:grid;place-items:center;text-align:center;gap:8px;border:2px dashed var(--line);border-radius:12px;min-height:220px;padding:18px;cursor:pointer;
  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
 .drop.over{border-color:var(--blue)}
 #crop{display:block;margin:0 auto;max-width:100%;max-height:80vh;border-radius:8px;box-shadow:0 4px 14px #0003;touch-action:none;cursor:crosshair}
 .recrow{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-2px 0 4px 2.2em}
-.recrow .sm{min-height:40px}.recrow .rst{font-size:14px;color:var(--soft)}.recrow .rst.ok{color:var(--ok);font-weight:700}
+.recrow .sm{min-height:40px}.recrow .rst{font-size:calc(14px*var(--fs,1));color:var(--soft)}.recrow .rst.ok{color:var(--ok);font-weight:700}
 .sm.recon{background:var(--red);color:#fff;border-color:var(--red)}
 .recbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:50;background:var(--paper);border:2px solid var(--red);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px #0004;max-width:560px;margin:0 auto}
-.recbar .recnow{font-weight:800;margin-bottom:8px}.recbar .recnow b{font-family:"LXGW WenKai TC",serif;font-size:22px}
+.recbar .recnow{font-weight:800;margin-bottom:8px}.recbar .recnow b{font-family:"LXGW WenKai TC",serif;font-size:calc(22px*var(--fs,1))}
 .recdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.25}}
 .cut{grid-column:1/-1;background:var(--blueSoft);border-radius:12px;padding:10px 12px;margin:2px 0 6px}
-.toks{display:flex;flex-wrap:wrap;align-items:center;row-gap:6px;font:26px/1.3 "LXGW WenKai TC",serif}
+.toks{display:flex;flex-wrap:wrap;align-items:center;row-gap:6px;font:calc(26px*var(--fs,1))/1.3 "LXGW WenKai TC",serif}
 .tk{white-space:pre}
 .gap{width:26px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0;color:var(--soft)}
 .gap::after{content:"";position:absolute;left:12px;top:6px;bottom:6px;border-left:2px dashed currentColor;opacity:.45}
 .gap:hover,.gap:focus-visible{color:var(--red)}.gap:hover::after,.gap:focus-visible::after{opacity:1;border-left-style:solid}
-.cut .row{margin-top:8px}.cut .btn{min-height:44px;font-size:15px;padding:6px 14px}
+.cut .row{margin-top:8px}.cut .btn{min-height:44px;font-size:calc(15px*var(--fs,1));padding:6px 14px}
 .ic.on{background:var(--blueSoft);color:var(--blue)}
 .ic.mg{color:var(--blue)}
 .drop svg{width:56px;height:56px;color:var(--blue)}
@@ -63,124 +63,124 @@ h2{font:700 24px/1.2 "LXGW WenKai TC",serif;margin:0 0 6px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
 .seg label{position:relative}
 .seg input{position:absolute;opacity:0}
-.seg span{display:block;padding:10px 14px;min-height:44px;cursor:pointer;font-size:16px}
+.seg span{display:block;padding:10px 14px;min-height:44px;cursor:pointer;font-size:calc(16px*var(--fs,1))}
 .seg input:checked+span{background:var(--blueSoft);color:var(--blue);font-weight:800}
 .seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:-3px}
-button.btn{font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+button.btn{font:inherit;font-weight:800;font-size:calc(17px*var(--fs,1));min-height:48px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 button.btn.main{background:var(--ink);color:var(--paper)}
 button.btn.red{border-color:var(--red);color:var(--red)}
 button.btn:disabled{opacity:.45;cursor:default}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .bar{height:10px;background:var(--grid);border-radius:99px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
-.status{font-size:15px;color:var(--soft);margin-top:6px;min-height:1.5em}
-textarea{width:100%;min-height:200px;font:20px/1.7 "LXGW WenKai TC",serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.status{font-size:calc(15px*var(--fs,1));color:var(--soft);margin-top:6px;min-height:1.5em}
+textarea{width:100%;min-height:200px;font:calc(20px*var(--fs,1))/1.7 "LXGW WenKai TC",serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px}
 .list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;counter-reset:n}
 .list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;counter-increment:n}
 .list li::before{content:counter(n);color:var(--red);font-weight:800;text-align:right}
-.list input{font:20px/1.4 "LXGW WenKai TC",serif;width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
-.ic{width:44px;height:44px;border:0;background:transparent;color:var(--soft);border-radius:10px;cursor:pointer;font-size:20px}
+.list input{font:calc(20px*var(--fs,1))/1.4 "LXGW WenKai TC",serif;width:100%;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.ic{width:44px;height:44px;border:0;background:transparent;color:var(--soft);border-radius:10px;cursor:pointer;font-size:calc(20px*var(--fs,1))}
 .ic:hover{background:var(--grid)}
 .ic svg{width:22px;height:22px}
-.tag{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.tag{font-size:calc(12px*var(--fs,1));color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 5px}
 .sheet{border-radius:12px;border:1px solid var(--line);padding:18px;min-height:230px;display:grid;place-items:center;text-align:center;
  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px}
-.count{font-size:15px;color:var(--soft)}
-.answer{font:700 clamp(30px,8vw,52px)/1.25 "LXGW WenKai TC",serif;color:var(--blue);min-height:1.3em;word-break:break-word}
+.count{font-size:calc(15px*var(--fs,1));color:var(--soft)}
+.answer{font:700 clamp(calc(30px*var(--fs,1)),8vw,52px)/1.25 "LXGW WenKai TC",serif;color:var(--blue);min-height:1.3em;word-break:break-word}
 .answer.hide{color:transparent;text-shadow:0 0 18px var(--soft);user-select:none}
 .speak{width:96px;height:96px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);cursor:pointer;display:grid;place-items:center;margin:10px auto}
 .speak svg{width:46px;height:46px}
 .speak.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.07)}}
 @media(prefers-reduced-motion:reduce){.speak.on{animation:none}}
-.type{width:100%;font:24px "LXGW WenKai TC",serif;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);text-align:center}
-.mark{font-weight:800;font-size:18px;min-height:1.6em}
+.type{width:100%;font:calc(24px*var(--fs,1)) "LXGW WenKai TC",serif;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);text-align:center}
+.mark{font-weight:800;font-size:calc(18px*var(--fs,1));min-height:1.6em}
 .mark.y{color:var(--ok)}.mark.n{color:var(--red)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px;font-size:calc(15px*var(--fs,1))}
 .opts label{display:grid;gap:4px}
 .opts select,.opts input[type=range]{font:inherit;min-height:44px;width:100%}
-.opts select{font-size:16px} /* iPhone：字體小於 16px 點選時會自動放大 */
+.opts select{font-size:calc(16px*var(--fs,1))} /* iPhone：字體小於 16px 點選時會自動放大 */
 .opts select{padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
 .chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
 .chk input{width:22px;height:22px}
 .result li{grid-template-columns:2.2em minmax(0,1fr) auto}
-.result .w{font:22px "LXGW WenKai TC",serif}
+.result .w{font:calc(22px*var(--fs,1)) "LXGW WenKai TC",serif}
 .hidden{display:none!important}
 .dbox.wn{text-align:left;display:flex;flex-direction:column;overflow:hidden}
 .dbox.wn h3{text-align:center}
 .wnbody{overflow:auto;-webkit-overflow-scrolling:touch;margin:6px 0 14px;flex:1 1 auto;min-height:0}
 .dbox.wn #newOk{flex:none}
-.wnbody h4{font:800 16px "Nunito",sans-serif;color:var(--red);margin:12px 0 4px}
+.wnbody h4{font:800 calc(16px*var(--fs,1)) "Nunito",sans-serif;color:var(--red);margin:12px 0 4px}
 .wnbody h4:first-child{margin-top:0}
 .wnbody ul{margin:0;padding-left:1.3em}.wnbody li{margin:3px 0;line-height:1.5}
 .ckbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
-.ckbar b{font-size:17px}
-.ckbar .btn{flex:0 0 auto!important;min-height:44px;font-size:15px}
+.ckbar b{font-size:calc(17px*var(--fs,1))}
+.ckbar .btn{flex:0 0 auto!important;min-height:44px;font-size:calc(15px*var(--fs,1))}
 .result3{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .result3 li{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}
 .result3 .n{color:var(--soft);font-weight:800;text-align:right}
-.result3 .w{font:22px/1.3 "LXGW WenKai TC",serif;word-break:break-word}
-.result3 .cnt{display:block;font:700 13px "Nunito",sans-serif;color:var(--red);margin-top:2px}
-.result3 button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font:800 26px/1 "Nunito",sans-serif;cursor:pointer;color:var(--soft)}
+.result3 .w{font:calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif;word-break:break-word}
+.result3 .cnt{display:block;font:700 calc(13px*var(--fs,1)) "Nunito",sans-serif;color:var(--red);margin-top:2px}
+.result3 button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font:800 calc(26px*var(--fs,1))/1 "Nunito",sans-serif;cursor:pointer;color:var(--soft)}
 .result3 .ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .result3 .ng[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .result3 li.r{border-color:var(--ok)}.result3 li.x{border-color:var(--red);background:light-dark(#fdecea,#3a2020)}
 .dlg{position:fixed;inset:0;z-index:55;background:rgba(10,15,40,.6);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:hidden}
 .dbox{position:relative;background:var(--paper);color:var(--ink);border-radius:18px;width:min(420px,100%);max-height:85vh;max-height:85dvh;overflow:auto;padding:22px 20px 18px;box-shadow:0 20px 60px #0006;text-align:center}
-.dx{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:var(--grid);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:1}
+.dx{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:var(--grid);color:var(--ink);font-size:calc(20px*var(--fs,1));line-height:1;cursor:pointer;z-index:1}
 .dbox h3{padding:0 40px}
-.dbox h3{font:700 26px/1.25 "LXGW WenKai TC",serif;margin:0 0 6px}
+.dbox h3{font:700 calc(26px*var(--fs,1))/1.25 "LXGW WenKai TC",serif;margin:0 0 6px}
 .dbox p{margin:0 0 16px;color:var(--soft)}
 .dbtns{display:grid;gap:10px}
 .dbtns .btn{width:100%}
 .dbtns .linkbtn{justify-self:center}
 .dcard .wl{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--grid)}
-.dcard .wl ol{margin:4px 0 0;padding-left:1.4em}.dcard .wl li{font:18px/1.6 "LXGW WenKai TC",serif}.dcard .wl b{color:var(--red);font:700 14px "Nunito",sans-serif;margin-left:6px}
+.dcard .wl ol{margin:4px 0 0;padding-left:1.4em}.dcard .wl li{font:calc(18px*var(--fs,1))/1.6 "LXGW WenKai TC",serif}.dcard .wl b{color:var(--red);font:700 calc(14px*var(--fs,1)) "Nunito",sans-serif;margin-left:6px}
 /* iPhone：快速按兩下不放大（保留雙指縮放）；拉框的相片另外設定為 none */
 *{touch-action:manipulation}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .dhead h2{margin:0}
 .dhead .btn{flex:0 0 auto!important}
 .upd{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--ink);color:var(--paper);font-weight:800;box-shadow:0 4px 16px #0004}
-.upd button{font:800 15px "Nunito",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;border:2px solid var(--paper)}
+.upd button{font:800 calc(15px*var(--fs,1)) "Nunito",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;border:2px solid var(--paper)}
 #updBtn{background:#ffd23f;color:#1d2a5c;border-color:#ffd23f}
 #updX{background:transparent;color:var(--paper)}
 .helpbtn{margin-left:auto;font:800 15px "Nunito",sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .guide{position:fixed;inset:0;z-index:50;background:rgba(10,15,40,.6);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 .gbox{background:var(--paper);color:var(--ink);border-radius:18px;width:min(520px,100%);height:min(900px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
 .ghead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
-.ghead b{font:700 20px "LXGW WenKai TC",serif}
-.gskip{font:700 15px "Nunito",sans-serif;border:0;background:none;color:var(--soft);min-height:44px;padding:0 6px;cursor:pointer}
+.ghead b{font:700 calc(20px*var(--fs,1)) "LXGW WenKai TC",serif}
+.gskip{font:700 calc(15px*var(--fs,1)) "Nunito",sans-serif;border:0;background:none;color:var(--soft);min-height:44px;padding:0 6px;cursor:pointer}
 .gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;min-height:0}
 .gtrack::-webkit-scrollbar{display:none}
 .gslide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;min-width:0;padding:0 16px}
 .gimg{flex:1;min-height:120px;position:relative;background:var(--grid);border-radius:12px;overflow:hidden}
 .gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .gtxt{padding:10px 2px 0}
-.gstep{font-weight:800;font-size:13px;color:var(--red)}
-.gtxt h3{font:700 22px/1.25 "LXGW WenKai TC",serif;margin:2px 0 4px}
-.gtxt p{margin:0;font-size:16px;line-height:1.55}
+.gstep{font-weight:800;font-size:calc(13px*var(--fs,1));color:var(--red)}
+.gtxt h3{font:700 calc(22px*var(--fs,1))/1.25 "LXGW WenKai TC",serif;margin:2px 0 4px}
+.gtxt p{margin:0;font-size:calc(16px*var(--fs,1));line-height:1.55}
 .gdots{display:flex;justify-content:center;gap:4px;padding:8px 0 0}
 .gdots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .gdots button::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--line)}
 .gdots button[aria-current=true]::after{background:var(--red);width:22px;border-radius:5px}
 .gfoot{display:flex;gap:10px;padding:6px 16px max(14px,env(safe-area-inset-bottom))}.gfoot .btn{flex:1}
-.gnever{padding:0 16px 12px;font-size:15px}
-@media(max-height:640px){.gtxt p{font-size:15px}.gtxt h3{font-size:19px}}
+.gnever{padding:0 16px 12px;font-size:calc(15px*var(--fs,1))}
+@media(max-height:640px){.gtxt p{font-size:calc(15px*var(--fs,1))}.gtxt h3{font-size:calc(19px*var(--fs,1))}}
 /* 安裝教學 */
 .ihead{gap:8px}.ihead b{flex:1;white-space:nowrap}
-@media(max-width:380px){.ihead b{font-size:18px}.itog button{padding:0 7px;font-size:13px}}
+@media(max-width:380px){.ihead b{font-size:calc(18px*var(--fs,1))}.itog button{padding:0 7px;font-size:calc(13px*var(--fs,1))}}
 .itog{display:flex;gap:2px;background:var(--grid);border-radius:10px;padding:3px}
-.itog button{font:700 14px "Nunito",sans-serif;border:0;background:none;color:var(--soft);min-height:36px;padding:0 10px;border-radius:8px;cursor:pointer}
+.itog button{font:700 calc(14px*var(--fs,1)) "Nunito",sans-serif;border:0;background:none;color:var(--soft);min-height:36px;padding:0 10px;border-radius:8px;cursor:pointer}
 .itog button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #0003}
-.ix{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--grid);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.ix{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--grid);color:var(--ink);font-size:calc(20px*var(--fs,1));line-height:1;cursor:pointer}
 .gimg svg.mock{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bob{animation:bob 1s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateX(-12px)}50%{transform:translateX(0)}}
 .pulse{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
 .gimg.ihtml{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
-.iurl{font:600 15px ui-monospace,monospace;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;width:100%;max-width:320px;user-select:all;-webkit-user-select:all}
+.iurl{font:600 calc(15px*var(--fs,1)) ui-monospace,monospace;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;width:100%;max-width:320px;user-select:all;-webkit-user-select:all}
 .harrow{width:54px;height:64px;color:var(--red);animation:hbob 1s ease-in-out infinite}@keyframes hbob{50%{transform:translateY(10px)}}
-button.btn.ibig{font-size:20px;min-height:60px;height:auto;flex:none;padding:0 28px;width:auto}
+button.btn.ibig{font-size:calc(20px*var(--fs,1));min-height:60px;height:auto;flex:none;padding:0 28px;width:auto}
 .icopied{min-height:22px;font-weight:700;color:var(--ok)}
 @media (prefers-reduced-motion:reduce){.bob,.pulse,.harrow{animation:none}}
 
@@ -188,8 +188,8 @@ button.btn.ibig{font-size:20px;min-height:60px;height:auto;flex:none;padding:0 2
 .result2 label{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--paper)}
 .result2 input{width:26px;height:26px;flex:none;accent-color:var(--red)}
 .result2 .n{color:var(--red);font-weight:800;min-width:1.6em;text-align:right}
-.result2 .w{font:22px/1.3 "LXGW WenKai TC",serif;flex:1;word-break:break-word}
-.result2 .tag{font-weight:800;font-size:14px;color:var(--red);visibility:hidden}
+.result2 .w{font:calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif;flex:1;word-break:break-word}
+.result2 .tag{font-weight:800;font-size:calc(14px*var(--fs,1));color:var(--red);visibility:hidden}
 .result2 label:has(input:checked){border-color:var(--red);background:light-dark(#fdecea,#3a2020)}
 .result2 label:has(input:checked) .tag{visibility:visible}
 .dcard .btn.retry{border-color:var(--red);color:var(--red)}
@@ -197,12 +197,12 @@ button.btn.ibig{font-size:20px;min-height:60px;height:auto;flex:none;padding:0 2
 .lhead h2{margin:0}
 .dlist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .dcard{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper)}
-.dname{font:700 22px/1.3 "LXGW WenKai TC",serif;margin:0 0 2px;word-break:break-word}
-.dmeta{font-size:14px;color:var(--soft)}
+.dname{font:700 calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif;margin:0 0 2px;word-break:break-word}
+.dmeta{font-size:calc(14px*var(--fs,1));color:var(--soft)}
 .dcard .row{margin-top:10px}
-.dcard .btn{font-size:15px;min-height:44px;padding:6px 14px}
-.dcard .btn.main{font-size:17px}
-.dren{display:flex;gap:6px;margin:0 0 4px}.dren input{flex:1;font:20px "LXGW WenKai TC",serif;min-height:44px;padding:4px 10px;border:1.5px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink)}
+.dcard .btn{font-size:calc(15px*var(--fs,1));min-height:44px;padding:6px 14px}
+.dcard .btn.main{font-size:calc(17px*var(--fs,1))}
+.dren{display:flex;gap:6px;margin:0 0 4px}.dren input{flex:1;font:calc(20px*var(--fs,1)) "LXGW WenKai TC",serif;min-height:44px;padding:4px 10px;border:1.5px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink)}
 .empty{text-align:center;padding:28px 10px;color:var(--soft);border:2px dashed var(--line);border-radius:14px}
 .pickrow{margin:4px 0 12px}
 label.btn.pick{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 160px;cursor:pointer}
@@ -213,18 +213,18 @@ label.btn.main{background:var(--ink);color:var(--paper)}
 .vrow{display:flex;gap:6px;align-items:center}
 .vbox{display:flex;flex-direction:column;gap:2px}.vbox .vmore{align-self:flex-start;min-height:36px}
 .vdbox{text-align:left}.vlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.vlist li{display:flex;gap:6px;align-items:center}.vlist .vpick{flex:1;text-align:left;min-height:48px;font-size:16px}
+.vlist li{display:flex;gap:6px;align-items:center}.vlist .vpick{flex:1;text-align:left;min-height:48px;font-size:calc(16px*var(--fs,1))}
 .vlist .vpick[aria-current=true]{background:var(--blueSoft);border-color:var(--blue,#2846c9)}
-.vlist .vg{font-weight:800;margin:10px 0 2px;font-size:15px;color:var(--soft)}.vrow select{flex:1;min-width:0}
-.try{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;flex:none}
-.vtip{background:light-dark(#fff4d6,#3d3317);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink)}
-.vhelp summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}.vhelp ol{margin:6px 0 4px;padding-left:22px;line-height:1.6;font-size:15px}.vhelp p{margin:4px 0}
+.vlist .vg{font-weight:800;margin:10px 0 2px;font-size:calc(15px*var(--fs,1));color:var(--soft)}.vrow select{flex:1;min-width:0}
+.try{font:700 calc(14px*var(--fs,1)) "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer;flex:none}
+.vtip{background:light-dark(#fff4d6,#3d3317);border-radius:10px;padding:8px 12px;font-size:calc(14px*var(--fs,1));color:var(--ink)}
+.vhelp summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}.vhelp ol{margin:6px 0 4px;padding-left:22px;line-height:1.6;font-size:calc(15px*var(--fs,1))}.vhelp p{margin:4px 0}
 .setbox{border:1.5px solid var(--line);border-radius:12px;padding:6px 14px 12px}
 .setbox summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
 .setbox .opts{margin-top:6px}
 .autorow{margin-top:14px}
-button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
-.cd{min-height:1.6em;font-size:16px;color:var(--soft);font-weight:700}
+button.btn.big{font-size:calc(20px*var(--fs,1));min-height:56px;padding:10px 26px}
+.cd{min-height:1.6em;font-size:calc(16px*var(--fs,1));color:var(--soft);font-weight:700}
 .cdbox{position:relative;width:150px;height:150px;margin:4px auto 8px}
 .cdbox svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .cdbox circle{fill:none;stroke-width:9}
@@ -232,47 +232,47 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 .cdbox .arc{stroke:var(--blue);stroke-linecap:round;stroke-dasharray:326.73;transition:stroke-dashoffset .2s linear}
 .cdbox.paused .arc{stroke:var(--soft)}
 .cdin{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
-.cdlab{font-size:16px;font-weight:800;color:var(--soft);margin-bottom:4px}
-.cdnum{font:800 60px/1 "Nunito",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
-.cdunit{font-size:14px;color:var(--soft);margin-top:2px}
+.cdlab{font-size:calc(16px*var(--fs,1));font-weight:800;color:var(--soft);margin-bottom:4px}
+.cdnum{font:800 calc(60px*var(--fs,1))/1 "Nunito",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.cdunit{font-size:calc(14px*var(--fs,1));color:var(--soft);margin-top:2px}
 @media(prefers-reduced-motion:reduce){.cdbox .arc{transition:none}}
-.proof{font:24px/2.15 "LXGW WenKai TC",serif;letter-spacing:.1em;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:160px;white-space:pre-wrap;word-break:break-word}
+.proof{font:calc(24px*var(--fs,1))/2.15 "LXGW WenKai TC",serif;letter-spacing:.1em;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:160px;white-space:pre-wrap;word-break:break-word}
 .ch{cursor:pointer;border-radius:4px;padding:1px 1px;-webkit-tap-highlight-color:transparent}
 .ch:hover{background:var(--grid)}
 .sus{background:light-dark(#fde7e3,#4a2622);border-bottom:2.5px solid var(--red)}
 .ch.on{outline:3px solid var(--blue);outline-offset:1px;background:var(--blueSoft)}
 .ptools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
-.susn{color:var(--red);font-size:15px}
+.susn{color:var(--red);font-size:calc(15px*var(--fs,1))}
 .proof{white-space:normal}
 .pline{position:relative;padding-right:96px;min-height:52px;white-space:pre-wrap;word-break:break-word}
 .lbtns{position:absolute;right:0;top:6px;display:flex;gap:6px}
-.ledit{width:42px;height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--soft);font-size:18px;line-height:1;cursor:pointer;letter-spacing:normal}
+.ledit{width:42px;height:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--soft);font-size:calc(18px*var(--fs,1));line-height:1;cursor:pointer;letter-spacing:normal}
 .ledit:hover{border-color:var(--blue);color:var(--blue)}
 .ldel{color:var(--red)}.ldel:hover{border-color:var(--red);color:var(--red)}
 .pline.editing{padding-right:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;letter-spacing:normal;margin:6px 0 10px}
-.pline .lin{flex:1 1 100%;font:22px/1.4 "LXGW WenKai TC",serif;min-height:52px;padding:6px 10px;border:2px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
-.pline.editing .sm{font:700 15px "Nunito",sans-serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pline .lin{flex:1 1 100%;font:calc(22px*var(--fs,1))/1.4 "LXGW WenKai TC",serif;min-height:52px;padding:6px 10px;border:2px solid var(--blue);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.pline.editing .sm{font:700 calc(15px*var(--fs,1)) "Nunito",sans-serif;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
 .pline.editing .sm[data-lok]{background:var(--ink);color:var(--paper)}
 .ptail{justify-content:space-between}
-.linkbtn{font:700 15px "Nunito",sans-serif;border:0;background:none;color:var(--blue);text-decoration:underline;min-height:44px;cursor:pointer;padding:0 4px}
+.linkbtn{font:700 calc(15px*var(--fs,1)) "Nunito",sans-serif;border:0;background:none;color:var(--blue);text-decoration:underline;min-height:44px;cursor:pointer;padding:0 4px}
 .pick{letter-spacing:normal}
 .pick .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
-.pick .plab{flex-basis:100%;font-size:13px;font-weight:700;color:var(--soft);margin-top:4px}
-.pick .pctx{flex-basis:100%;font:22px/1.3 "LXGW WenKai TC",serif}
-.pick .pun{font:24px/1 "LXGW WenKai TC",serif;min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pick .plab{flex-basis:100%;font-size:calc(13px*var(--fs,1));font-weight:700;color:var(--soft);margin-top:4px}
+.pick .pctx{flex-basis:100%;font:calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif}
+.pick .pun{font:calc(24px*var(--fs,1))/1 "LXGW WenKai TC",serif;min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
 .pick .sm.red{border-color:var(--red);color:var(--red)}
-.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border-radius:12px;background:var(--blueSoft);font:16px/1.4 "Nunito",sans-serif;white-space:normal}
-.pick .alt{font:24px/1 "LXGW WenKai TC",serif;min-width:48px;min-height:48px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border-radius:12px;background:var(--blueSoft);font:calc(16px*var(--fs,1))/1.4 "Nunito",sans-serif;white-space:normal}
+.pick .alt{font:calc(24px*var(--fs,1))/1 "LXGW WenKai TC",serif;min-width:48px;min-height:48px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
 .pick .alt:hover{border-color:var(--blue)}
-.pick .sm{font:700 14px "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
-.pick input{font:20px "LXGW WenKai TC",serif;width:5em;min-height:44px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.pick .sm{font:700 calc(14px*var(--fs,1)) "Nunito",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:10px;cursor:pointer}
+.pick input{font:calc(20px*var(--fs,1)) "LXGW WenKai TC",serif;width:5em;min-height:44px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
 #susN{color:var(--red)}
 #diag{margin-top:12px}#diag summary{cursor:pointer;min-height:32px}
-#log{max-height:200px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--grid);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all}
-.small{font-size:13px;color:var(--soft)}
+#log{max-height:200px;overflow:auto;font:calc(12px*var(--fs,1))/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--grid);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all}
+.small{font-size:calc(13px*var(--fs,1));color:var(--soft)}
 /* 分句標示：由同一句分出來的題目用同一種顏色 */
 .pline.gp{background:var(--gb);box-shadow:inset 6px 0 0 var(--gc);border-radius:10px;padding-left:12px}
-.pline .pnum{display:inline-block;min-width:1.6em;color:var(--red);font:700 16px "Nunito",sans-serif;vertical-align:middle}
+.pline .pnum{display:inline-block;min-width:1.6em;color:var(--red);font:700 calc(16px*var(--fs,1)) "Nunito",sans-serif;vertical-align:middle}
 .pline{padding-right:200px}.lbtns{flex-wrap:nowrap}
 @media(max-width:600px){.pline{padding-right:0;padding-bottom:48px}.lbtns{top:auto;bottom:2px;right:0}}
 .pcut{margin:2px 0 10px;padding:8px 10px;border-radius:12px;background:var(--blueSoft)}
@@ -287,9 +287,22 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
 .list li.gc2{--gb:light-dark(#fdebd8,#46301a);--gc:light-dark(#e08a2e,#ffb366)}
 .list li.gc3{--gb:light-dark(#efe5fb,#33264a);--gc:light-dark(#9466d6,#c3a0ff)}
 @media(max-width:600px){.list li{grid-template-columns:1.8em minmax(0,1fr) auto auto auto}.list li .ic{width:40px}.list li .up{display:none}button.btn{flex:1 1 auto}}
+
+/* 設定 */
+.gearbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0;align-self:center}
+.fsdemo{margin:12px 0 4px;padding:12px;border-radius:12px;background:var(--grid);font-family:"LXGW WenKai TC",serif;font-size:calc(22px*var(--fs,1));text-align:center}
+html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-s textarea{font-size:16px!important} /* 避免 iPhone 輸入時自動放大 */
 </style>
 </head>
 <body>
+<div class="dlg hidden" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="dbox" style="text-align:left"><button class="dx" id="setX" type="button" aria-label="關閉">✕</button><h3 id="setT">設定</h3>
+ <div style="font-weight:800;margin:6px 0">字體大小</div>
+ <div class="seg" role="radiogroup" aria-label="字體大小"><label><input type="radio" name="fs" value="0.9"><span>小</span></label><label><input type="radio" name="fs" value="1" checked><span>標準</span></label><label><input type="radio" name="fs" value="1.15"><span>大</span></label><label><input type="radio" name="fs" value="1.3"><span>特大</span></label></div>
+ <div class="fsdemo">默書星伴　第一題：蘋果</div>
+ <p class="small" style="margin:4px 0 0">設定只會儲存在這部裝置。</p>
+ <div id="setMore"></div>
+ <div class="row" style="margin-top:12px"><button class="btn main" id="setOk" type="button">完成</button></div>
+</div></div>
 <div class="dlg hidden" id="vDlg" role="dialog" aria-modal="true" aria-labelledby="vDlgT"><div class="dbox vdbox"><button class="dx" id="vX" type="button" aria-label="關閉">✕</button><h3 id="vDlgT">更多聲音</h3><p class="small" style="margin:0 0 8px">按聲音名稱即可選用；按「試聽」先聽聽。</p><ul class="vlist" id="vList"></ul></div></div>
 <div class="recbar hidden" id="recBar" role="region" aria-label="錄音中"><div class="recnow"><span class="recdot"></span><span id="recNow"></span></div><div class="row" style="margin:0"><button class="btn main" id="recNext" type="button">下一題 ▶</button><button class="btn" id="recEnd" type="button">■ 停止</button></div></div>
 <div class="dlg hidden" id="ckDlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
@@ -322,7 +335,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
 </div>
 <div class="wrap">
-<header><h1>默書星伴</h1><span class="ver">v0.33</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button></header>
+<header><h1>默書星伴</h1><span class="ver">v0.34</span><button class="helpbtn" id="helpBtn" type="button">使用說明</button><button class="gearbtn" id="gearBtn" type="button" aria-label="設定" title="設定">⚙</button></header>
 <ol class="steps" id="steps">
  <li><button data-go="0" aria-current="step">我的默書</button></li>
  <li><button data-go="1">1 拍照</button></li>
@@ -363,7 +376,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
  </div>
  <div class="row">
   <div class="seg" role="radiogroup" aria-label="文字語言">
-   <label><input type="radio" name="lang" value="chi" checked><span>中文／中英混合</span></label>
+   <label><input type="radio" name="lang" value="chi" checked><span>中文</span></label>
    <label><input type="radio" name="lang" value="eng"><span>English</span></label>
   </div>
   <span class="small">純英文默書請選「English」，標點和空格會較準確</span>
@@ -475,7 +488,7 @@ button.btn.big{font-size:20px;min-height:56px;padding:10px 26px}
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.33：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.34：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -503,6 +516,13 @@ function go(n){
  store.set('step',n); scrollTo({top:0,behavior:'smooth'});
 }
 $$('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+/* ---------- ⚙ 設定：字體大小 ---------- */
+function applyFs(v){v=+v||1;document.documentElement.style.setProperty('--fs',v);document.documentElement.classList.toggle('fs-s',v<1)}
+applyFs(store.get('fs',1));
+$$('input[name=fs]').forEach(x=>{x.checked=+x.value===+store.get('fs',1);x.onchange=()=>{store.set('fs',+x.value);applyFs(x.value)}});
+const setClose=()=>$('#setDlg').classList.add('hidden');
+$('#gearBtn').onclick=()=>{$$('input[name=fs]').forEach(x=>x.checked=+x.value===+store.get('fs',1));$('#setDlg').classList.remove('hidden')};
+$('#setOk').onclick=setClose;$('#setX').onclick=setClose;$('#setDlg').onclick=e=>{if(e.target===e.currentTarget)setClose()};
 
 /* ---------- 1 揀相 ---------- */
 function loadFile(f){
@@ -516,6 +536,7 @@ function loadFile(f){
   sel={x:c.width*.08,y:c.height*.08,w:c.width*.84,h:c.height*.84}; // 預設方框：只需調整，不用由零開始拉
   $('#drop').classList.add('hidden'); $('#cropBox').classList.remove('hidden'); drawCrop();
   $('#ocrBtn').disabled=false; $('#status').textContent='相片已準備好。請調整方框，框住要默寫的部分，然後按「識別文字」。';
+  setTimeout(()=>{const b=$('#cropBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})},120); // 自動捲動到相片
  };
  img.src=url;
 }
@@ -588,7 +609,7 @@ function setBar(p,t){$('#bar i').style.width=Math.round(p*100)+'%'; if(t)$('#sta
 /* 記錄：出事時可以複製俾開發者睇 */
 const t0=Date.now();
 function log(s){const p=$('#log');p.textContent+=`[${((Date.now()-t0)/1000).toFixed(1)}s] ${s}\n`;p.scrollTop=p.scrollHeight}
-log(`版本 v0.33 · ${location.protocol} · ${navigator.userAgent}`);
+log(`版本 v0.34 · ${location.protocol} · ${navigator.userAgent}`);
 
 /* ===== 識字引擎：PaddleOCR（繁體 PP-OCRv3）+ onnxruntime-web，全部喺本機運算 =====
    實測真實默書紙 24 個詞語：Tesseract 19–20 → PaddleOCR 21，而且每個字有把握度同候選字 */
@@ -1606,7 +1627,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.33';
+const APP_VER='v0.34';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1647,6 +1668,7 @@ addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
 const CHANGELOG=[
+ {v:'v0.34',items:['右上角新增 ⚙ 設定，可調整字體大小（小／標準／大／特大）','拍照或選好相片後，畫面會自動捲動到相片，方便調整範圍','識字語言按鈕改為「中文／English」，中文模式仍可認出句子中的英文']},
  {v:'v0.33',items:['「校對文字」與「分為詞語／句子」合併成一頁，步驟由 4 步變成 3 步','每一行就是一題；每題右邊可直接分割（✂）、與下一題合併（⤵）、修改（✎）或刪除（✕）','分句方式、刪除重複項目及自己錄音都在同一頁','原有的默書記錄、錄音及設定全部保留']},
  {v:'v0.32',items:['精簡聲音選單：廣東話及英文各兩把聲音，另有普通話；不再列出普通話（中國）','其他聲音移到「更多聲音…」視窗，可逐一試聽及選用']},
  {v:'v0.31',items:['「分為詞語／句子」頁：用「✂ 分割」切開的題目會以顏色標示，同一句分出來的題目顏色相同','標示會隨默書記錄儲存']},
