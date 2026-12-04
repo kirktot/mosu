@@ -197,6 +197,21 @@ button.btn.ibig{font-size:calc(20px*var(--fs,1));min-height:60px;height:auto;fle
 .lhead h2{margin:0}
 .dlist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .dcard{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper)}
+.dtools{display:grid;gap:8px;margin:0 0 12px}
+#dq{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:max(16px,calc(16px*var(--fs,1)))}
+.dfil{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fchip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:calc(14px*var(--fs,1));cursor:pointer;min-height:36px}
+.fchip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.dsort{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:calc(14px*var(--fs,1));color:var(--soft)}
+.dsort select{padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:max(16px,calc(15px*var(--fs,1)))}
+.sbadge{display:inline-block;font-weight:800;font-size:calc(12px*var(--fs,1));line-height:1;padding:5px 8px;border-radius:999px;margin:0 6px 4px 0;vertical-align:middle;background:var(--grid);color:var(--ink)}
+.sbadge.zh{background:light-dark(#ffe3dd,#4a2620);color:light-dark(#a3271a,#ffb4a6)}.sbadge.en{background:var(--blueSoft);color:var(--blue)}
+.sbadge.pth{background:light-dark(#dcf3e5,#1d3d2b);color:var(--ok)}
+.sbadge.due{background:light-dark(#fff1c7,#4a3d12);color:light-dark(#7a5a00,#ffd86b)}.sbadge.past{background:var(--grid);color:var(--soft)}
+.dsec{font-weight:800;color:var(--soft);margin:4px 2px -4px;font-size:calc(14px*var(--fs,1));list-style:none}
+.dorg{margin-top:10px;padding:12px;border-radius:12px;background:var(--grid);display:grid;gap:10px}
+.dorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dorow>b{min-width:5em}
+.dorow input[type=date]{padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:max(16px,calc(15px*var(--fs,1)))}
 .dname{font:700 calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif;margin:0 0 2px;word-break:break-word}
 .dmeta{font-size:calc(14px*var(--fs,1));color:var(--soft)}
 .dcard .row{margin-top:10px}
@@ -305,6 +320,11 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
  <div class="row" style="margin:0"><button class="btn" id="logView" type="button">查看記錄</button><button class="btn" id="logCopy" type="button">複製記錄</button></div>
  <pre id="logShow" class="hidden" style="max-height:220px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--grid);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all;margin:8px 0 0"></pre>
  <p class="small" id="logMsg" style="margin:4px 0 0"></p>
+ <div style="font-weight:800;margin:14px 0 6px">備份及還原</div>
+ <p class="small" style="margin:0 0 6px">默書記錄只存在這部裝置。換機或清除資料前，請先匯出備份檔案；在新裝置按「匯入備份」即可還原（包括家長錄音）。</p>
+ <div class="row" style="margin:0"><button class="btn" id="bkOut" type="button">匯出備份</button><button class="btn" id="bkIn" type="button">匯入備份</button></div>
+ <input type="file" id="bkFile" accept=".json,application/json" hidden>
+ <p class="small" id="bkMsg" style="margin:4px 0 0"></p>
  <div id="setMore"></div>
  <p class="small" style="margin:14px 0 0;text-align:center">默書星伴 DictaStar <b id="setVer"></b>　<button class="linkbtn" id="setLog" type="button">更新記錄</button></p>
  <div class="row" style="margin-top:12px"><button class="btn main" id="setOk" type="button">完成</button></div>
@@ -352,7 +372,12 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
 
 <section class="card" id="s0">
  <div class="lhead"><h2>我的默書</h2><button class="btn main" id="newBtn">＋ 新增默書</button></div>
- <p class="small" style="margin:4px 0 12px">默書記錄只儲存在此裝置的瀏覽器內，不會上傳。</p>
+ <p class="small" style="margin:4px 0 12px">默書記錄只儲存在此裝置的瀏覽器內，不會上傳。換機或清除資料前，可在 ⚙ 設定匯出備份。</p>
+ <div class="dtools hidden" id="dtools">
+  <input type="search" id="dq" placeholder="搜尋默書名稱或題目…" aria-label="搜尋默書" autocomplete="off">
+  <div class="dfil" id="dfil" role="group" aria-label="科目"></div>
+  <div class="dsort"><label for="dsort">排序</label><select id="dsort"><option value="used">最近使用</option><option value="created">建立日期</option><option value="name">名稱</option><option value="due">默書日期</option></select></div>
+ </div>
  <div id="installTip" class="vtip hidden"></div>
  <ul class="dlist" id="dlist"></ul>
  <div class="row" style="justify-content:center;margin-top:14px"><button class="linkbtn" id="instBtn" type="button">安裝教學</button><button class="linkbtn" id="logBtn" type="button">更新記錄</button></div>
@@ -494,7 +519,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.36：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.37：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -1492,7 +1517,7 @@ function requestPersist(){
 function saveCurrent(){
  gfix(); const pr=items.map((s,i)=>[s.trim(),grp[i]||0]).filter(x=>x[0]), its=pr.map(x=>x[0]); if(!its.length) return;
  const L=lists(), now=Date.now(); let rec=L.find(r=>r.id===curId);
- if(!rec){rec={id:'d'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,nameAuto:true};L.unshift(rec);curId=rec.id;store._set('cur',curId);requestPersist();log('已建立新的默書記錄')}
+ if(!rec){rec={id:'d'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,nameAuto:true,subj:guessSubj(its)};L.unshift(rec);curId=rec.id;store._set('cur',curId);requestPersist();log('已建立新的默書記錄')}
  rec.items=its; rec.grp=pr.map(x=>x[1]); rec.raw=$('#raw').value; rec.updated=now; if(rec.nameAuto) rec.name=autoName(rec);
  saveLists(L);
 }
@@ -1501,20 +1526,62 @@ let renaming=null, delAsk=null;
 const wrongOf=r=>(r.wrong||[]).filter(t=>r.items.includes(t));
 const wcOf=r=>Object.entries(r.wrongCount||{}).filter(([t,n])=>n>0&&r.items.includes(t)).sort((a,b)=>b[1]-a[1]);
 let wlogOpen=null;
-function renderList(){
- const L=lists().sort((a,b)=>b.updated-a.updated);
- $('#dlist').innerHTML=L.length?L.map(r=>`<li class="dcard" data-id="${esc(r.id)}">`+
-  (renaming===r.id?`<div class="dren"><input id="renIn" value="${esc(r.name)}" aria-label="默書名稱"><button class="btn main" data-act="renok">儲存</button></div>`:`<p class="dname">${esc(r.name)}</p>`)+
+const SUBJ={zh:'中文',en:'英文',pth:'普通話',other:'其他'};
+function guessSubj(its){const t=(its||[]).join('');const en=(t.match(/[A-Za-z]/g)||[]).length,zh=(t.match(/[㐀-鿿]/g)||[]).length;return en>zh?'en':'zh'}
+const subjOf=r=>SUBJ[r.subj]?r.subj:guessSubj(r.items);
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const dueDays=r=>{if(!r.due)return null;const [y,m,d]=r.due.split('-').map(Number);return Math.round((new Date(y,m-1,d).getTime()-today0())/864e5)};
+function dueBadge(r){const n=dueDays(r);if(n==null)return '';const [,mm,dd]=r.due.split('-'),md=`${+mm}月${+dd}日`;
+ if(n<0)return `<span class="sbadge past">已於 ${md} 默書</span>`;
+ return `<span class="sbadge due">${n===0?'今日默書':n===1?'明日默書':n+' 日後默書'}（${md}）</span>`}
+let dq='', dSubj='all', orgOpen=null;
+function renderTools(all){
+ $('#dtools').classList.toggle('hidden',!all.length);
+ const act=all.filter(r=>!r.arch), arch=all.length-act.length, cnt=k=>act.filter(r=>subjOf(r)===k).length;
+ const chips=[['all','全部',act.length],...Object.keys(SUBJ).map(k=>[k,SUBJ[k],cnt(k)]).filter(x=>x[2]||dSubj===x[0])];
+ if(arch||dSubj==='arch')chips.push(['arch','已封存',arch]);
+ $('#dfil').innerHTML=chips.map(([k,t,n])=>`<button class="fchip" type="button" data-f="${k}" aria-pressed="${dSubj===k}">${t} ${n}</button>`).join('');
+ $('#dsort').value=store.get('dsort','used');
+}
+function cardHTML(r){
+ return `<li class="dcard" data-id="${esc(r.id)}">`+
+  (renaming===r.id?`<div class="dren"><input id="renIn" value="${esc(r.name)}" aria-label="默書名稱"><button class="btn main" data-act="renok">儲存</button></div>`:`<div><span class="sbadge ${subjOf(r)}">${SUBJ[subjOf(r)]}</span>${dueBadge(r)}${r.arch?'<span class="sbadge past">已封存</span>':''}</div><p class="dname">${esc(r.name)}</p>`)+
   `<div class="dmeta">${r.items.length} 題 · 更新於 ${fmtTime(r.updated)}</div>`+
-  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button>`+(wrongOf(r).length?`<button class="btn retry" data-act="retry">重默上次錯的 ${wrongOf(r).length} 題</button>`:'')+(wcOf(r).length?`<button class="btn" data-act="wlog" aria-expanded="${wlogOpen===r.id}">默錯記錄</button>`:'')+`<button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="ren">重新命名</button>`+
-  (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div>`+
-  (wlogOpen===r.id&&wcOf(r).length?`<div class="wl"><b style="margin:0;color:var(--ink)">默錯次數（最多的排前）</b><ol>${wcOf(r).map(([t,n])=>`<li>${esc(t)}<b>${n} 次</b></li>`).join('')}</ol></div>`:'')+`</li>`).join('')
-  :'<li class="empty">尚未有默書記錄。<br>按「＋ 新增默書」，拍下默書範圍便可開始。</li>';
+  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button>`+(wrongOf(r).length?`<button class="btn retry" data-act="retry">重默上次錯的 ${wrongOf(r).length} 題</button>`:'')+(wcOf(r).length?`<button class="btn" data-act="wlog" aria-expanded="${wlogOpen===r.id}">默錯記錄</button>`:'')+`<button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="org" aria-expanded="${orgOpen===r.id}">整理 ▾</button></div>`+
+  (orgOpen===r.id?`<div class="dorg">`+
+   `<div class="dorow"><b>科目</b>${Object.keys(SUBJ).map(k=>`<button class="fchip" type="button" data-act="subj" data-v="${k}" aria-pressed="${subjOf(r)===k}">${SUBJ[k]}</button>`).join('')}</div>`+
+   `<div class="dorow"><b>默書日期</b><input type="date" data-due value="${esc(r.due||'')}" aria-label="默書日期">${r.due?'<button class="linkbtn" data-act="dueclr" type="button">清除</button>':''}</div>`+
+   `<div class="row" style="margin:0"><button class="btn" data-act="ren">重新命名</button><button class="btn" data-act="arch">${r.arch?'取消封存':'封存'}</button>`+
+   (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div></div>`:'')+
+  (wlogOpen===r.id&&wcOf(r).length?`<div class="wl"><b style="margin:0;color:var(--ink)">默錯次數（最多的排前）</b><ol>${wcOf(r).map(([t,n])=>`<li>${esc(t)}<b>${n} 次</b></li>`).join('')}</ol></div>`:'')+`</li>`;
+}
+function renderList(){
+ const all=lists(); renderTools(all);
+ const q=dq.trim().toLowerCase(), srt=store.get('dsort','used');
+ let L=all.filter(r=>dSubj==='arch'?r.arch:!r.arch).filter(r=>dSubj==='all'||dSubj==='arch'||subjOf(r)===dSubj)
+  .filter(r=>!q||String(r.name).toLowerCase().includes(q)||r.items.some(t=>String(t).toLowerCase().includes(q)));
+ const by={used:(a,b)=>(b.used||b.updated)-(a.used||a.updated),created:(a,b)=>b.created-a.created,name:(a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'),
+  due:(a,b)=>{const x=dueDays(a),y=dueDays(b);if(x==null&&y==null)return b.updated-a.updated;if(x==null)return 1;if(y==null)return -1;if((x<0)!==(y<0))return x<0?1:-1;return x<0?y-x:x-y}};
+ L.sort(by[srt]||by.used);
+ let html='';
+ if(!all.length) html='<li class="empty">尚未有默書記錄。<br>按「＋ 新增默書」，拍下默書範圍便可開始。</li>';
+ else if(!L.length) html=`<li class="empty">${q?'找不到符合「'+esc(dq.trim())+'」的默書。':'這個分類暫時沒有默書。'}</li>`;
+ else if(srt!=='due'&&dSubj!=='arch'){
+  const up=L.filter(r=>{const n=dueDays(r);return n!=null&&n>=0}).sort((a,b)=>dueDays(a)-dueDays(b)), rest=L.filter(r=>!up.includes(r));
+  html=up.length?`<li class="dsec">即將默書</li>${up.map(cardHTML).join('')}${rest.length?'<li class="dsec">其他默書</li>':''}${rest.map(cardHTML).join('')}`:L.map(cardHTML).join('');
+ } else html=L.map(cardHTML).join('');
+ $('#dlist').innerHTML=html;
  if(renaming){const i=$('#renIn');if(i){i.focus();i.select()}}
 }
+$('#dq').oninput=e=>{dq=e.target.value;renderList()};
+$('#dsort').onchange=e=>{store.set('dsort',e.target.value);renderList()};
+$('#dfil').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;dSubj=b.dataset.f;renderList()};
+function updRec(id,fn){const L=lists(),r=L.find(x=>x.id===id);if(r){fn(r);saveLists(L)}renderList()}
+$('#dlist').addEventListener('change',e=>{const i=e.target.closest('[data-due]');if(!i)return;const id=i.closest('.dcard').dataset.id;updRec(id,r=>{if(i.value)r.due=i.value;else delete r.due})});
 function openRec(id,step){
  const rec=lists().find(r=>r.id===id); if(!rec)return;
  curId=id; store._set('cur',id);
+ if(step===4){const L=lists(),x=L.find(r=>r.id===id);if(x){x.used=Date.now();saveLists(L)}}
  items=rec.items.slice(); store._set('items',items); grp=(rec.grp&&rec.grp.length===items.length)?rec.grp.slice():items.map(()=>0); store._set('grp',grp);
  $('#raw').value=rec.items.join('\n'); store._set('raw',$('#raw').value); lineGrp=(rec.grp&&rec.grp.length===rec.items.length)?rec.grp.slice():rec.items.map(()=>0); lgFix();
  checks=[]; undo=[]; pUndo=[]; openAt=-1; $('#undoBtn').disabled=true; openCut=-1;
@@ -1526,6 +1593,10 @@ $('#dlist').onclick=e=>{
  else if(a==='retry'){const r=lists().find(x=>x.id===id);openRec(id,4);if(r)startDictation(wrongOf(r))}
  else if(a==='edit')openRec(id,3);
  else if(a==='wlog'){wlogOpen=wlogOpen===id?null:id;renderList()}
+ else if(a==='org'){orgOpen=orgOpen===id?null:id;delAsk=null;renaming=null;renderList()}
+ else if(a==='subj'){updRec(id,r=>{r.subj=b.dataset.v})}
+ else if(a==='dueclr'){updRec(id,r=>{delete r.due})}
+ else if(a==='arch'){orgOpen=null;updRec(id,r=>{if(r.arch)delete r.arch;else r.arch=true})}
  else if(a==='ren'){renaming=id;delAsk=null;renderList()}
  else if(a==='renok'){const v=$('#renIn').value.trim(),L=lists(),r=L.find(x=>x.id===id);if(r&&v){r.name=v;r.nameAuto=false;saveLists(L)}renaming=null;renderList()}
  else if(a==='del'){delAsk=id;renaming=null;renderList()}
@@ -1637,7 +1708,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.36.1';
+const APP_VER='v0.37';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1677,7 +1748,48 @@ $('#helpBtn').onclick=openGuide;
 addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet(gi,false)});
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
+/* 備份及還原：匯出／匯入默書記錄、設定及家長錄音（JSON 檔案） */
+const BK_SKIP=new Set(['cur','items','raw','grp','lineGrp','step','lists']);
+const b2d=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
+const d2b=async u=>(await fetch(u)).blob();
+async function bkExport(){
+ $('#bkMsg').textContent='正在準備備份…';
+ try{
+  const settings={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mosu.')&&!BK_SKIP.has(k.slice(5)))settings[k.slice(5)]=localStorage.getItem(k)}
+  const recs={};try{const ks=await recDB('readonly',s=>s.getAllKeys()),vs=await recDB('readonly',s=>s.getAll());
+   for(let i=0;i<ks.length;i++){const v=vs[i];if(v&&v.blob)recs[ks[i]]={dur:v.dur||0,type:v.type||v.blob.type,at:v.at||0,data:await b2d(v.blob)}}}catch(e){log('讀取錄音失敗：'+e)}
+  const L=lists(), data={app:'DictaStar',kind:'backup',ver:APP_VER,exported:Date.now(),lists:L,settings,recordings:recs};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'}), d=new Date(), p=n=>String(n).padStart(2,'0');
+  const name=`默書星伴備份_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
+  if(window.AppBackup&&AppBackup.save){await AppBackup.save(name,blob)}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  $('#bkMsg').textContent=`已匯出 ${L.length} 份默書${Object.keys(recs).length?'及 '+Object.keys(recs).length+' 段錄音':''}（${name}）。請把檔案存放在安全的地方。`;
+  log('已匯出備份：'+name);
+ }catch(e){$('#bkMsg').textContent='匯出失敗：'+e;log('匯出備份失敗：'+e)}
+}
+async function bkImport(file){
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data||data.app!=='DictaStar'||!Array.isArray(data.lists))throw new Error('這不是默書星伴的備份檔案');
+  const L=lists(), byId=new Map(L.map(r=>[r.id,r])); let add=0,upd=0;
+  const nRec=Object.keys(data.recordings||{}).length;
+  if(!confirm(`備份檔案內有 ${data.lists.length} 份默書${nRec?'及 '+nRec+' 段錄音':''}。\n匯入後會與這部裝置的記錄合併；同一份默書會保留較新的版本。\n\n確定匯入？`))return;
+  for(const r of data.lists){if(!r||!r.id||!Array.isArray(r.items))continue;const o=byId.get(r.id);
+   if(!o){L.push(r);byId.set(r.id,r);add++}else if((r.updated||0)>(o.updated||0)){Object.assign(o,r);upd++}}
+  saveLists(L);
+  for(const [k,v] of Object.entries(data.settings||{})){if(!BK_SKIP.has(k)&&localStorage.getItem('mosu.'+k)==null)localStorage.setItem('mosu.'+k,v)}
+  let nr=0;for(const [k,v] of Object.entries(data.recordings||{})){try{if(!recHas.has(k)&&v&&v.data){const blob=await d2b(v.data);await recDB('readwrite',s=>s.put({blob,dur:v.dur||0,type:v.type||blob.type,at:v.at||Date.now()},k));nr++}}catch(e){log('還原錄音失敗：'+k)}}
+  await recLoad();
+  dSubj='all';renderList();
+  $('#bkMsg').textContent=`匯入完成：新增 ${add} 份、更新 ${upd} 份默書${nr?'，還原 '+nr+' 段錄音':''}。`;
+  log(`已匯入備份：新增 ${add}、更新 ${upd}、錄音 ${nr}`);
+ }catch(e){$('#bkMsg').textContent='匯入失敗：'+(e.message||e);log('匯入備份失敗：'+e)}
+}
+$('#bkOut').onclick=bkExport;
+$('#bkIn').onclick=()=>$('#bkFile').click();
+$('#bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f)};
 const CHANGELOG=[
+ {v:'v0.37',items:['我的默書新增搜尋、科目分類（中文／英文／普通話／其他）及排序','每份默書可設定默書日期，即將默書的排在最前並顯示倒數','舊默書可以封存，需要時在「已封存」查看或還原','⚙ 設定新增「備份及還原」，可匯出及匯入所有默書記錄和家長錄音','重新命名、刪除等操作移到每份默書的「整理」選單']},
  {v:'v0.36.1',items:['預設字體縮小一級','⚙ 設定的字體大小增至 7 級（特小至特大），可按喜好選擇']},
  {v:'v0.36',items:['⚙ 設定新增「查看記錄」及「複製記錄」，遇到問題時方便傳給開發者']},
  {v:'v0.35',items:['版本號移到 ⚙ 設定視窗內，標題不會再斷成兩行']},
