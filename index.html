@@ -206,7 +206,6 @@ button.btn.ibig{font-size:calc(20px*var(--fs,1));min-height:60px;height:auto;fle
 .dsort select{padding:6px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-size:max(16px,calc(15px*var(--fs,1)))}
 .sbadge{display:inline-block;font-weight:800;font-size:calc(12px*var(--fs,1));line-height:1;padding:5px 8px;border-radius:999px;margin:0 6px 4px 0;vertical-align:middle;background:var(--grid);color:var(--ink)}
 .sbadge.zh{background:light-dark(#ffe3dd,#4a2620);color:light-dark(#a3271a,#ffb4a6)}.sbadge.en{background:var(--blueSoft);color:var(--blue)}
-.sbadge.pth{background:light-dark(#dcf3e5,#1d3d2b);color:var(--ok)}
 .sbadge.due{background:light-dark(#fff1c7,#4a3d12);color:light-dark(#7a5a00,#ffd86b)}.sbadge.past{background:var(--grid);color:var(--soft)}
 .dsec{font-weight:800;color:var(--soft);margin:4px 2px -4px;font-size:calc(14px*var(--fs,1));list-style:none}
 .dorg{margin-top:10px;padding:12px;border-radius:12px;background:var(--grid);display:grid;gap:10px}
@@ -519,7 +518,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.37：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.37.1：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -1526,9 +1525,9 @@ let renaming=null, delAsk=null;
 const wrongOf=r=>(r.wrong||[]).filter(t=>r.items.includes(t));
 const wcOf=r=>Object.entries(r.wrongCount||{}).filter(([t,n])=>n>0&&r.items.includes(t)).sort((a,b)=>b[1]-a[1]);
 let wlogOpen=null;
-const SUBJ={zh:'中文',en:'英文',pth:'普通話',other:'其他'};
+const SUBJ={zh:'中文',en:'英文'};
 function guessSubj(its){const t=(its||[]).join('');const en=(t.match(/[A-Za-z]/g)||[]).length,zh=(t.match(/[㐀-鿿]/g)||[]).length;return en>zh?'en':'zh'}
-const subjOf=r=>SUBJ[r.subj]?r.subj:guessSubj(r.items);
+const subjOf=r=>r.subj==='pth'?'zh':SUBJ[r.subj]?r.subj:guessSubj(r.items); // 普通話歸入中文；其他按內容判斷
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const dueDays=r=>{if(!r.due)return null;const [y,m,d]=r.due.split('-').map(Number);return Math.round((new Date(y,m-1,d).getTime()-today0())/864e5)};
 function dueBadge(r){const n=dueDays(r);if(n==null)return '';const [,mm,dd]=r.due.split('-'),md=`${+mm}月${+dd}日`;
@@ -1708,7 +1707,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.37';
+const APP_VER='v0.37.1';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1789,7 +1788,8 @@ $('#bkOut').onclick=bkExport;
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f)};
 const CHANGELOG=[
- {v:'v0.37',items:['我的默書新增搜尋、科目分類（中文／英文／普通話／其他）及排序','每份默書可設定默書日期，即將默書的排在最前並顯示倒數','舊默書可以封存，需要時在「已封存」查看或還原','⚙ 設定新增「備份及還原」，可匯出及匯入所有默書記錄和家長錄音','重新命名、刪除等操作移到每份默書的「整理」選單']},
+ {v:'v0.37.1',items:['科目分類簡化為「中文」及「英文」兩類（普通話歸入中文）']},
+ {v:'v0.37',items:['我的默書新增搜尋、科目分類及排序','每份默書可設定默書日期，即將默書的排在最前並顯示倒數','舊默書可以封存，需要時在「已封存」查看或還原','⚙ 設定新增「備份及還原」，可匯出及匯入所有默書記錄和家長錄音','重新命名、刪除等操作移到每份默書的「整理」選單']},
  {v:'v0.36.1',items:['預設字體縮小一級','⚙ 設定的字體大小增至 7 級（特小至特大），可按喜好選擇']},
  {v:'v0.36',items:['⚙ 設定新增「查看記錄」及「複製記錄」，遇到問題時方便傳給開發者']},
  {v:'v0.35',items:['版本號移到 ⚙ 設定視窗內，標題不會再斷成兩行']},
