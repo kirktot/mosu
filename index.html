@@ -289,7 +289,7 @@ button.btn.big{font-size:calc(20px*var(--fs,1));min-height:56px;padding:10px 26p
 /* 分句標示：由同一句分出來的題目用同一種顏色 */
 .pline.gp{background:var(--gb);box-shadow:inset 6px 0 0 var(--gc);border-radius:10px;padding-left:12px}
 .pline .pnum{display:inline-block;min-width:1.6em;color:var(--red);font:700 calc(16px*var(--fs,1)) "Nunito",sans-serif;vertical-align:middle}
-.pline{padding-right:200px}.lbtns{flex-wrap:nowrap}
+.pline{padding-right:250px}.lbtns{flex-wrap:nowrap}
 @media(max-width:600px){.pline{padding-right:0;padding-bottom:48px}.lbtns{top:auto;bottom:2px;right:0}}
 .pcut{margin:2px 0 10px;padding:8px 10px;border-radius:12px;background:var(--blueSoft)}
 .pline.gc0,.list li.gc0{--gb:light-dark(#e3efff,#1d3150);--gc:light-dark(#4f8fe6,#7fb2ff)}
@@ -318,6 +318,10 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
 </style>
 </head>
 <body>
+<div class="dlg hidden" id="appDlg" role="dialog" aria-modal="true" aria-labelledby="appT"><div class="dbox"><h3 id="appT">這份默書已有內容</h3>
+ <p>新相片識別到的文字要怎樣處理？</p>
+ <div style="display:grid;gap:10px"><button class="btn main" data-a="add" type="button">加到現有內容之後</button><button class="btn" data-a="replace" type="button">取代現有內容</button><button class="btn" data-a="cancel" type="button">取消</button></div>
+</div></div>
 <div class="dlg hidden" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="dbox" style="text-align:left"><button class="dx" id="setX" type="button" aria-label="關閉">✕</button><h3 id="setT">設定</h3>
  <div style="font-weight:800;margin:6px 0">字體大小</div>
  <div class="seg fsgrid" role="radiogroup" aria-label="字體大小"><label><input type="radio" name="fs" value="0.75"><span>特小</span></label><label><input type="radio" name="fs" value="0.82"><span>較小</span></label><label><input type="radio" name="fs" value="0.9" checked><span>標準</span></label><label><input type="radio" name="fs" value="1"><span>中</span></label><label><input type="radio" name="fs" value="1.1"><span>較大</span></label><label><input type="radio" name="fs" value="1.2"><span>大</span></label><label><input type="radio" name="fs" value="1.35"><span>特大</span></label></div>
@@ -404,6 +408,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
  </label>
  <input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
  <input type="file" id="file" accept="image/*" class="hidden">
+ <p class="vtip hidden" id="appendNote">新相片識別到的文字，會加到現有默書內容之後。</p>
  <div id="cropBox" class="hidden">
   <p class="hint" id="cropHint">在相片上拉出一個方框，選擇要默寫的範圍；不選擇則識別整張相片。</p>
   <canvas id="crop" aria-label="相片，可拉出方框選擇範圍"></canvas>
@@ -411,7 +416,6 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
    <button class="btn" id="selUndo" disabled>復原上一個方框</button>
    <button class="btn" id="fullBtn">使用整張相片</button>
    <button class="btn" id="changeBtn">更換相片</button>
-   <label class="chk"><input type="checkbox" id="append">加到現有文字之後</label>
   </div>
  </div>
  <div class="row">
@@ -457,6 +461,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
  </div>
  <div class="row">
   <button class="btn" id="cleanBtn">整理（刪除編號及多餘空格）</button>
+  <button class="btn" id="addPhoto" type="button">＋ 加入另一張相片</button>
   <button class="btn main" id="to3">下一步：開始默書</button>
  </div>
 </section>
@@ -481,7 +486,8 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
     <div class="small" id="srcNote" style="margin-top:6px"></div></div>
    <div class="vbox"><label>中文讀音<span class="vrow"><select id="zhVoice"></select><button class="sm try" id="tryZh" type="button">試聽</button></span></label><button class="linkbtn vmore" data-more="zh" type="button">更多聲音…</button></div>
    <div class="vbox"><label>English voice<span class="vrow"><select id="enVoice"></select><button class="sm try" id="tryEn" type="button">試聽</button></span></label><button class="linkbtn vmore" data-more="en" type="button">更多聲音…</button></div>
-   <label>語速 <span id="rateV">0.8</span><input type="range" id="rate" min="0.5" max="1.2" step="0.1" value="0.8"></label>
+   <label>中文語速 <span id="rateV">0.8</span><span class="vrow"><input type="range" id="rate" min="0.3" max="1.2" step="0.1" value="0.8"><button class="sm try" id="tryRate" type="button">試聽</button></span></label>
+   <label>英文語速 <span id="rateEnV">0.6</span><span class="vrow"><input type="range" id="rateEn" min="0.3" max="1.2" step="0.1" value="0.6"><button class="sm try" id="tryRateEn" type="button">試聽</button></span></label>
    <label>每題讀出次數<select id="times"><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select></label>
    <label>重複讀出之間相隔<select id="gapRep"><option value="1">1 秒</option><option value="2">2 秒</option><option value="3" selected>3 秒</option><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option></select></label>
    <label>讀完一題後，相隔多久讀下一題<select id="gapNext"><option value="5">5 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option></select></label>
@@ -491,7 +497,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
    <label class="chk"><input type="checkbox" id="shuffle">隨機排列次序</label>
    <label class="chk"><input type="checkbox" id="review" checked>讀完後重讀一次（最後檢查）</label>
    <label class="revopt">最後檢查：相隔多久開始<select id="gapReview"><option value="10">10 秒</option><option value="20" selected>20 秒</option><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
-   <label class="revopt">最後檢查語速 <span id="rate2V">1.0</span><span class="vrow"><input type="range" id="rate2" min="0.5" max="1.2" step="0.1" value="1.0"><button class="sm try" id="tryRev" type="button">試聽</button></span></label>
+   <label class="revopt">最後檢查語速 <span id="rate2V">1.0</span><span class="vrow"><input type="range" id="rate2" min="0.3" max="1.2" step="0.1" value="1.0"><button class="sm try" id="tryRev" type="button">試聽</button></span></label>
    <p class="small revopt" style="grid-column:1/-1;margin:0">最後檢查：自動默書讀完後，每題再讀一次（一定讀出標點符號），讓小朋友核對。</p>
   </div>
   </details>
@@ -528,7 +534,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.37.2：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.37.3：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -879,7 +885,7 @@ function renderProof(){
   if(editLine===ls) html+=`<div class="pline editing"><textarea class="lin" id="lineIn" rows="${Math.min(5,Math.max(1,Math.ceil(line.length/12)))}" aria-label="修改此行">${esc(line)}</textarea><button class="sm" data-lcancel>取消</button><button class="sm" data-lok>完成</button></div>`;
   else if(line.trim()){
    let s='';for(let i=ls;i<le;i++)s+=`<span class="ch${pos.has(i)?' sus':''}${i===openAt?' on':''}" data-at="${i}">${esc(t[i])}</span>`;
-   html+=`<div class="pline${gcl}" data-ii="${ii}"><span class="pnum">${ii+1}</span>${s}<span class="lbtns"><button class="ledit" data-lcut="${ls}" aria-label="分割這一題" title="分割">✂</button>${li<nLines-1?`<button class="ledit" data-lmerge="${ls}" aria-label="與下一題合併" title="與下一題合併">⤵</button>`:''}<button class="ledit" data-ledit="${ls}" aria-label="修改整行" title="修改整行">✎</button><button class="ledit ldel" data-ldel="${ls}" aria-label="刪除整行" title="刪除整行">✕</button></span></div>`;
+   html+=`<div class="pline${gcl}" data-ii="${ii}"><span class="pnum">${ii+1}</span>${s}<span class="lbtns"><button class="ledit" data-lcut="${ls}" aria-label="分割這一題" title="分割">✂</button>${li>0?`<button class="ledit" data-lmergeup="${ls}" aria-label="與上一題合併" title="與上一題合併">⤴</button>`:''}${li<nLines-1?`<button class="ledit" data-lmerge="${ls}" aria-label="與下一題合併" title="與下一題合併">⤵</button>`:''}<button class="ledit" data-ledit="${ls}" aria-label="修改整行" title="修改整行">✎</button><button class="ledit ldel" data-ldel="${ls}" aria-label="刪除整行" title="刪除整行">✕</button></span></div>`;
    if(cutLine===ls){const toks=line.match(/[A-Za-z0-9'’\-]+|\s+|./gu)||[];let off=0,c='';toks.forEach((tk,j)=>{off+=tk.length;c+=`<span class="tk">${esc(tk)}</span>`;const nx=toks[j+1];if(nx&&!/^\s+$/.test(nx)&&line.slice(0,off).trim()&&line.slice(off).trim())c+=`<button class="gap" data-nlat="${ls+off}" aria-label="在此分開"></button>`});
     html+=`<div class="pcut"><p class="small" style="margin:0 0 4px">按兩個字之間的虛線，即可在該處分為兩題：</p><div class="toks">${c}</div><div class="row" style="margin-top:6px"><button class="btn" data-cutclose>完成</button></div></div>`}
    html+=recRow(ii,line);
@@ -901,13 +907,13 @@ function edit(newT,newOpen,mark,newGrp){
 }
 $('#pUndo').onclick=()=>{const u=pUndo.pop();if(!u)return;setRaw(u.t);if(u.g)lineGrp=u.g;lgFix();cutLine=-1;u.done.forEach((d,i)=>{if(checks[i])checks[i].done=d});openAt=u.open;renderProof()};
 $('#proof').onclick=e=>{
- const cb=e.target.closest('[data-lcut],[data-lmerge],[data-nlat],[data-cutclose]');
+ const cb=e.target.closest('[data-lcut],[data-lmerge],[data-lmergeup],[data-nlat],[data-cutclose]');
  if(cb){const d=cb.dataset,t=$('#raw').value;lgFix();
   if(d.lcut!=null){cutLine=cutLine===+d.lcut?-1:+d.lcut;openAt=-1;renderProof()}
   else if(d.cutclose!=null){cutLine=-1;renderProof()}
   else if(d.nlat!=null){const at=+d.nlat,L=lineOf(t,at),g=lineGrp[L]||(Math.max(0,...lineGrp)+1),ng=lineGrp.slice();ng.splice(L,1,g,g);
    const keep=t.lastIndexOf('\n',at-1)+1; edit(t.slice(0,at).replace(/\s+$/,'')+'\n'+t.slice(at).replace(/^\s+/,''),-1,null,ng); cutLine=t.slice(0,at).replace(/\s+$/,'').length+1; renderProof()}
-  else if(d.lmerge!=null){const L0=+d.lmerge,e1=t.indexOf('\n',L0);if(e1<0)return;const a=t.slice(L0,e1).trim(),e2=t.indexOf('\n',e1+1),b=t.slice(e1+1,e2<0?t.length:e2).trim();
+  else if(d.lmerge!=null||d.lmergeup!=null){const L0=d.lmerge!=null?+d.lmerge:t.lastIndexOf('\n',+d.lmergeup-2)+1,e1=t.indexOf('\n',L0);if(e1<0)return;const a=t.slice(L0,e1).trim(),e2=t.indexOf('\n',e1+1),b=t.slice(e1+1,e2<0?t.length:e2).trim();
    const join=/[A-Za-z0-9]$/.test(a)&&/^[A-Za-z0-9"(]/.test(b)?' ':'';const L=lineOf(t,L0),ng=lineGrp.slice();ng.splice(L,2,lineGrp[L]||lineGrp[L+1]||0);
    edit(t.slice(0,L0)+a+join+b+(e2<0?'':t.slice(e2)),-1,null,ng)}
   return}
@@ -952,15 +958,27 @@ $('#ocrBtn').onclick=async()=>{
  if(!image)return;
  if(window.NO_OCR){setBar(0,'此網上預覽版未附識字引擎（請使用 GitHub 版本或下載版）。可按「自行輸入」或「以範例文字試用」。');return}
  if(location.protocol==='file:'){setBar(0,'不能直接雙擊 index.html 開啟，請使用資料夾內的 start 檔案開啟。');return}
+ const old0=$('#raw').value.trim(); let add=false;
+ if(old0){if(appendNext)add=true;else{const a=await askAppend();if(a==='cancel')return;add=a==='add'}}
  const btn=$('#ocrBtn'); btn.disabled=true;
  try{
   const lang=$('input[name=lang]:checked').value;
   const lines=await watchdog(runOCR(ocrSource(),lang),120);
   setBar(1,'完成！');
   fixQuotes(lines);
-  const txt=cleanText(lines.map(l=>l.map(x=>x.c).join('')).join('\n')), old=$('#raw').value.trim(), add=$('#append').checked&&old;
-  setRaw(add?old+'\n'+txt:txt); items=[];
-  checks=(add?checks:[]).concat(buildChecks(lines)); pUndo=[]; openAt=-1; lineGrp=[]; go(2); setS2Mode('proof'); applySplit(false);
+  const txt=cleanText(lines.map(l=>l.map(x=>x.c).join('')).join('\n'));
+  appendNext=false; $('#appendNote').classList.add('hidden');
+  if(add){ // 保留原有內容、分句及分組，只把新文字分句後加到最後；可按「復原」取消
+   lgFix(); const oldT=$('#raw').value.replace(/\s+$/,''), oldL=oldT.split('\n');
+   let r=splitText(txt,$('input[name=split]:checked').value);
+   if($('#dedupe').checked){const seen=new Set(oldL.map(x=>x.trim().toLowerCase()));r=r.filter(x=>{const k=x.trim().toLowerCase();if(!k||seen.has(k))return false;seen.add(k);return true})}
+   items=[]; const ng=lineGrp.slice(0,oldL.length).concat(r.map(()=>0));
+   go(2); setS2Mode('proof'); edit(oldT+(r.length?'\n'+r.join('\n'):''),-1,()=>{checks=checks.concat(buildChecks(lines))},ng);
+   setBar(1,r.length?`已加入 ${r.length} 題（如不需要，可按「復原」）`:'新相片沒有新的題目');
+  }else{
+   setRaw(txt); items=[];
+   checks=buildChecks(lines); pUndo=[]; openAt=-1; lineGrp=[]; go(2); setS2Mode('proof'); applySplit(false);
+  }
  }catch(err){
   console.error(err); log('失敗：'+(err&&err.message||err));
   $('#diag').open=true;
@@ -978,6 +996,14 @@ fetch('ocr/dict_en.txt',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0}).catch(()
 
 /* ---------- 2 校對 ---------- */
 function setRaw(t){$('#raw').value=t;store.set('raw',t)}
+let appendNext=false;
+function askAppend(){return new Promise(res=>{const d=$('#appDlg');d.classList.remove('hidden');
+ const done=a=>{d.classList.add('hidden');d.onclick=null;res(a)};
+ d.onclick=e=>{const b=e.target.closest('[data-a]');if(b)done(b.dataset.a);else if(e.target===d)done('cancel')}})}
+$('#addPhoto').onclick=()=>{
+ appendNext=true; image=null;sel=null;$('#cropBox').classList.add('hidden');$('#drop').classList.remove('hidden');$('#ocrBtn').disabled=true;setBar(0,'');
+ $('#appendNote').classList.remove('hidden'); go(1);
+};
 /* 每一行就是一題；lineGrp 記錄每一行屬於哪一組（由同一句分出來） */
 let lineGrp=store.get('lineGrp',[]);
 const rawLines=()=>$('#raw').value.split('\n');
@@ -1271,6 +1297,10 @@ $('#vX').onclick=()=>$('#vDlg').classList.add('hidden');
 $('#vDlg').onclick=e=>{if(e.target===e.currentTarget)$('#vDlg').classList.add('hidden')};
 $('#rate').oninput=e=>{$('#rateV').textContent=e.target.value;store.set('rate',e.target.value)};
 $('#rate').value=store.get('rate','0.8');$('#rateV').textContent=$('#rate').value;
+$('#rateEn').value=store.get('rateEn','0.6');$('#rateEnV').textContent=(+$('#rateEn').value).toFixed(1);
+$('#rateEn').oninput=e=>{$('#rateEnV').textContent=(+e.target.value).toFixed(1);store.set('rateEn',e.target.value)};
+$('#tryRate').onclick=()=>tryVoice('第一題，護蔭。天黑黑的，然後雨點先聲奪人。');
+$('#tryRateEn').onclick=()=>tryVoice('Question one. beautiful. I like to read books.');
 $('#readNum').checked=store.get('readNum',true);$('#readNum').onchange=e=>store.set('readNum',e.target.checked);
 $('#readPunct').checked=store.get('readPunct',true);$('#readPunct').onchange=e=>store.set('readPunct',e.target.checked);
 const revUI=()=>$$('.revopt').forEach(x=>x.classList.toggle('hidden',!$('#review').checked));
@@ -1301,7 +1331,8 @@ function speakOnce(text,r,raw,opt){ opt=opt||{};
   const vk=v=>v.name+'|'+v.lang;
   const u=new SpeechSynthesisUtterance(raw?text:speechText(text,opt.punct));
   u.lang=zh?'zh-HK':'en-GB'; const v=vs.find(v=>vk(v)===name)||vs.find(v=>v.name===name); if(v){u.voice=v;u.lang=v.lang}
-  u.rate=opt.rate||+$('#rate').value;
+  const rZh=+$('#rate').value||0.8, rEn=+$('#rateEn').value||0.6; // 英文另設語速；指定語速（最後檢查）時，英文按同一比例放慢
+  u.rate=Math.max(0.1,opt.rate?(zh?opt.rate:opt.rate*rEn/rZh):(zh?rZh:rEn));
   let doneFlag=false; const fin=()=>{if(doneFlag)return;doneFlag=true;$('#speakBtn').classList.remove('on');clearInterval(watch);const cut=r.cut;r.cut=false;res(!cut)};
   u.onstart=()=>$('#speakBtn').classList.add('on');
   u.onend=u.onerror=fin;
@@ -1618,6 +1649,7 @@ $('#dlist').onclick=e=>{
 };
 $('#dlist').onkeydown=e=>{if(e.target.id==='renIn'){if(e.key==='Enter')$('#dlist [data-act=renok]').click();if(e.key==='Escape'){renaming=null;renderList()}}};
 $('#newBtn').onclick=()=>{
+ appendNext=false;$('#appendNote').classList.add('hidden');
  curId=null;store._set('cur',null);items=[];store._set('items',[]);setRaw('');checks=[];undo=[];pUndo=[];openAt=-1;openCut=-1;$('#undoBtn').disabled=true;
  image=null;sel=null;$('#cropBox').classList.add('hidden');$('#drop').classList.remove('hidden');$('#ocrBtn').disabled=true;setBar(0,'');
  go(1);
@@ -1721,7 +1753,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.37.2';
+const APP_VER='v0.37.3';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1802,6 +1834,7 @@ $('#bkOut').onclick=bkExport;
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f)};
 const CHANGELOG=[
+ {v:'v0.37.3',items:['英文語速與中文分開調校（預設較慢），語速最慢可調至 0.3','校對及分句新增「⤴ 與上一題合併」','一份默書可加入多張相片：識別前會詢問加到現有內容之後或取代，原有的分句會保留；第二頁新增「＋ 加入另一張相片」']},
  {v:'v0.37.2',items:['⚙ 設定新增「背景顏色」：自動、米白、淺藍、淺綠、淺粉紅、淺黃、深色']},
  {v:'v0.37.1',items:['科目分類簡化為「中文」及「英文」兩類']},
  {v:'v0.37',items:['我的默書新增搜尋、科目分類及排序','每份默書可設定默書日期，即將默書的排在最前並顯示倒數','舊默書可以封存，需要時在「已封存」查看或還原','⚙ 設定新增「備份及還原」，可匯出及匯入所有默書記錄和家長錄音','重新命名、刪除等操作移到每份默書的「整理」選單']},
