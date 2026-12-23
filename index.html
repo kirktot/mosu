@@ -224,6 +224,7 @@ button.btn.ibig{font-size:calc(20px*var(--fs,1));min-height:60px;height:auto;fle
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.badges span{border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;font-size:calc(14px*var(--fs,1))}.badges span.off{opacity:.35}
 .starpop{font-size:calc(22px*var(--fs,1));font-weight:900;text-align:center;margin:4px 0 0}
 .dcard .btn.trash{flex:0 0 auto!important;min-width:52px;padding-left:12px;padding-right:12px}
+.dorow select{padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:max(16px,calc(15px*var(--fs,1)))}
 .dname{font:700 calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif;margin:0 0 2px;word-break:break-word}
 .dmeta{font-size:calc(14px*var(--fs,1));color:var(--soft)}
 .dcard .row{margin-top:10px}
@@ -484,6 +485,16 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <button class="btn" id="addLine">＋ 新增一題</button>
   <button class="linkbtn" id="rawToggle" type="button">以文字方塊修改全部</button>
  </div>
+ <div class="dorg" id="duebox" style="margin-top:12px">
+  <div class="dorow"><b>📅 默書日期</b><input type="date" id="s2due" aria-label="默書日期"><button class="linkbtn hidden" id="s2dueClr" type="button">清除</button></div>
+  <p class="small" style="margin:0">填上學校的默書日期，主頁會把這份默書排在「即將默書」並顯示倒數。</p>
+  <div class="hidden" id="rmdBox" style="display:grid;gap:10px">
+   <div class="dorow"><b>🔁 溫習提醒</b><select id="rmdEvery" aria-label="溫習提醒"><option value="0">不提醒</option><option value="1">每日</option><option value="2">每 2 日</option><option value="3">每 3 日</option></select></div>
+   <div class="dorow"><b>🌙 前一晚提醒</b><label class="chk"><input type="checkbox" id="rmdEve" checked>開啟</label></div>
+   <div class="dorow"><b>⏰ 提醒時間</b><select id="rmdTime" aria-label="提醒時間"><option value="18:00">18:00</option><option value="18:30">18:30</option><option value="19:00">19:00</option><option value="19:30" selected>19:30</option><option value="20:00">20:00</option><option value="20:30">20:30</option><option value="21:00">21:00</option></select></div>
+   <p class="small" id="rmdNote" style="margin:0"></p>
+  </div>
+ </div>
  <div class="row">
   <button class="btn" id="cleanBtn">整理（刪除編號及多餘空格）</button>
   <button class="btn" id="addPhoto" type="button">＋ 加入另一張相片</button>
@@ -559,7 +570,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.38.2：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.38.3：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -579,6 +590,7 @@ function go(n){
  if(n===0) renderList();
  $$('#steps button').forEach(b=>{if(+b.dataset.go!==n)b.removeAttribute('aria-current');else b.setAttribute('aria-current','step')});
  if(n===2&&!$('#proof').classList.contains('hidden')) renderProof();
+ if(n===2) renderS2Due();
  if(n===3&&!items.length) doSplit();
  if(n===3) renderItems();
  if(n!==4&&typeof stopRun==='function'){stopRun();keepAwake(false)}
@@ -1648,7 +1660,7 @@ function renderList(){
 $('#dq').oninput=e=>{dq=e.target.value;renderList()};
 $('#dsort').onchange=e=>{store.set('dsort',e.target.value);renderList()};
 $('#dfil').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;dSubj=b.dataset.f;renderList()};
-function updRec(id,fn){const L=lists(),r=L.find(x=>x.id===id);if(r){fn(r);saveLists(L)}renderList()}
+function updRec(id,fn){const L=lists(),r=L.find(x=>x.id===id);if(r){fn(r);saveLists(L)}renderList();if(window.AppReminders&&AppReminders.sync)AppReminders.sync()}
 $('#dlist').addEventListener('change',e=>{const i=e.target.closest('[data-due]');if(!i)return;const id=i.closest('.dcard').dataset.id;updRec(id,r=>{if(i.value)r.due=i.value;else delete r.due})});
 function openRec(id,step){
  const rec=lists().find(r=>r.id===id); if(!rec)return;
@@ -1674,7 +1686,7 @@ $('#dlist').onclick=e=>{
  else if(a==='renok'){const v=$('#renIn').value.trim(),L=lists(),r=L.find(x=>x.id===id);if(r&&v){r.name=v;r.nameAuto=false;saveLists(L)}renaming=null;renderList()}
  else if(a==='del'){delAsk=id;renaming=null;renderList()}
  else if(a==='delno'){delAsk=null;renderList()}
- else if(a==='delok'){const gone=lists().find(x=>x.id===id);saveLists(lists().filter(x=>x.id!==id));recCleanup(gone);if(curId===id){curId=null;store._set('cur',null)}delAsk=null;renderList()}
+ else if(a==='delok'){const gone=lists().find(x=>x.id===id);saveLists(lists().filter(x=>x.id!==id));recCleanup(gone);if(curId===id){curId=null;store._set('cur',null)}delAsk=null;renderList();if(window.AppReminders&&AppReminders.sync)AppReminders.sync()}
 };
 $('#dlist').onkeydown=e=>{if(e.target.id==='renIn'){if(e.key==='Enter')$('#dlist [data-act=renok]').click();if(e.key==='Escape'){renaming=null;renderList()}}};
 $('#newBtn').onclick=()=>{
@@ -1782,7 +1794,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.38.2';
+const APP_VER='v0.38.3';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1895,6 +1907,24 @@ async function shareRec(id){
 }
 $('#impShare').onclick=()=>$('#bkFile').click();
 
+/* ---------- 校對頁：默書日期及提醒設定（提醒只在 App 內生效） ---------- */
+const RMD_DEF={every:0,eve:true,time:'19:30'};
+const rmdOf=r=>Object.assign({},RMD_DEF,store.get('rmdDef',{})||{},(r&&r.rmd)||{});
+function renderS2Due(){
+ const r=curRec(); $('#s2due').value=(r&&r.due)||''; $('#s2dueClr').classList.toggle('hidden',!(r&&r.due));
+ const app=!!window.IS_APP; $('#rmdBox').classList.toggle('hidden',!app);
+ if(app){const m=rmdOf(r);$('#rmdEvery').value=String(m.every);$('#rmdEve').checked=!!m.eve;$('#rmdTime').value=m.time;
+  const off=!(r&&r.due); ['#rmdEvery','#rmdEve','#rmdTime'].forEach(s=>$(s).disabled=off);
+  $('#rmdNote').textContent=off?'請先填上默書日期，才可以設定提醒。':(window.AppReminders&&AppReminders.note?AppReminders.note(r):'')}
+}
+function s2Save(fn){syncItems(); if(!curId)return; const L=lists(),r=L.find(x=>x.id===curId); if(!r)return; fn(r); saveLists(L); renderS2Due();
+ if(window.AppReminders&&AppReminders.sync)AppReminders.sync(true)}
+$('#s2due').onchange=e=>s2Save(r=>{if(e.target.value)r.due=e.target.value;else delete r.due});
+$('#s2dueClr').onclick=()=>s2Save(r=>{delete r.due});
+$('#rmdEvery').onchange=e=>s2Save(r=>{r.rmd=Object.assign(rmdOf(r),{every:+e.target.value})});
+$('#rmdEve').onchange=e=>s2Save(r=>{r.rmd=Object.assign(rmdOf(r),{eve:e.target.checked})});
+$('#rmdTime').onchange=e=>s2Save(r=>{r.rmd=Object.assign(rmdOf(r),{time:e.target.value})});
+
 /* 備份及還原：匯出／匯入默書記錄、設定及家長錄音（JSON 檔案） */
 const BK_SKIP=new Set(['cur','items','raw','grp','lineGrp','step','lists']);
 const b2d=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
@@ -1938,6 +1968,7 @@ $('#bkOut').onclick=bkExport;
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f)};
 const CHANGELOG=[
+ {v:'v0.38.3',items:['校對及分句頁新增「默書日期」，校對完可即時填上學校的默書日期']},
  {v:'v0.38.2',items:['每份默書旁邊新增 🗑 刪除按鈕','在電腦上分享默書時改為直接下載檔案，不會再出現錯誤']},
  {v:'v0.38.1',items:['錯字本：默對的字詞會自動移出，只留下仍然默錯的字詞；各份默書的默錯記錄照舊保留']},
  {v:'v0.38',items:['新增「錯字本」：匯集所有默書中默錯的字詞，可組成新默書重溫，已學會的可移除','新增「星星獎勵」：完成默書和全部正確都可以得到星星，累積升級及解鎖徽章','可把默書（連家長錄音）分享給其他家長；對方按「匯入其他家長分享的默書」即可使用']},
