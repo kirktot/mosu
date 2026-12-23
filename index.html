@@ -329,7 +329,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
 </head>
 <body>
 <div class="dlg hidden" id="wbDlg" role="dialog" aria-modal="true" aria-labelledby="wbT"><div class="dbox"><button class="dx" id="wbX" type="button" aria-label="關閉">✕</button><h3 id="wbT">📕 錯字本</h3>
- <p class="small" style="margin:0">所有默書中曾經默錯的字詞，錯得最多的排在最前。剔選後可組成一份新默書重溫；已學會的可按「✓ 學會了」移除。</p>
+ <p class="small" style="margin:0">所有默書中曾經默錯的字詞，錯得最多的排在最前。剔選後可組成一份新默書重溫。默對的字詞會自動移出錯字本，亦可按「✓ 學會了」手動移除。</p>
  <ul class="wbl" id="wbList"></ul>
  <div style="display:grid;gap:8px"><button class="btn main" id="wbMake" type="button">組成新默書</button><button class="linkbtn" id="wbAll" type="button">全選／全不選</button></div>
 </div></div>
@@ -558,7 +558,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.38：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.38.1：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -1550,6 +1550,9 @@ function commitCheck(){
   for(const t in wc)if(!wc[t])delete wc[t];
   r.wrong=w; saveLists(L)}
  committed=w.slice();
+ // 錯字本：默對的字詞移出錯字本（保留默錯次數記錄）；再次默錯就重新放回
+ const out=store.get('wbOut',{})||{}, ok=order.map((idx,i)=>marks[i]===true?window._list[idx]:null).filter(t=>t!=null);
+ ok.forEach(t=>{out[t]=Date.now()}); w.forEach(t=>{delete out[t]}); store.set('wbOut',out);
  return w;
 }
 function showDlg(title,text,btns){
@@ -1779,7 +1782,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.38';
+const APP_VER='v0.38.1';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1850,8 +1853,8 @@ $('#starDlg').onclick=e=>{if(e.target===e.currentTarget)$('#starDlg').classList.
 
 /* ---------- 錯字本：匯集所有默書的默錯次數 ---------- */
 let wbSel=new Set();
-function wbData(all){const m=new Map();
- (all||lists()).forEach(r=>{Object.entries(r.wrongCount||{}).forEach(([t,n])=>{if(n>0&&r.items.includes(t)){const o=m.get(t)||{t,n:0,src:[]};o.n+=n;o.src.push(r.name);m.set(t,o)}})});
+function wbData(all){const m=new Map(), out=store.get('wbOut',{})||{};
+ (all||lists()).forEach(r=>{Object.entries(r.wrongCount||{}).forEach(([t,n])=>{if(n>0&&r.items.includes(t)&&!out[t]){const o=m.get(t)||{t,n:0,src:[]};o.n+=n;o.src.push(r.name);m.set(t,o)}})});
  return [...m.values()].sort((a,b)=>b.n-a.n)}
 function renderWb(){const d=wbData();
  $('#wbList').innerHTML=d.length?d.map((o,i)=>`<li><label><input type="checkbox" data-i="${i}" ${wbSel.has(o.t)?'checked':''}><span class="w">${esc(o.t)}</span><span class="c">錯 ${o.n} 次</span></label><button class="sm" data-learn="${i}" type="button">✓ 學會了</button></li>`).join(''):'<li>暫時未有默錯的字詞。核對答案時按 ✗，字詞就會記錄在這裏。</li>';
@@ -1862,7 +1865,7 @@ $('#wbDlg').onclick=e=>{if(e.target===e.currentTarget)$('#wbDlg').classList.add(
 $('#wbAll').onclick=()=>{const d=wbData();wbSel=wbSel.size===d.length?new Set():new Set(d.map(o=>o.t));renderWb()};
 $('#wbList').onchange=e=>{const c=e.target.closest('input[data-i]');if(!c)return;const t=wbData()[+c.dataset.i].t;if(c.checked)wbSel.add(t);else wbSel.delete(t);renderWb()};
 $('#wbList').onclick=e=>{const b=e.target.closest('[data-learn]');if(!b)return;const t=wbData()[+b.dataset.learn].t;
- const L=lists();L.forEach(r=>{if(r.wrongCount&&r.wrongCount[t]){delete r.wrongCount[t]}if(r.wrong)r.wrong=r.wrong.filter(x=>x!==t)});saveLists(L);wbSel.delete(t);renderWb();renderList()};
+ const out=store.get('wbOut',{})||{};out[t]=Date.now();store.set('wbOut',out);wbSel.delete(t);renderWb();renderList()};
 $('#wbMake').onclick=()=>{const its=wbData().map(o=>o.t).filter(t=>wbSel.has(t));if(!its.length)return;
  const now=Date.now(),d=new Date(),L=lists();
  const rec={id:'d'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,updated:now,nameAuto:false,name:`錯字本重溫 · ${d.getMonth()+1}月${d.getDate()}日 · ${its.length} 題`,items:its,grp:its.map(()=>0),subj:guessSubj(its)};
@@ -1931,6 +1934,7 @@ $('#bkOut').onclick=bkExport;
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f)};
 const CHANGELOG=[
+ {v:'v0.38.1',items:['錯字本：默對的字詞會自動移出，只留下仍然默錯的字詞；各份默書的默錯記錄照舊保留']},
  {v:'v0.38',items:['新增「錯字本」：匯集所有默書中默錯的字詞，可組成新默書重溫，已學會的可移除','新增「星星獎勵」：完成默書和全部正確都可以得到星星，累積升級及解鎖徽章','可把默書（連家長錄音）分享給其他家長；對方按「匯入其他家長分享的默書」即可使用']},
  {v:'v0.37.3',items:['英文語速與中文分開調校（預設較慢），語速最慢可調至 0.3','校對及分句新增「⤴ 與上一題合併」','一份默書可加入多張相片：識別前會詢問加到現有內容之後或取代，原有的分句會保留；第二頁新增「＋ 加入另一張相片」']},
  {v:'v0.37.2',items:['⚙ 設定新增「背景顏色」：自動、米白、淺藍、淺綠、淺粉紅、淺黃、深色']},
