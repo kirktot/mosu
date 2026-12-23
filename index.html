@@ -213,6 +213,16 @@ button.btn.ibig{font-size:calc(20px*var(--fs,1));min-height:60px;height:auto;fle
 .dorg{margin-top:10px;padding:12px;border-radius:12px;background:var(--grid);display:grid;gap:10px}
 .dorow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dorow>b{min-width:5em}
 .dorow input[type=date]{padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:max(16px,calc(15px*var(--fs,1)))}
+.hbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.hbox{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--paper);text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
+.hbox b{display:block;font-size:calc(17px*var(--fs,1))}.hbox span{font-size:calc(13px*var(--fs,1));color:var(--soft)}
+.sbar{height:6px;border-radius:3px;background:var(--grid);margin-top:6px;overflow:hidden}.sbar i{display:block;height:100%;background:#f5b301}
+.wbl{list-style:none;margin:8px 0;padding:0;max-height:min(50vh,420px);overflow:auto;display:grid;gap:6px}
+.wbl li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
+.wbl li label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}.wbl li .w{flex:1;min-width:0;overflow-wrap:anywhere}
+.wbl li .c{font-size:calc(13px*var(--fs,1));color:var(--soft);white-space:nowrap}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.badges span{border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;font-size:calc(14px*var(--fs,1))}.badges span.off{opacity:.35}
+.starpop{font-size:calc(22px*var(--fs,1));font-weight:900;text-align:center;margin:4px 0 0}
 .dname{font:700 calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif;margin:0 0 2px;word-break:break-word}
 .dmeta{font-size:calc(14px*var(--fs,1));color:var(--soft)}
 .dcard .row{margin-top:10px}
@@ -318,6 +328,16 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
 </style>
 </head>
 <body>
+<div class="dlg hidden" id="wbDlg" role="dialog" aria-modal="true" aria-labelledby="wbT"><div class="dbox"><button class="dx" id="wbX" type="button" aria-label="關閉">✕</button><h3 id="wbT">📕 錯字本</h3>
+ <p class="small" style="margin:0">所有默書中曾經默錯的字詞，錯得最多的排在最前。剔選後可組成一份新默書重溫；已學會的可按「✓ 學會了」移除。</p>
+ <ul class="wbl" id="wbList"></ul>
+ <div style="display:grid;gap:8px"><button class="btn main" id="wbMake" type="button">組成新默書</button><button class="linkbtn" id="wbAll" type="button">全選／全不選</button></div>
+</div></div>
+<div class="dlg hidden" id="starDlg" role="dialog" aria-modal="true" aria-labelledby="stT"><div class="dbox"><button class="dx" id="stX" type="button" aria-label="關閉">✕</button><h3 id="stT">⭐ 我的星星</h3>
+ <p id="stInfo" style="margin:0"></p>
+ <div class="badges" id="stBadges"></div>
+ <p class="small" style="margin:0">怎樣得到星星：完成核對 +1；全部正確再 +2；重默錯題全部正確 +1。每份默書每日最多得 3 粒星。</p>
+</div></div>
 <div class="dlg hidden" id="appDlg" role="dialog" aria-modal="true" aria-labelledby="appT"><div class="dbox"><h3 id="appT">這份默書已有內容</h3>
  <p>新相片識別到的文字要怎樣處理？</p>
  <div style="display:grid;gap:10px"><button class="btn main" data-a="add" type="button">加到現有內容之後</button><button class="btn" data-a="replace" type="button">取代現有內容</button><button class="btn" data-a="cancel" type="button">取消</button></div>
@@ -386,10 +406,14 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
 <section class="card" id="s0">
  <div class="lhead"><h2>我的默書</h2><button class="btn main" id="newBtn">＋ 新增默書</button></div>
  <p class="small" style="margin:4px 0 12px">默書記錄只儲存在此裝置的瀏覽器內，不會上傳。換機或清除資料前，可在 ⚙ 設定匯出備份。</p>
+ <div class="hbar" id="hbar">
+  <button class="hbox" id="starBox" type="button"><b id="starNum">⭐ 0</b><span id="starLv">完成默書可得星星</span><div class="sbar"><i id="starBarI" style="width:0"></i></div></button>
+  <button class="hbox" id="wbBox" type="button"><b id="wbNum">📕 錯字本</b><span id="wbSub">暫時未有默錯的字詞</span></button>
+ </div>
  <div class="dtools hidden" id="dtools">
   <input type="search" id="dq" placeholder="搜尋默書名稱或題目…" aria-label="搜尋默書" autocomplete="off">
   <div class="dfil" id="dfil" role="group" aria-label="科目"></div>
-  <div class="dsort"><label for="dsort">排序</label><select id="dsort"><option value="used">最近使用</option><option value="created">建立日期</option><option value="name">名稱</option><option value="due">默書日期</option></select></div>
+  <div class="dsort"><button class="linkbtn" id="impShare" type="button" style="margin-right:auto">匯入其他家長分享的默書</button><label for="dsort">排序</label><select id="dsort"><option value="used">最近使用</option><option value="created">建立日期</option><option value="name">名稱</option><option value="due">默書日期</option></select></div>
  </div>
  <div id="installTip" class="vtip hidden"></div>
  <ul class="dlist" id="dlist"></ul>
@@ -534,7 +558,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.37.3：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.38：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -1529,7 +1553,7 @@ function commitCheck(){
  return w;
 }
 function showDlg(title,text,btns){
- $('#dlgT').textContent=title;$('#dlgP').textContent=text;
+ $('#dlgT').textContent=title;$('#dlgP').textContent=text;$('#dlgP').style.whiteSpace='pre-line';
  $('#dlgB').innerHTML=btns.map((b,i)=>`<button class="${b.cls||'btn'}" data-k="${i}">${esc(b.label)}</button>`).join('');
  $('#dlgB').onclick=e=>{const k=e.target.closest('button');if(!k)return;$('#ckDlg').classList.add('hidden');btns[+k.dataset.k].act()};
  $('#ckDlg').classList.remove('hidden'); setTimeout(()=>$('#dlgB button').focus(),0);
@@ -1538,10 +1562,11 @@ $('#ckDlg').onkeydown=e=>{if(e.key==='Escape')$('#ckDlg').classList.add('hidden'
 $('#ckX').onclick=()=>$('#ckDlg').classList.add('hidden');
 $('#ckDlg').onclick=e=>{if(e.target===e.currentTarget)$('#ckDlg').classList.add('hidden')};
 $('#ckDone').onclick=()=>{
- const w=commitCheck(); renderCheck();
+ const w=commitCheck(); renderCheck(); const got=awardStars(w.length===0);
+ const sp=got?`\n\n⭐ 獲得 ${got} 粒星星！（共 ${starTotal()} 粒）`:'';
  const home={label:'返回主頁',act:()=>{stopRun();go(0)}}, all={label:'全部重默',cls:'btn',act:()=>startDictation()}, look={label:'再看看答案',cls:'linkbtn',act:()=>{}};
- if(w.length) showDlg(`有 ${w.length} 題默錯`,`要重默這 ${w.length} 題嗎？默錯次數已記錄在這部裝置。`,[{label:`重默 ${w.length} 題`,cls:'btn main big',act:()=>startDictation(w)},home,all,look]);
- else showDlg('全部正確！','做得好！',[{...home,cls:'btn main big'},all,look]);
+ if(w.length) showDlg(`有 ${w.length} 題默錯`,`要重默這 ${w.length} 題嗎？默錯次數已記錄在這部裝置。`+sp,[{label:`重默 ${w.length} 題`,cls:'btn main big',act:()=>startDictation(w)},home,all,look]);
+ else showDlg('全部正確！','做得好！'+sp,[{...home,cls:'btn main big'},all,look]);
 };
 $('#homeBtn').onclick=()=>{stopRun();go(0)};
 
@@ -1595,12 +1620,12 @@ function cardHTML(r){
   (orgOpen===r.id?`<div class="dorg">`+
    `<div class="dorow"><b>科目</b>${Object.keys(SUBJ).map(k=>`<button class="fchip" type="button" data-act="subj" data-v="${k}" aria-pressed="${subjOf(r)===k}">${SUBJ[k]}</button>`).join('')}</div>`+
    `<div class="dorow"><b>默書日期</b><input type="date" data-due value="${esc(r.due||'')}" aria-label="默書日期">${r.due?'<button class="linkbtn" data-act="dueclr" type="button">清除</button>':''}</div>`+
-   `<div class="row" style="margin:0"><button class="btn" data-act="ren">重新命名</button><button class="btn" data-act="arch">${r.arch?'取消封存':'封存'}</button>`+
+   `<div class="row" style="margin:0"><button class="btn" data-act="ren">重新命名</button><button class="btn" data-act="arch">${r.arch?'取消封存':'封存'}</button><button class="btn" data-act="share">分享給其他家長</button>`+
    (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div></div>`:'')+
   (wlogOpen===r.id&&wcOf(r).length?`<div class="wl"><b style="margin:0;color:var(--ink)">默錯次數（最多的排前）</b><ol>${wcOf(r).map(([t,n])=>`<li>${esc(t)}<b>${n} 次</b></li>`).join('')}</ol></div>`:'')+`</li>`;
 }
 function renderList(){
- const all=lists(); renderTools(all);
+ const all=lists(); renderTools(all); renderHbar(all);
  const q=dq.trim().toLowerCase(), srt=store.get('dsort','used');
  let L=all.filter(r=>dSubj==='arch'?r.arch:!r.arch).filter(r=>dSubj==='all'||dSubj==='arch'||subjOf(r)===dSubj)
   .filter(r=>!q||String(r.name).toLowerCase().includes(q)||r.items.some(t=>String(t).toLowerCase().includes(q)));
@@ -1608,7 +1633,7 @@ function renderList(){
   due:(a,b)=>{const x=dueDays(a),y=dueDays(b);if(x==null&&y==null)return b.updated-a.updated;if(x==null)return 1;if(y==null)return -1;if((x<0)!==(y<0))return x<0?1:-1;return x<0?y-x:x-y}};
  L.sort(by[srt]||by.used);
  let html='';
- if(!all.length) html='<li class="empty">尚未有默書記錄。<br>按「＋ 新增默書」，拍下默書範圍便可開始。</li>';
+ if(!all.length) html='<li class="empty">尚未有默書記錄。<br>按「＋ 新增默書」，拍下默書範圍便可開始。<br><button class="linkbtn" data-imp type="button" style="margin-top:8px">或匯入其他家長分享的默書</button></li>';
  else if(!L.length) html=`<li class="empty">${q?'找不到符合「'+esc(dq.trim())+'」的默書。':'這個分類暫時沒有默書。'}</li>`;
  else if(srt!=='due'&&dSubj!=='arch'){
   const up=L.filter(r=>{const n=dueDays(r);return n!=null&&n>=0}).sort((a,b)=>dueDays(a)-dueDays(b)), rest=L.filter(r=>!up.includes(r));
@@ -1632,7 +1657,7 @@ function openRec(id,step){
  go(step);
 }
 $('#dlist').onclick=e=>{
- const b=e.target.closest('button');if(!b)return;const id=b.closest('.dcard').dataset.id,a=b.dataset.act;
+ const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-imp')){$('#bkFile').click();return}const id=b.closest('.dcard').dataset.id,a=b.dataset.act;
  if(a==='start')openRec(id,4);
  else if(a==='retry'){const r=lists().find(x=>x.id===id);openRec(id,4);if(r)startDictation(wrongOf(r))}
  else if(a==='edit')openRec(id,3);
@@ -1640,6 +1665,7 @@ $('#dlist').onclick=e=>{
  else if(a==='org'){orgOpen=orgOpen===id?null:id;delAsk=null;renaming=null;renderList()}
  else if(a==='subj'){updRec(id,r=>{r.subj=b.dataset.v})}
  else if(a==='dueclr'){updRec(id,r=>{delete r.due})}
+ else if(a==='share'){shareRec(id)}
  else if(a==='arch'){orgOpen=null;updRec(id,r=>{if(r.arch)delete r.arch;else r.arch=true})}
  else if(a==='ren'){renaming=id;delAsk=null;renderList()}
  else if(a==='renok'){const v=$('#renIn').value.trim(),L=lists(),r=L.find(x=>x.id===id);if(r&&v){r.name=v;r.nameAuto=false;saveLists(L)}renaming=null;renderList()}
@@ -1753,7 +1779,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.37.3';
+const APP_VER='v0.38';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1793,6 +1819,75 @@ $('#helpBtn').onclick=openGuide;
 addEventListener('resize',()=>{if(!$('#guide').classList.contains('hidden'))gSet(gi,false)});
 
 /* ---------- 更新內容：更新後第一次開啟主頁時顯示；主頁「更新記錄」可隨時重看 ---------- */
+/* ---------- 星星獎勵：完成核對 +1；全對再 +2；重默錯題全對 +1；每份默書每日最多 3 粒 ---------- */
+const LEVELS=[[0,'新手星伴'],[10,'銅星'],[30,'銀星'],[60,'金星'],[100,'星星大師'],[200,'超級星伴'],[400,'默書之星']];
+const starTotal=()=>(store.get('stars',{})||{}).total||0;
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function awardStars(allRight){
+ const s=store.get('stars',{})||{}; s.total=s.total||0; const dk=dayKey();
+ if(!s.day||s.day.d!==dk)s.day={d:dk,by:{}};
+ const used=s.day.by[curId]||0, want=retryMode?(allRight?1:0):(1+(allRight?2:0)), got=Math.max(0,Math.min(want,3-used));
+ if(!got)return 0;
+ s.total+=got; s.day.by[curId]=used+got; store.set('stars',s);
+ log(`獲得 ${got} 粒星星（共 ${s.total} 粒）`); return got;
+}
+function levelOf(n){let i=0;LEVELS.forEach((l,k)=>{if(n>=l[0])i=k});return i}
+function renderHbar(all){
+ const n=starTotal(), i=levelOf(n), nx=LEVELS[i+1];
+ $('#starNum').textContent=`⭐ ${n}`;
+ $('#starLv').textContent=nx?`${LEVELS[i][1]} · 再得 ${nx[0]-n} 粒升級`:`${LEVELS[i][1]} · 已達最高級`;
+ $('#starBarI').style.width=nx?Math.round((n-LEVELS[i][0])/(nx[0]-LEVELS[i][0])*100)+'%':'100%';
+ const wb=wbData(all); $('#wbNum').textContent=`📕 錯字本 ${wb.length?wb.length:''}`;
+ $('#wbSub').textContent=wb.length?`錯得最多：${wb[0].t.length>8?wb[0].t.slice(0,8)+'…':wb[0].t}`:'暫時未有默錯的字詞';
+ $('#hbar').classList.toggle('hidden',!all.length);
+}
+$('#starBox').onclick=()=>{const n=starTotal(),i=levelOf(n);
+ $('#stInfo').innerHTML=`共 <b>${n}</b> 粒星星，等級：<b>${LEVELS[i][1]}</b>`;
+ $('#stBadges').innerHTML=LEVELS.slice(1).map(([m,t])=>`<span class="${n>=m?'':'off'}">${n>=m?'🏅':'🔒'} ${t}（${m}）</span>`).join('');
+ $('#starDlg').classList.remove('hidden')};
+$('#stX').onclick=()=>$('#starDlg').classList.add('hidden');
+$('#starDlg').onclick=e=>{if(e.target===e.currentTarget)$('#starDlg').classList.add('hidden')};
+
+/* ---------- 錯字本：匯集所有默書的默錯次數 ---------- */
+let wbSel=new Set();
+function wbData(all){const m=new Map();
+ (all||lists()).forEach(r=>{Object.entries(r.wrongCount||{}).forEach(([t,n])=>{if(n>0&&r.items.includes(t)){const o=m.get(t)||{t,n:0,src:[]};o.n+=n;o.src.push(r.name);m.set(t,o)}})});
+ return [...m.values()].sort((a,b)=>b.n-a.n)}
+function renderWb(){const d=wbData();
+ $('#wbList').innerHTML=d.length?d.map((o,i)=>`<li><label><input type="checkbox" data-i="${i}" ${wbSel.has(o.t)?'checked':''}><span class="w">${esc(o.t)}</span><span class="c">錯 ${o.n} 次</span></label><button class="sm" data-learn="${i}" type="button">✓ 學會了</button></li>`).join(''):'<li>暫時未有默錯的字詞。核對答案時按 ✗，字詞就會記錄在這裏。</li>';
+ $('#wbMake').disabled=!wbSel.size; $('#wbMake').textContent=wbSel.size?`組成新默書（${wbSel.size} 題）`:'組成新默書'; return d}
+$('#wbBox').onclick=()=>{const d=wbData();wbSel=new Set(d.slice(0,20).map(o=>o.t));renderWb();$('#wbDlg').classList.remove('hidden')};
+$('#wbX').onclick=()=>$('#wbDlg').classList.add('hidden');
+$('#wbDlg').onclick=e=>{if(e.target===e.currentTarget)$('#wbDlg').classList.add('hidden')};
+$('#wbAll').onclick=()=>{const d=wbData();wbSel=wbSel.size===d.length?new Set():new Set(d.map(o=>o.t));renderWb()};
+$('#wbList').onchange=e=>{const c=e.target.closest('input[data-i]');if(!c)return;const t=wbData()[+c.dataset.i].t;if(c.checked)wbSel.add(t);else wbSel.delete(t);renderWb()};
+$('#wbList').onclick=e=>{const b=e.target.closest('[data-learn]');if(!b)return;const t=wbData()[+b.dataset.learn].t;
+ const L=lists();L.forEach(r=>{if(r.wrongCount&&r.wrongCount[t]){delete r.wrongCount[t]}if(r.wrong)r.wrong=r.wrong.filter(x=>x!==t)});saveLists(L);wbSel.delete(t);renderWb();renderList()};
+$('#wbMake').onclick=()=>{const its=wbData().map(o=>o.t).filter(t=>wbSel.has(t));if(!its.length)return;
+ const now=Date.now(),d=new Date(),L=lists();
+ const rec={id:'d'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,updated:now,nameAuto:false,name:`錯字本重溫 · ${d.getMonth()+1}月${d.getDate()}日 · ${its.length} 題`,items:its,grp:its.map(()=>0),subj:guessSubj(its)};
+ L.push(rec);saveLists(L);$('#wbDlg').classList.add('hidden');renderList();log('已由錯字本建立默書：'+rec.name);
+ const card=[...document.querySelectorAll('#dlist .dcard')].find(c=>c.dataset.id===rec.id);
+ card&&card.scrollIntoView({block:'center',behavior:'smooth'});
+ showDlg('已建立新默書',`「${rec.name}」已加入我的默書。`,[{label:'▶ 開始默書',cls:'btn main big',act:()=>{const b=document.querySelector(`#dlist .dcard[data-id="${rec.id}"] [data-act=start]`);if(b)b.click();else openRec(rec.id,4)}},{label:'稍後再默',cls:'btn',act:()=>{}}])};
+
+/* ---------- 分享默書：匯出單份默書（連家長錄音），不包括默錯記錄 ---------- */
+async function shareRec(id){
+ const r=lists().find(x=>x.id===id);if(!r)return;
+ const c={id:r.id,created:r.created,updated:r.updated,nameAuto:false,name:r.name,items:r.items.slice(),grp:r.grp,subj:subjOf(r)};if(r.due)c.due=r.due;
+ const recs={};for(const t of r.items){const k=recKey(t);if(recHas.has(k)){try{const v=await recDB('readonly',s=>s.get(k));if(v&&v.blob)recs[k]={dur:v.dur||0,type:v.type||v.blob.type,at:v.at||0,data:await b2d(v.blob)}}catch(e){}}}
+ const data={app:'DictaStar',kind:'share',ver:APP_VER,exported:Date.now(),lists:[c],recordings:recs};
+ const name=`默書_${String(r.name).replace(/[\\/:*?"<>|\s·]+/g,'_').slice(0,40)}.json`, blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+ try{
+  if(window.AppBackup&&AppBackup.save)await AppBackup.save(name,blob);
+  else{const f=new File([blob],name,{type:'application/json'});
+   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'默書星伴：'+r.name,text:'在默書星伴按「匯入其他家長分享的默書」即可使用。'});
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}}
+  log('已分享默書：'+r.name);
+ }catch(e){const m=String(e&&(e.message||e)||'');if(!/cancel|abort|已取消/i.test(m))alert('分享失敗：'+m)}
+}
+$('#impShare').onclick=()=>$('#bkFile').click();
+
 /* 備份及還原：匯出／匯入默書記錄、設定及家長錄音（JSON 檔案） */
 const BK_SKIP=new Set(['cur','items','raw','grp','lineGrp','step','lists']);
 const b2d=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
@@ -1818,15 +1913,17 @@ async function bkImport(file){
   if(!data||data.app!=='DictaStar'||!Array.isArray(data.lists))throw new Error('這不是默書星伴的備份檔案');
   const L=lists(), byId=new Map(L.map(r=>[r.id,r])); let add=0,upd=0;
   const nRec=Object.keys(data.recordings||{}).length;
-  if(!confirm(`備份檔案內有 ${data.lists.length} 份默書${nRec?'及 '+nRec+' 段錄音':''}。\n匯入後會與這部裝置的記錄合併；同一份默書會保留較新的版本。\n\n確定匯入？`))return;
+  const sh=data.kind==='share';
+  if(!confirm(sh?`收到其他家長分享的默書：\n「${data.lists[0]&&data.lists[0].name}」（${data.lists[0]&&data.lists[0].items.length} 題${nRec?'，連 '+nRec+' 段錄音':''}）\n\n確定匯入？`:`備份檔案內有 ${data.lists.length} 份默書${nRec?'及 '+nRec+' 段錄音':''}。\n匯入後會與這部裝置的記錄合併；同一份默書會保留較新的版本。\n\n確定匯入？`))return;
   for(const r of data.lists){if(!r||!r.id||!Array.isArray(r.items))continue;const o=byId.get(r.id);
    if(!o){L.push(r);byId.set(r.id,r);add++}else if((r.updated||0)>(o.updated||0)){Object.assign(o,r);upd++}}
   saveLists(L);
-  for(const [k,v] of Object.entries(data.settings||{})){if(!BK_SKIP.has(k)&&localStorage.getItem('mosu.'+k)==null)localStorage.setItem('mosu.'+k,v)}
+  if(!sh)for(const [k,v] of Object.entries(data.settings||{})){if(!BK_SKIP.has(k)&&localStorage.getItem('mosu.'+k)==null)localStorage.setItem('mosu.'+k,v)}
   let nr=0;for(const [k,v] of Object.entries(data.recordings||{})){try{if(!recHas.has(k)&&v&&v.data){const blob=await d2b(v.data);await recDB('readwrite',s=>s.put({blob,dur:v.dur||0,type:v.type||blob.type,at:v.at||Date.now()},k));nr++}}catch(e){log('還原錄音失敗：'+k)}}
   await recLoad();
   dSubj='all';renderList();
-  $('#bkMsg').textContent=`匯入完成：新增 ${add} 份、更新 ${upd} 份默書${nr?'，還原 '+nr+' 段錄音':''}。`;
+  const msg=`匯入完成：新增 ${add} 份、更新 ${upd} 份默書${nr?'，還原 '+nr+' 段錄音':''}。`;
+  $('#bkMsg').textContent=msg; if(sh||$('#setDlg').classList.contains('hidden'))alert(msg);
   log(`已匯入備份：新增 ${add}、更新 ${upd}、錄音 ${nr}`);
  }catch(e){$('#bkMsg').textContent='匯入失敗：'+(e.message||e);log('匯入備份失敗：'+e)}
 }
@@ -1834,6 +1931,7 @@ $('#bkOut').onclick=bkExport;
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f)};
 const CHANGELOG=[
+ {v:'v0.38',items:['新增「錯字本」：匯集所有默書中默錯的字詞，可組成新默書重溫，已學會的可移除','新增「星星獎勵」：完成默書和全部正確都可以得到星星，累積升級及解鎖徽章','可把默書（連家長錄音）分享給其他家長；對方按「匯入其他家長分享的默書」即可使用']},
  {v:'v0.37.3',items:['英文語速與中文分開調校（預設較慢），語速最慢可調至 0.3','校對及分句新增「⤴ 與上一題合併」','一份默書可加入多張相片：識別前會詢問加到現有內容之後或取代，原有的分句會保留；第二頁新增「＋ 加入另一張相片」']},
  {v:'v0.37.2',items:['⚙ 設定新增「背景顏色」：自動、米白、淺藍、淺綠、淺粉紅、淺黃、深色']},
  {v:'v0.37.1',items:['科目分類簡化為「中文」及「英文」兩類']},
