@@ -223,6 +223,7 @@ button.btn.ibig{font-size:calc(20px*var(--fs,1));min-height:60px;height:auto;fle
 .wbl li .c{font-size:calc(13px*var(--fs,1));color:var(--soft);white-space:nowrap}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.badges span{border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;font-size:calc(14px*var(--fs,1))}.badges span.off{opacity:.35}
 .starpop{font-size:calc(22px*var(--fs,1));font-weight:900;text-align:center;margin:4px 0 0}
+.dcard .btn.trash{flex:0 0 auto!important;min-width:52px;padding-left:12px;padding-right:12px}
 .dname{font:700 calc(22px*var(--fs,1))/1.3 "LXGW WenKai TC",serif;margin:0 0 2px;word-break:break-word}
 .dmeta{font-size:calc(14px*var(--fs,1));color:var(--soft)}
 .dcard .row{margin-top:10px}
@@ -558,7 +559,7 @@ html.fs-s input:not([type=checkbox]):not([type=radio]),html.fs-s select,html.fs-
   <div class="row"><button class="btn main big" id="ckDone" disabled>核對完成</button></div>
  </div>
 </section>
-<p class="small" style="margin-top:18px">v0.38.1：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
+<p class="small" style="margin-top:18px">v0.38.2：文字識別採用 PaddleOCR 繁體模型，在你的裝置上運算，相片不會上載；讀音使用瀏覽器內置語音，不同裝置的聲音或有分別。</p>
 </div>
 
 <script>
@@ -1619,12 +1620,11 @@ function cardHTML(r){
  return `<li class="dcard" data-id="${esc(r.id)}">`+
   (renaming===r.id?`<div class="dren"><input id="renIn" value="${esc(r.name)}" aria-label="默書名稱"><button class="btn main" data-act="renok">儲存</button></div>`:`<div><span class="sbadge ${subjOf(r)}">${SUBJ[subjOf(r)]}</span>${dueBadge(r)}${r.arch?'<span class="sbadge past">已封存</span>':''}</div><p class="dname">${esc(r.name)}</p>`)+
   `<div class="dmeta">${r.items.length} 題 · 更新於 ${fmtTime(r.updated)}</div>`+
-  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button>`+(wrongOf(r).length?`<button class="btn retry" data-act="retry">重默上次錯的 ${wrongOf(r).length} 題</button>`:'')+(wcOf(r).length?`<button class="btn" data-act="wlog" aria-expanded="${wlogOpen===r.id}">默錯記錄</button>`:'')+`<button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="org" aria-expanded="${orgOpen===r.id}">整理 ▾</button></div>`+
+  `<div class="row"><button class="btn main" data-act="start">▶ 開始默書</button>`+(wrongOf(r).length?`<button class="btn retry" data-act="retry">重默上次錯的 ${wrongOf(r).length} 題</button>`:'')+(wcOf(r).length?`<button class="btn" data-act="wlog" aria-expanded="${wlogOpen===r.id}">默錯記錄</button>`:'')+`<button class="btn" data-act="edit">修改內容</button><button class="btn" data-act="org" aria-expanded="${orgOpen===r.id}">整理 ▾</button>`+(delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red trash" data-act="del" aria-label="刪除這份默書" title="刪除">🗑</button>`)+`</div>`+
   (orgOpen===r.id?`<div class="dorg">`+
    `<div class="dorow"><b>科目</b>${Object.keys(SUBJ).map(k=>`<button class="fchip" type="button" data-act="subj" data-v="${k}" aria-pressed="${subjOf(r)===k}">${SUBJ[k]}</button>`).join('')}</div>`+
    `<div class="dorow"><b>默書日期</b><input type="date" data-due value="${esc(r.due||'')}" aria-label="默書日期">${r.due?'<button class="linkbtn" data-act="dueclr" type="button">清除</button>':''}</div>`+
-   `<div class="row" style="margin:0"><button class="btn" data-act="ren">重新命名</button><button class="btn" data-act="arch">${r.arch?'取消封存':'封存'}</button><button class="btn" data-act="share">分享給其他家長</button>`+
-   (delAsk===r.id?`<button class="btn red" data-act="delok">確定刪除？</button><button class="btn" data-act="delno">取消</button>`:`<button class="btn red" data-act="del">刪除</button>`)+`</div></div>`:'')+
+   `<div class="row" style="margin:0"><button class="btn" data-act="ren">重新命名</button><button class="btn" data-act="arch">${r.arch?'取消封存':'封存'}</button><button class="btn" data-act="share">分享給其他家長</button></div></div>`:'')+
   (wlogOpen===r.id&&wcOf(r).length?`<div class="wl"><b style="margin:0;color:var(--ink)">默錯次數（最多的排前）</b><ol>${wcOf(r).map(([t,n])=>`<li>${esc(t)}<b>${n} 次</b></li>`).join('')}</ol></div>`:'')+`</li>`;
 }
 function renderList(){
@@ -1782,7 +1782,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rende
 addEventListener('appinstalled',()=>{installEvt=null;log('已安裝成 App');renderInstallTip();if(!$('#inst').classList.contains('hidden'))closeInst()});
 renderInstallTip();
 /* 自動檢查新版本：開啟時及由背景回到前景時，讀取網上的 version.json（不經離線儲存） */
-const APP_VER='v0.38.1';
+const APP_VER='v0.38.2';
 let swReg=null,updDismissed='',lastCheck=0;
 async function checkUpdate(force){
  if(!/^https?:$/.test(location.protocol)||!navigator.onLine)return;
@@ -1884,8 +1884,12 @@ async function shareRec(id){
  try{
   if(window.AppBackup&&AppBackup.save)await AppBackup.save(name,blob);
   else{const f=new File([blob],name,{type:'application/json'});
-   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'默書星伴：'+r.name,text:'在默書星伴按「匯入其他家長分享的默書」即可使用。'});
-   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}}
+   const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+   if(mobile&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:'默書星伴：'+r.name,text:'在默書星伴按「匯入其他家長分享的默書」即可使用。'})}
+    catch(e2){if(e2&&e2.name==='AbortError')throw e2; log('分享選單未能開啟，改為下載：'+e2); dl()}
+   } else dl();}
   log('已分享默書：'+r.name);
  }catch(e){const m=String(e&&(e.message||e)||'');if(!/cancel|abort|已取消/i.test(m))alert('分享失敗：'+m)}
 }
@@ -1934,6 +1938,7 @@ $('#bkOut').onclick=bkExport;
 $('#bkIn').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bkImport(f)};
 const CHANGELOG=[
+ {v:'v0.38.2',items:['每份默書旁邊新增 🗑 刪除按鈕','在電腦上分享默書時改為直接下載檔案，不會再出現錯誤']},
  {v:'v0.38.1',items:['錯字本：默對的字詞會自動移出，只留下仍然默錯的字詞；各份默書的默錯記錄照舊保留']},
  {v:'v0.38',items:['新增「錯字本」：匯集所有默書中默錯的字詞，可組成新默書重溫，已學會的可移除','新增「星星獎勵」：完成默書和全部正確都可以得到星星，累積升級及解鎖徽章','可把默書（連家長錄音）分享給其他家長；對方按「匯入其他家長分享的默書」即可使用']},
  {v:'v0.37.3',items:['英文語速與中文分開調校（預設較慢），語速最慢可調至 0.3','校對及分句新增「⤴ 與上一題合併」','一份默書可加入多張相片：識別前會詢問加到現有內容之後或取代，原有的分句會保留；第二頁新增「＋ 加入另一張相片」']},
